@@ -5,10 +5,13 @@
 **阶段 1 已完成。** 课堂记录可修订、导出和恢复，发布前后有自动检查，教练可在“最近更新”里直接进入新功能。
 
 - 线上：<https://chinese.alanzhu.dev>，合并到 `main` 自动发布
-- 当前阶段：[路线图](ROADMAP.md)阶段 2，2.2
-- **下一步：** 做 2.3，让前后切题的方向和按钮一致。
+- 当前阶段：[路线图](ROADMAP.md)阶段 2，2.3
+- **下一步：** 做 2.4，勾目标句时更新计数和地道星。
 
 ## 本轮验证
+
+- 2.3 上一题从左边进，下一题从右边进，只显示和朗读当前问题。`npm run check` 95 项、`npm run e2e -- regressions.spec` 8 项通过。在电脑和深色手机连续换题，前后方向各 250 毫秒，按键位置变化小于 1 像素。
+- 2.2 [#11](https://github.com/alanxiaofeifei/Chinese_learning/pull/11) 已合并。CI、发布与教练只读登录通过，线上 Chromium 首页可操作，健康检查版本 `a263d2c` 与主分支一致。
 
 - 2.2 今晚、预习和课堂按话题编号共享标题，保留拼音。`npm run check` 95 项、`npm run e2e -- nav.spec` 3 项通过。电脑开聊和深色手机继续时，实测标题向上移动约 26 像素，过程中可切换步骤。
 - 2.1 [#10](https://github.com/alanxiaofeifei/Chinese_learning/pull/10) 已合并。CI、发布与教练只读登录通过，线上 Chromium 首页可操作，健康检查版本 `c50590f` 与主分支一致。

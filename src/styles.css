@@ -1218,3 +1218,28 @@ dialog .danger {
   from { transform: translate(var(--title-x, 0), var(--title-y, 0)) scale(var(--title-scale, 1)); }
   to { transform: translate(0, 0) scale(1); }
 }
+
+/* 用同一格预留最长问题的空间，按钮不会随换题移动。 */
+.question-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: clip;
+}
+.question-stack > div {
+  grid-area: 1 / 1;
+}
+.question-stack [aria-hidden="true"] {
+  visibility: hidden;
+}
+.question-stack .forward {
+  animation: question-right var(--swap) var(--ease-out);
+}
+.question-stack .back {
+  animation: question-left var(--swap) var(--ease-out);
+}
+@keyframes question-right {
+  from { opacity: 0; transform: translateX(23%); }
+}
+@keyframes question-left {
+  from { opacity: 0; transform: translateX(-23%); }
+}

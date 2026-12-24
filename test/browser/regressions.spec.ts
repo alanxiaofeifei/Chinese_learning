@@ -1,3 +1,4 @@
+import { expectMotion, observeMotion } from "./motion.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { TOPICS } from "../../content/index.ts";
 
@@ -107,3 +108,26 @@ for (const abandon of [false, true]) {
     await expect.poll(saved).toBe(false);
   });
 }
+
+test("前后换题有方向、按键不移位，连续切换和刷新仍是正确问题", async ({ page }) => {
+  await observeMotion(page);
+  await setup(page);
+  await page.locator(".steps button").nth(1).click();
+  const previous = page.getByRole("button", { name: "上一个" });
+  const next = page.getByRole("button", { name: "下一个问题" });
+  const question = page.locator(".question-stack [aria-hidden=false]");
+  await expect(question.locator("ruby").first()).toBeVisible();
+  const top = (await next.boundingBox())!.y;
+  await expect(previous).toBeDisabled();
+  for (let i = 1; i < topic.openers.length; i++) {
+    await next.click();
+    await expect(question.locator("[lang=en]")).toHaveText(topic.openers[i]!.en);
+    expect((await next.boundingBox())!.y).toBeCloseTo(top, 0);
+  }
+  await expectMotion(page, "question-right");
+  await expect(next).toBeDisabled();
+  await previous.click();
+  await expectMotion(page, "question-left");
+  await page.reload();
+  await expect(question.locator("[lang=vi]")).toHaveText(topic.openers.at(-2)!.vi);
+});
