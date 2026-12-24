@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import type { Line } from "../../content/types.ts";
+import type { Line, Syllable } from "../../content/types.ts";
 import { useDisplay } from "../display.tsx";
-import type { Syllable } from "../pinyin.ts";
 
 /** 注音词典比较大，等第一次真的要显示拼音时才下载。 */
 let annotator: ((text: string) => Syllable[]) | null = null;
@@ -25,13 +24,14 @@ function useAnnotator(enabled: boolean) {
 }
 
 /** 中文句子，按开关在字上方标拼音。 */
-export function Zh({ children }: { children: string }) {
+export function Zh({ children, preset }: { children: string; preset?: Syllable[] }) {
   const { display } = useDisplay();
-  const annotate = useAnnotator(display.pinyin);
-  if (!annotate) return <span lang="zh-CN">{children}</span>;
+  const annotate = useAnnotator(display.pinyin && !preset);
+  const syllables = preset ?? annotate?.(children);
+  if (!display.pinyin || !syllables) return <span lang="zh-CN">{children}</span>;
   return (
     <span lang="zh-CN" className="zh-ruby">
-      {annotate(children).map((s, i) =>
+      {syllables.map((s, i) =>
         s.reading ? (
           <ruby key={i}>
             {s.char}

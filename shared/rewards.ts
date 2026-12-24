@@ -58,7 +58,7 @@ export function recommendTopic<T extends MapTopic>(topics: T[], sessions: Sessio
 const finishedDays = (sessions: Session[]) =>
   new Set(sessions.filter((s) => s.finishedAt).map((s) => s.heldOn));
 
-export interface WeekProgress {
+interface WeekProgress {
   days: { date: string; done: boolean }[];
   done: number;
   /** 连续达标的周数。本周还没达标不会断，只是还没加上。 */
@@ -103,7 +103,7 @@ export function longestStreak(sessions: Session[]): number {
   return longest;
 }
 
-export interface Badge {
+interface Badge {
   id: string;
   name: string;
   rule: string;

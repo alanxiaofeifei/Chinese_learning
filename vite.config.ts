@@ -1,12 +1,14 @@
 import { cloudflare } from "@cloudflare/vite-plugin";
 import react from "@vitejs/plugin-react";
 import { TOPICS } from "./content/index.ts";
+import { annotate } from "./src/pinyin.ts";
 import type { TopicPreview } from "./content/types.ts";
 import { latestChange } from "./content/changelog.ts";
 import { defineConfig } from "vite";
 
 const previews: TopicPreview[] = TOPICS.map(({ id, title, floor, kind, boss, unreviewed, scene, phrases }) => ({
-  id, title, floor, kind, boss, unreviewed, scene, phrases: phrases.map(({ zh }) => ({ zh })),
+  // 标题固定，构建时按同一套规则注音。首页不必为几个字下载整本词典。
+  id, title, titlePinyin: annotate(title.zh), floor, kind, boss, unreviewed, scene, phrases: phrases.map(({ zh }) => ({ zh })),
 }));
 
 export default defineConfig({

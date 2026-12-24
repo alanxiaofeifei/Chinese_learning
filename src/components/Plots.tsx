@@ -84,7 +84,7 @@ export function GuessPlot({ months }: { months: Statistics["months"] }) {
       aria-label={"每月几乎不用猜、偶尔、经常 · Hardly, sometimes, often · Hầu như không, đôi lúc, thường xuyên — " +
         rows.map(({ month, ratios: r, counts: c }) => month + " " + (r ? [r.rare, r.sometimes, r.often].map(percentage) : [c.rare, c.sometimes, c.often]).join(" / ")).join("，")}>
       <Hatch id={hatch} />
-      <g className="key">
+      <g>
         <rect y="7" width="14" height="12" fill="var(--action)" />
         <text x="19" y="18">几乎不用猜</text>
         <rect x="126" y="7" width="14" height="12" fill={`url(#${hatch})`} stroke="var(--action)" />

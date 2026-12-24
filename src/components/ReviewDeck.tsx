@@ -1,5 +1,5 @@
 import { NoteAudio } from "./ExampleAudio.tsx";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { topicById } from "../../content/index.ts";
 import { DAILY_LIMIT, reviewQueue } from "../../shared/review.ts";
 import { MISTAKE_KINDS, type Mistake, type Rating } from "../../shared/types.ts";
@@ -25,9 +25,22 @@ export function ReviewDeck() {
   const { snap, act } = useData();
   const [busy, setBusy] = useState(false);
   const [outgoing, setOutgoing] = useState<Outgoing>();
-  if (!snap) return null;
-  const due = reviewQueue(snap);
+  const stack = useRef<HTMLDivElement>(null);
+  const done = useRef<HTMLParagraphElement>(null);
+  const returnFrom = useRef<string | null>(null);
+  const due = snap ? reviewQueue(snap) : [];
   const current = due[0];
+  const next = current?.id;
+  // 只接续本机键盘评分。后台刷新、另一端的操作不能把光标从笔记框抢走。
+  useLayoutEffect(() => {
+    if (!returnFrom.current || returnFrom.current === next) return;
+    returnFrom.current = null;
+    const focused = document.activeElement;
+    if (focused !== document.body && !stack.current?.contains(focused)) return;
+    if (next) stack.current?.querySelector<HTMLButtonElement>(".review-start")?.focus();
+    else done.current?.focus();
+  }, [next]);
+  if (!snap) return null;
   const id = snap.undoReviewId;
 
   async function undo() {
@@ -43,8 +56,9 @@ export function ReviewDeck() {
 
   return (
     <>
-      <div className="review-stack">
-        {current && <ReviewCard key={current.id} mistake={current} left={due.length} leave={leave} />}
+      <div className="review-stack" ref={stack}>
+        {current && <ReviewCard key={current.id} mistake={current} left={due.length} leave={leave}
+          onKeyboard={(id) => { returnFrom.current = id; }} />}
         {outgoing && (
           <div className={"outgoing " + outgoing.rating} aria-hidden="true" inert key={outgoing.mistake.id}
             onAnimationEnd={() => setOutgoing(undefined)}>
@@ -59,7 +73,7 @@ export function ReviewDeck() {
         )}
       </div>
       {!current && (
-        <p className="empty">今天的复习完成了，温故星到手。
+        <p className="empty" tabIndex={-1} ref={done}>今天的复习完成了，温故星到手。
           <Gloss line={{ en: "All done for today. Review star earned!", vi: "Đã ôn xong hôm nay và nhận sao ôn tập!" }} />
         </p>
       )}
@@ -73,25 +87,29 @@ export function ReviewDeck() {
   );
 }
 
-function ReviewCard({ mistake: m, left, leave }: {
+function ReviewCard({ mistake: m, left, leave, onKeyboard }: {
   mistake: Mistake;
   left: number;
   leave: (card: Outgoing) => void;
+  onKeyboard: (id: string | null) => void;
 }) {
   const { act } = useData();
   const topic = m.targetTopicId ? topicById.get(m.targetTopicId) : undefined;
   const phrase = topic?.phrases.find((p) => p.zh === m.better);
   const [shown, setShown] = useState(false);
   const [saving, setSaving] = useState(false);
+  const prompt = useId();
   const answer = useRef<HTMLParagraphElement>(null);
   useLayoutEffect(() => {
     if (shown) answer.current?.focus({ preventScroll: true });
   }, [shown]);
 
-  async function rate(rating: Rating) {
+  async function rate(rating: Rating, keyboard: boolean) {
+    onKeyboard(keyboard ? m.id : null);
     setSaving(true);
     const ok = await act(() => api("POST", `/mistakes/${m.id}/review`, { rating }));
     if (ok) leave({ mistake: m, left, rating });
+    else onKeyboard(null);
     setSaving(false);
   }
 
@@ -104,11 +122,11 @@ function ReviewCard({ mistake: m, left, leave }: {
         }} />
       </p>
       {phrase ? (
-        <p className="review-said review-prompt">
+        <p id={prompt} className="review-said review-prompt">
           <span lang="vi">{phrase.vi}</span>
           <span lang="en">{phrase.en}</span>
         </p>
-      ) : <p className="review-said">“{m.said}”</p>}
+      ) : <p id={prompt} className="review-said">“{m.said}”</p>}
       <div className="card-faces">
         <div inert={shown} aria-hidden={shown}>
           {phrase ? (
@@ -116,7 +134,7 @@ function ReviewCard({ mistake: m, left, leave }: {
               <Gloss line={{ en: "Say it in Chinese before checking.", vi: "Hãy nói bằng tiếng Trung trước khi xem đáp án." }} />
             </p>
           ) : <p>换成地道的说法，大声说出来，再看答案。</p>}
-          <button type="button" className="primary" onClick={() => setShown(true)}>看答案</button>
+          <button type="button" className="primary review-start" aria-describedby={prompt} onClick={() => setShown(true)}>看答案</button>
         </div>
         <div inert={!shown} aria-hidden={!shown}>
           <p className="review-better" tabIndex={-1} ref={answer}><Zh>{m.better}</Zh></p>
@@ -127,7 +145,7 @@ function ReviewCard({ mistake: m, left, leave }: {
           {shown && <NoteAudio note={m} />}
           <div className="ratings">
             {RATINGS.map((r) => (
-              <button key={r.rating} type="button" className={`rate ${r.rating}`} disabled={saving} onClick={() => rate(r.rating)}>
+              <button key={r.rating} type="button" className={`rate ${r.rating}`} disabled={saving} onClick={(event) => rate(r.rating, event.detail === 0)}>
                 {r.label}
                 <small>{r.hint}</small>
               </button>

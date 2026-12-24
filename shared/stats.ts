@@ -8,8 +8,8 @@ const kinds = Object.keys(MISTAKE_KINDS) as MistakeKind[];
 
 export const MIN_RATINGS = 10;
 export const MIN_GUESSES = 4;
-export const MIN_OBSERVATIONS = 10;
-export const FIXED_DAYS = 30;
+const MIN_OBSERVATIONS = 10;
+const FIXED_DAYS = 30;
 
 function duration(s: Session) {
   const ms = Date.parse(s.finishedAt ?? "") - Date.parse(s.startedAt);

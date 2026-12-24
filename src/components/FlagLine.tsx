@@ -11,7 +11,7 @@ export function needsCheck(topic: Pick<Topic, "id" | "unreviewed">, snap?: Snaps
   return !!topic.unreviewed && !snap?.checkedTopics?.includes(topic.id);
 }
 
-export function CheckLabel() {
+function CheckLabel() {
   return <span className="unchecked">还没校对 <Gloss line={{ en: "Not proofread", vi: "Chưa kiểm tra" }} /></span>;
 }
 

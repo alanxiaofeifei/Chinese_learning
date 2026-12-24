@@ -7,6 +7,10 @@
     <meta name="theme-color" content="#262d52" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>六点开聊</title>
+    <script>
+      // 让数据和入口脚本同时下载。页面接手这次请求后就移除引用，不写本地缓存。
+      window.firstStateRequest = fetch("/api/state", { cache: "no-store" }).catch(() => null);
+    </script>
   </head>
   <body>
     <aside id="update" role="status" hidden>

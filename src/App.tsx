@@ -18,12 +18,12 @@ const GrowthPage = lazyPage(() => import("./pages/GrowthPage.tsx").then((m) => m
 
 const TOGGLES: { key: keyof Display; label: string; name: string }[] = [
   { key: "pinyin", label: "拼音", name: "显示拼音" },
-  { key: "en", label: "EN", name: "显示英文" },
-  { key: "vi", label: "VI", name: "显示越南语" },
+  { key: "en", label: "EN", name: "显示英文 EN" },
+  { key: "vi", label: "VI", name: "显示越南语 VI" },
 ];
 
 export function App() {
-  const { snap, error, act, clearError } = useData();
+  const { snap, error, act, clearError, retry } = useData();
   const { pathname } = useLocation();
   const fallback = <p className="empty" role="status">正在加载… · Loading… · Đang tải…</p>;
   const [seen, markSeen] = useState(lastSeen);
@@ -60,14 +60,21 @@ export function App() {
         </div>
       </header>
 
-      {error && (
-        <div className="error" role="alert">
-          {error}
-          <button type="button" className="link" onClick={clearError}>
-            知道了
+      {error && (snap === undefined ? (
+        <div className="reconnect" role="alert">
+          <p><strong>{error}</strong></p>
+          <p className="muted" lang="en">Check your connection and try again.</p>
+          <p className="muted" lang="vi">Kiểm tra kết nối mạng rồi thử lại.</p>
+          <button type="button" className="primary" onClick={retry}>
+            <span>重试 · <span lang="en">Retry</span> · <span lang="vi">Thử lại</span></span>
           </button>
         </div>
-      )}
+      ) : (
+        <div className="error" role="alert">
+          {error}
+          <button type="button" className="link" onClick={clearError}>知道了</button>
+        </div>
+      ))}
 
       <Suspense fallback={fallback}>
         <ViewTransition key={pathname} enter="page" exit="page" update="none">
@@ -87,7 +94,7 @@ export function App() {
                 </>
               )}
               {snap === null && <Route path="*" element={<LandingPage />} />}
-              {snap === undefined && <Route path="*" element={error ? null : <p className="empty">正在加载…</p>} />}
+              {snap === undefined && <Route path="*" element={error ? null : fallback} />}
             </Routes>
           </main>
         </ViewTransition>

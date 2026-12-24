@@ -6,17 +6,18 @@
   --ink: light-dark(#1f2540, #e7e9f6);
   --soft: light-dark(#565d7a, #a6acca);
   --line: light-dark(#d5d9e8, #323a66);
+  --control-line: light-dark(#8088a2, #7781a6);
   --action: light-dark(#3a47a8, #a9b4ff);
   --on-action: light-dark(#ffffff, #11152a);
   --good: light-dark(#12694f, #76d3b3);
   --wrong: light-dark(#a33b46, #f2a0a7);
   --dusk: #262d52;
   --dusk-ink: #e9ebf8;
-  --dusk-soft: #b0b7da;
+  --dusk-soft: #c5cded;
   --window: #3a4371;
   --lamp: #ffc44d;
   --lamp-ink: #3d2800;
-  --star: light-dark(#b27300, #ffc44d);
+  --star: light-dark(#956000, #ffc44d);
 
   /* 共享屏幕下的动效节奏。 */
   --press: 150ms;
@@ -137,7 +138,7 @@ button,
   font: inherit;
   color: var(--ink);
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: var(--radius);
   padding: 0.55rem 1.1rem;
   min-height: 2.75rem;
@@ -176,13 +177,13 @@ textarea {
   width: 100%;
   color: var(--ink);
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: var(--radius);
   padding: 0.55rem 0.75rem;
 }
 ::placeholder {
   color: var(--soft);
-  opacity: 0.75;
+  opacity: 1;
 }
 
 .chips {
@@ -200,7 +201,7 @@ textarea {
   align-items: center;
   padding: 0.3rem 0.75rem;
   min-height: 2.25rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: var(--radius);
   background: var(--surface);
   cursor: pointer;
@@ -290,8 +291,27 @@ textarea {
   color: var(--soft);
   font-size: 0.875rem;
 }
+.reconnect {
+  width: min(100% - 2.5rem, 26rem);
+  margin: var(--gap-l) auto 0;
+  padding: var(--gap-l) var(--gap);
+  background: var(--surface);
+  border-radius: var(--radius);
+  text-align: center;
+  text-wrap: balance;
+}
+.reconnect strong {
+  font-size: 1.2rem;
+}
+.reconnect p + p {
+  margin-top: var(--gap-s);
+}
+.reconnect button {
+  margin-top: var(--gap);
+}
 .error {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: var(--gap);
   padding: 0.6rem 1.25rem;
@@ -485,9 +505,6 @@ h1 .zh-ruby rt {
   color: inherit;
 }
 .window.lit .stars span {
-  color: rgb(61 40 0 / 0.25);
-}
-.window.lit .stars .on {
   color: var(--lamp-ink);
 }
 .window.locked {
@@ -506,7 +523,7 @@ h1 .zh-ruby rt {
 }
 
 .stars span {
-  color: var(--line);
+  color: var(--soft);
 }
 .stars .on {
   color: var(--star);
@@ -819,7 +836,7 @@ h1 .zh-ruby rt {
   stroke-width: 2;
 }
 .night-panel {
-  contain: layout;
+  contain: layout paint style;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(16rem, 35%);
   align-items: center;
@@ -874,6 +891,16 @@ h1 .zh-ruby rt {
   position: absolute;
   inset: -25%;
   background: radial-gradient(ellipse, #ffc44d55, transparent 68%);
+}
+/* 限制重绘范围。让楼房和星形各自合成，亮窗时不用再画整栋楼。 */
+.star-fill,
+.target-window,
+.star-list .award-star {
+  contain: layout style;
+}
+.playing .street svg,
+.playing .star-fill svg {
+  transform: translateZ(0);
 }
 .playing .star-fill,
 .playing .new-badges,

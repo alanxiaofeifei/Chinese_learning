@@ -2,7 +2,7 @@ import { isDue, MASTERED } from "./review.ts";
 import { recentFocus } from "./stats.ts";
 import { MISTAKE_KINDS, type Mistake, type MistakeKind, type Snapshot } from "./types.ts";
 
-export const DRILL_THRESHOLD = 30;
+const DRILL_THRESHOLD = 30;
 export const DRILL_SECONDS = 5 * 60;
 
 /** 挖掉和原话不同的部分。遇到删字或声调练习，至少遮住一个有读音的字。 */
