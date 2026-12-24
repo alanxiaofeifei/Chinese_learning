@@ -197,3 +197,40 @@ test("错句保存成功才显示，断网时保留输入，复发与新句都�
   await page.locator(".steps button").nth(2).click();
   await expect(page.locator(".live-main .mistakes .said")).toHaveCount(2);
 });
+
+test("翻开答案后评分，升级上移、重来下移、留级侧移，保存失败可重试", async ({ page }) => {
+  await observeMotion(page);
+  let index = 0;
+  const examples = ["在家吃饭", "在家看书", "在公园散步"].map((text, i) => ({
+    id: String(i), said: text + "的旧说法", better: text, note: "", box: 1, kind: "order", dueOn: "2026-09-10",
+  }));
+  await page.route("**/api/state", (r) => r.fulfill({
+    json: { role: "learner", sessions: [], today: "2026-09-10", reviewCount: index,
+      mistakes: examples.slice(index), reviews: [], relapses: [], removed: [] },
+  }));
+  await page.route("**/api/mistakes/*/review", (r) => {
+    index++;
+    return r.fulfill({ json: { ok: true } });
+  });
+  await page.goto("/mistakes");
+  for (const [rating, motion] of [["good", "rate-up"], ["again", "rate-down"], ["hint", "rate-side"]] as const) {
+    const show = page.getByRole("button", { name: "看答案" });
+    await expect(show).toBeVisible();
+    await expect(page.locator(".review-better")).not.toBeVisible();
+    await show.click();
+    await expect(page.locator(".review-better")).toBeVisible();
+    await expectMotion(page, "turn-card");
+    const rate = page.locator(".ratings ." + rating);
+    if (rating === "good") {
+      await page.route("**/api/mistakes/*/review", (r) => r.abort(), { times: 1 });
+      await rate.click();
+      await expect(page.getByRole("alert")).toContainText("网络断了");
+      await expect(rate).toBeEnabled();
+      await expect(page.locator(".outgoing")).toHaveCount(0);
+    }
+    await rate.click();
+    await expect(page.locator(".ratings")).not.toBeVisible();
+    await expectMotion(page, motion);
+  }
+  await expect(page.locator("main > .empty").first()).toContainText("温故星");
+});
