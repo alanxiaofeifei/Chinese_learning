@@ -199,3 +199,33 @@ export function preparation(snap: Snapshot, previous: Session | undefined, phras
 export function percentage(value: number | null) {
   return value === null ? "—" : Math.round(value * 1000) / 10 + "%";
 }
+
+/** 周末之前实际发生的事。之后复发，不会抹掉这周曾经保持满 30 天的事实。 */
+export function weeklyNote(snap: Snapshot, week: Statistics["weeks"][number]) {
+  const through = week.end < snap.today ? week.end : snap.today;
+  const inWeek = (day: string) => day >= week.start && day <= through;
+  const fixed = fixedDates(snap, through);
+  const changed = snap.mistakes.filter((m) => inWeek(fixed.get(m.id) ?? ""))
+    .sort((a, b) => fixed.get(b.id)!.localeCompare(fixed.get(a.id)!));
+  const days = snap.sessions.filter((s) => s.finishedAt && inWeek(s.heldOn))
+    .sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+  // 只从这一周实际用过的目标句中挑。先看教练表扬过的句子，再按出现次数、最近一次使用排序。
+  const phrases = new Map<string, { zh: string; topicId: string; count: number; praised: boolean }>();
+  for (const s of days) {
+    for (const zh of s.phrasesUsed) {
+      const phrase = phrases.get(zh) ?? { zh, topicId: s.topicId, count: 0, praised: false };
+      phrase.count++;
+      const clean = zh.replace(/[。！？]+$/u, "");
+      const index = clean ? s.feedback.indexOf(clean) : -1;
+      if (index !== -1) {
+        const after = s.feedback.slice(index + clean.length).replace(/^[。！？”」"'， ]+/u, "");
+        if (/^(说得|用得|讲得|听着)?(很|真|特别|挺|非常|太)?(自然|地道|好|清楚|顺)/u.test(after)) phrase.praised = true;
+      }
+      phrases.set(zh, phrase);
+    }
+  }
+  const choices = [...phrases.values()].sort((a, b) => Number(b.praised) - Number(a.praised) || b.count - a.count);
+  return {
+    through, changed, choices, focus: week.nights ? recentFocus(snap, through).focus : [],
+  };
+}

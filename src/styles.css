@@ -1854,3 +1854,90 @@ dialog .danger {
   .chart { padding: var(--gap); }
   .chart td, .chart th { padding-inline: 0.15rem; }
 }
+
+.week-share {
+  margin-block: var(--gap);
+  background: var(--surface);
+  border-radius: var(--radius);
+}
+.week-share > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--action);
+  padding: var(--gap);
+}
+.week-share > div {
+  max-width: 28rem;
+  margin-inline: auto;
+  padding: 0 0 var(--gap-l);
+}
+.week-share label, .share-reminder {
+  display: block;
+  padding-inline: var(--gap);
+  font-size: 0.875rem;
+}
+.week-share select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding-inline: var(--gap-s);
+  font: inherit;
+  font-size: 1rem;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: var(--radius);
+  border: 1px solid var(--soft);
+  margin-top: 0.35rem;
+}
+.share-reminder {
+  margin-top: var(--gap);
+}
+.week-note {
+  margin-block: var(--gap);
+  border: 1px solid var(--line);
+  background: var(--page);
+  border-radius: var(--radius);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.week-note header {
+  background: var(--dusk);
+  color: var(--dusk-ink);
+  padding: 1.25rem;
+  font-size: 0.875rem;
+}
+.week-note h3, .week-note h4 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+.week-note strong {
+  display: block;
+  font-size: 1.375rem;
+  font-weight: 650;
+  text-wrap: balance;
+  margin-bottom: 0.25rem;
+}
+.week-note h3 span, .week-note h4 span {
+  display: inline-block;
+  margin-inline-start: 0.2rem;
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+.week-note section {
+  margin-inline: 1.25rem;
+  padding-block: var(--gap);
+  border-bottom: 1px solid var(--line);
+}
+.week-note h4 {
+  color: var(--good);
+}
+.week-note li + li {
+  margin-top: 0.35rem;
+}
+.week-note footer {
+  color: var(--soft);
+  padding: var(--gap-s) 1.25rem;
+  text-align: right;
+  font-size: 0.8125rem;
+}
