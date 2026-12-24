@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { csrf } from "hono/csrf";
 import { HTTPException } from "hono/http-exception";
+import { lineParts, PRIVATE_NOTE, sourceLine } from "../shared/proofread.ts";
 import { topicById } from "../content/index.ts";
 import { BACKUP_TABLES, createBackup } from "../shared/backup.ts";
 import { undoReview } from "./reviews.ts";
@@ -97,6 +98,59 @@ app.post("/reviews/:id/undo", async (c) => {
   const now = new Date();
   const ok = await undoReview(c.env.DB, c.get("role"), localDate(now, c.env.APP_TIMEZONE), now.toISOString(), c.req.param("id"));
   return ok ? c.json({ ok }) : c.json({ error: "这次评分不能再撤销了，请刷新查看" }, 409);
+});
+
+app.post("/mistakes/:id/issues", async (c) => {
+  const { part } = await readBody(c.req);
+  if (part !== "zh" && part !== "pinyin") bad("请标记中文或拼音");
+  const id = c.req.param("id");
+  const found = await findMistake(c.env.DB, id);
+  if (!found || found.targetTopicId) return c.json({ error: "找不到这个错句" }, 404);
+  await c.env.DB.prepare(`INSERT INTO content_issues (id, topic_id, line_key, part, marked_by, marked_at)
+    SELECT ?, ?, id, ?, ?, ? FROM mistakes WHERE id = ? AND deleted_at IS NULL AND target_topic_id IS NULL
+    ON CONFLICT DO NOTHING`)
+    .bind(crypto.randomUUID(), PRIVATE_NOTE, part, c.get("role"), new Date().toISOString(), id).run();
+  return c.json({ ok: true });
+});
+
+app.post("/topics/:id/issues", async (c) => {
+  const topic = topicById.get(c.req.param("id"));
+  if (!topic) bad("没有这个话题");
+  const body = await readBody(c.req);
+  const key = text(body, "lineKey", "句子位置", 30);
+  const part = text(body, "part", "需要校对的部分", 10);
+  const line = sourceLine(topic, key);
+  if (!line || !lineParts(line).some((choice) => choice === part) ||
+      (key.startsWith("follow-") && c.get("role") !== "coach")) bad("没有这一项");
+  const at = new Date().toISOString();
+  // 两端可以同时标记，清单上同一部分只出现一次。新问题重开已校对的话题。
+  await c.env.DB.batch([
+    c.env.DB.prepare(`INSERT INTO content_issues (id, topic_id, line_key, part, marked_by, marked_at)
+      VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`)
+      .bind(crypto.randomUUID(), topic.id, key, part, c.get("role"), at),
+    c.env.DB.prepare("UPDATE topic_checks SET reopened_at = ? WHERE id = ? AND reopened_at IS NULL")
+      .bind(at, topic.id),
+  ]);
+  return c.json({ ok: true });
+});
+
+app.post("/issues/:id/resolve", requireCoach, async (c) => {
+  const { meta } = await c.env.DB.prepare("UPDATE content_issues SET resolved_at = ? WHERE id = ? AND resolved_at IS NULL")
+    .bind(new Date().toISOString(), c.req.param("id")).run();
+  return meta.changes ? c.json({ ok: true }) : c.json({ error: "这条已处理，请刷新" }, 409);
+});
+
+app.post("/topics/:id/proofread", requireCoach, async (c) => {
+  const topic = topicById.get(c.req.param("id"));
+  if (!topic) bad("没有这个话题");
+  // 把检查和确认放进同一条语句。刚被另一端标记的句子不能被忽略。
+  const { meta } = await c.env.DB.prepare(`INSERT INTO topic_checks (id, checked_at)
+    SELECT ?1, ?2
+      WHERE EXISTS (SELECT 1 FROM sessions WHERE topic_id = ?1 AND finished_at IS NOT NULL)
+        AND NOT EXISTS (SELECT 1 FROM content_issues WHERE topic_id = ?1 AND resolved_at IS NULL)
+    ON CONFLICT(id) DO UPDATE SET checked_at = excluded.checked_at, reopened_at = NULL`)
+    .bind(topic.id, new Date().toISOString()).run();
+  return meta.changes ? c.json({ ok: true }) : c.json({ error: "请先聊完这个话题，并处理全部待改项" }, 409);
 });
 
 app.get("/state", async (c) => {

@@ -1,6 +1,6 @@
 import { type SubmitEvent, useState } from "react";
 import { Link } from "react-router";
-import { TOPICS } from "../../content/index.ts";
+import { TOPICS } from "../previews.ts";
 import { Gloss } from "../components/Zh.tsx";
 import { api } from "../api.ts";
 import { useData } from "../data.tsx";

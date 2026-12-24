@@ -5,6 +5,7 @@ const l = (zh: string, en: string, vi: string): Line => ({ zh, en, vi });
 /** 2 楼 · 跟人热乎起来：闲聊、微信、寒暄，还有把不良说清楚。 */
 export const floor2: Topic[] = [
   {
+    unreviewed: true,
     id: "weekend",
     floor: 2,
     kind: "life",
@@ -49,6 +50,7 @@ export const floor2: Topic[] = [
     homework: l("约一个朋友周末喝咖啡，像发语音一样自然。", "Invite a friend for weekend coffee, as natural as a voice message.", "Rủ một người bạn đi cà phê cuối tuần, tự nhiên như gửi tin thoại."),
   },
   {
+    unreviewed: true,
     id: "wechat-tone",
     floor: 2,
     kind: "life",
@@ -93,6 +95,7 @@ export const floor2: Topic[] = [
     homework: l("把今天发过的一条中文微信，改得更像中国人说的，念出来。", "Take one Chinese text you sent today, make it more native, and read it out.", "Lấy một tin nhắn tiếng Trung hôm nay, sửa cho tự nhiên hơn rồi đọc lên."),
   },
   {
+    unreviewed: true,
     id: "small-talk",
     floor: 2,
     kind: "life",
@@ -137,6 +140,7 @@ export const floor2: Topic[] = [
     homework: l("用“可不是嘛”接一句话，自己演两个人。", "Act out two people, with one replying “可不是嘛”.", "Tự đóng hai vai, một người đáp “可不是嘛”."),
   },
   {
+    unreviewed: true,
     id: "describe-defect",
     floor: 2,
     kind: "work",
@@ -181,6 +185,7 @@ export const floor2: Topic[] = [
     homework: l("用“是什么、在哪儿、多少、影响”四句话说一个不良。", "Describe a defect in four sentences: what, where, how many, impact.", "Mô tả một lỗi bằng bốn câu: lỗi gì, ở đâu, bao nhiêu, ảnh hưởng."),
   },
   {
+    unreviewed: true,
     id: "boss-client-complaint",
     floor: 2,
     kind: "work",

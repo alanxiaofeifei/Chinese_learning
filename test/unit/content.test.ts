@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { lineParts, sourceLine } from "../../shared/proofread.ts";
 import { FLOORS, TOPICS } from "../../content/index.ts";
 
 describe("话题内容", () => {
@@ -30,5 +31,26 @@ describe("话题内容", () => {
       expect(line.zh.trim() && line.en.trim() && line.vi.trim(), line.zh).toBeTruthy();
     }
     for (const u of topic.upgrades) expect(u.from).not.toBe(u.to);
+  });
+});
+
+describe("每个教材位置都能在待改清单里还原", () => {
+  it("从标题到作业包含追问、替换前后、两种翻译和台湾用词", () => {
+    for (const t of TOPICS) {
+      expect(t.unreviewed).toBe(true);
+      for (const key of ["title", "scene", "homework"] as const) expect(sourceLine(t, key)).toEqual(t[key]);
+      t.openers.forEach((line, i) => expect(sourceLine(t, "opener-" + i)).toEqual(line));
+      t.followUps.forEach((zh, i) => expect(sourceLine(t, "follow-" + i)).toEqual({ zh }));
+      t.phrases.forEach((line, i) => {
+        const value = sourceLine(t, "phrase-" + i)!;
+        expect(value).toEqual(line);
+        expect(lineParts(value)).toEqual(["zh", "pinyin", "en", "vi", ...(line.tw ? ["tw"] : [])]);
+      });
+      t.upgrades.forEach((pair, i) => {
+        expect(sourceLine(t, "from-" + i)).toEqual({ zh: pair.from });
+        expect(sourceLine(t, "to-" + i)).toEqual({ zh: pair.to, ...pair.why });
+      });
+      expect(sourceLine(t, "opener-" + t.openers.length)).toBeUndefined();
+    }
   });
 });

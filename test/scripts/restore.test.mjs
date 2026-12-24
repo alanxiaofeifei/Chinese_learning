@@ -60,3 +60,20 @@ test("目标句功能上线之前的 JSON 能直接导入新库，旧字段仍�
   assert.equal(dump(bad).tables.sessions.length, 0);
   bad.close();
 });
+
+test("校对前的 JSON 仍可导入，新 JSON 包含校对表和待改项", () => {
+  const source = database();
+  const old = dump(source);
+  old.format = "chinese-learning-v2";
+  delete old.tables.content_issues;
+  delete old.tables.topic_checks;
+  restore(source, old);
+  source.exec("INSERT INTO topic_checks (id, checked_at) VALUES ('t', '2026-12-25T11:00:00Z')");
+  source.exec("INSERT INTO content_issues (id, topic_id, line_key, part, marked_by, marked_at) VALUES ('i', 't2', 'title', 'zh', 'learner', '2026-12-25T11:00:00Z')");
+  const target = database();
+  const file = dump(source);
+  restore(target, file);
+  assert.deepEqual(dump(target), file);
+  source.close();
+  target.close();
+});

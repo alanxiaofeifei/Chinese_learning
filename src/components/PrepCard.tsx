@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { topicById } from "../../content/index.ts";
+import { topicById } from "../previews.ts";
 import { preparation } from "../../shared/stats.ts";
 import { MISTAKE_KINDS, type Session, type Snapshot } from "../../shared/types.ts";
 

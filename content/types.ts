@@ -23,6 +23,8 @@ export interface Topic {
   kind: "life" | "work";
   /** 每层最后一个：角色扮演闯关任务。 */
   boss?: true;
+  /** 两个人一起聊过、待改项处理完，教练才能确认校对。 */
+  unreviewed?: true;
   title: Line;
   scene: Line;
   /** 教练开场问的问题，从容易到难。 */
@@ -35,3 +37,9 @@ export interface Topic {
   /** 睡前发一条 30 秒语音。 */
   homework: Line;
 }
+
+/** 首页不用预先下载所有楼层的问题、练习和三语释义。 */
+export type TopicPreview = Pick<Topic, "id" | "title" | "floor" | "kind" | "boss" | "unreviewed"> & {
+  scene: Line;
+  phrases: Pick<Phrase, "zh">[];
+};

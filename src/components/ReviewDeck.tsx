@@ -4,6 +4,7 @@ import { DAILY_LIMIT, reviewQueue } from "../../shared/review.ts";
 import { MISTAKE_KINDS, type Mistake, type Rating } from "../../shared/types.ts";
 import { api } from "../api.ts";
 import { useData } from "../data.tsx";
+import { FlagLine, FlagMistake } from "./FlagLine.tsx";
 import { Gloss, Zh } from "./Zh.tsx";
 
 const RATINGS: { rating: Rating; label: string; hint: string }[] = [
@@ -77,7 +78,8 @@ function ReviewCard({ mistake: m, left, leave }: {
   leave: (card: Outgoing) => void;
 }) {
   const { act } = useData();
-  const phrase = m.targetTopicId && topicById.get(m.targetTopicId)?.phrases.find((p) => p.zh === m.better);
+  const topic = m.targetTopicId ? topicById.get(m.targetTopicId) : undefined;
+  const phrase = topic?.phrases.find((p) => p.zh === m.better);
   const [shown, setShown] = useState(false);
   const [saving, setSaving] = useState(false);
   const answer = useRef<HTMLParagraphElement>(null);
@@ -118,6 +120,9 @@ function ReviewCard({ mistake: m, left, leave }: {
         <div inert={!shown} aria-hidden={!shown}>
           <p className="review-better" tabIndex={-1} ref={answer}><Zh>{m.better}</Zh></p>
           {m.note && <p className="note">{m.note}</p>}
+          {topic && phrase
+            ? <FlagLine topic={topic} lineKey={"phrase-" + topic.phrases.indexOf(phrase)} />
+            : <FlagMistake mistake={m} />}
           <div className="ratings">
             {RATINGS.map((r) => (
               <button key={r.rating} type="button" className={`rate ${r.rating}`} disabled={saving} onClick={() => rate(r.rating)}>

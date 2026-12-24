@@ -5,6 +5,7 @@ const l = (zh: string, en: string, vi: string): Line => ({ zh, en, vi });
 /** 3 楼 · 有主见：讲理由、表态度、客气地不同意。 */
 export const floor3: Topic[] = [
   {
+    unreviewed: true,
     id: "online-shopping",
     floor: 3,
     kind: "life",
@@ -49,6 +50,7 @@ export const floor3: Topic[] = [
     homework: l("说一件买了以后后悔的东西，为什么。", "Talk about something you regret buying, and why.", "Kể một món đồ mua xong thì hối hận và lý do."),
   },
   {
+    unreviewed: true,
     id: "kids-school",
     floor: 3,
     kind: "life",
@@ -93,6 +95,7 @@ export const floor3: Topic[] = [
     homework: l("用“话是这么说，可是……”说一件你不完全同意的事。", "Use “话是这么说，可是…” about something you only half agree with.", "Dùng “话是这么说，可是…” cho một điều bạn chỉ đồng ý một nửa."),
   },
   {
+    unreviewed: true,
     id: "see-a-doctor",
     floor: 3,
     kind: "life",
@@ -137,6 +140,7 @@ export const floor3: Topic[] = [
     homework: l("给领导发一条请假语音，礼貌、简短、说清楚。", "Record a voice message asking your manager for leave: polite, short, clear.", "Ghi một tin thoại xin nghỉ gửi sếp: lịch sự, ngắn gọn, rõ ràng."),
   },
   {
+    unreviewed: true,
     id: "disagree-in-meeting",
     floor: 3,
     kind: "work",
@@ -181,6 +185,7 @@ export const floor3: Topic[] = [
     homework: l("用“我理解……，不过……”说一次不同意见。", "Disagree once using “我理解…，不过…”.", "Nêu một ý kiến khác bằng “我理解…，不过…”."),
   },
   {
+    unreviewed: true,
     id: "boss-audit",
     floor: 3,
     kind: "work",

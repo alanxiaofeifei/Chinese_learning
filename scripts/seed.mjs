@@ -19,7 +19,7 @@ try {
   db.exec("BEGIN IMMEDIATE");
   if (browser) {
     // Playwright 专用模拟库，每轮从相同的本地演示数据开始。
-    for (const table of Object.keys(data).reverse()) db.exec("DELETE FROM " + table);
+    for (const table of ["content_issues", "topic_checks", ...Object.keys(data).reverse()]) db.exec("DELETE FROM " + table);
   }
   if (!db.prepare("SELECT id FROM sessions WHERE id = 'demo-s0'").get()) {
     for (const [table, rows] of Object.entries(data)) {
