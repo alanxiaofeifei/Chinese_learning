@@ -1,3 +1,4 @@
+import { retention } from "../../content/retention.ts";
 import { homeworkSlot } from "../../shared/voice.ts";
 import { useRef, useState, type SubmitEvent } from "react";
 import { useNavigate } from "react-router";
@@ -83,6 +84,7 @@ function Form({ session, topic, snap, close }: Props & { close: () => void }) {
           <p>将移除本场的{impact.stars.join("、")}。{impact.best ? `这扇窗还保留 ${impact.best} 颗星。` : "这扇窗会熄灭。"}</p>
           <p>{impact.badges.length ? `会失去徽章“${impact.badges.join("”“")}”。` : "已有徽章不受影响。"}</p>
           <p>本场反馈会一起删除。错句、带走的句子和复习记录保留。删除后不能在网站上撤销。</p>
+          <p>{retention}</p>
         </div>
         <div className="row">
           <button type="button" onClick={() => dialog.current?.close()}>保留这场</button>

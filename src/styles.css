@@ -1683,6 +1683,13 @@ dialog .danger {
 }
 
 /* 成长概览 */
+.backup-note {
+  margin-top: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+.backup-note a {
+  white-space: nowrap;
+}
 .overview {
   margin-block: var(--gap);
   background: var(--surface);

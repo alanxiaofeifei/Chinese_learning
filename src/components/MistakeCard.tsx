@@ -1,3 +1,4 @@
+import { retention } from "../../content/retention.ts";
 import { mistakeSlot } from "../../shared/voice.ts";
 import { NoteAudio } from "./ExampleAudio.tsx";
 import { useState } from "react";
@@ -74,7 +75,7 @@ export function MistakeCard({ mistake: m }: { mistake: Mistake }) {
               type="button"
               className="link"
               onClick={() => {
-                if (window.confirm(`删掉这句？原话、改法和说明会立即清空，复习记录和徽章保留。D1 时间点恢复最多保留 7 天。`)) void act(() => api("DELETE", `/mistakes/${m.id}`));
+                if (window.confirm(`删掉这句？原话、改法和说明会立即清空，复习记录和徽章保留。${retention}`)) void act(() => api("DELETE", `/mistakes/${m.id}`));
               }}
             >
               删除

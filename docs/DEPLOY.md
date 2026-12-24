@@ -7,7 +7,7 @@
 打开 [API Tokens 页面](https://dash.cloudflare.com/profile/api-tokens)，用 **Edit Cloudflare Workers** 模板创建，再加上下面的账号权限。
 
 - Account → **D1** → Edit
-- Account → **Workers R2 Storage** → Edit（迁移前完整备份）
+- Account → **Workers R2 Storage** → Edit（迁移前和每周备份、私有录音桶）
 
 区域（Zone Resources）只选 `alanzhu.dev`。
 
@@ -31,7 +31,7 @@ openssl rand -hex 32
 
 这个项目已经在运行。发布只认现有的 `chinese-learning` 数据库和 Worker，找不到就停，避免意外连到空库。不要手动跑 `cf deploy`。
 
-1. CI 跑检查和发布演练。合并后先读迁移表，没有新文件就不写数据库。
+1. CI 跑检查和发布演练。核对录音桶的私有访问，权限不足时停止。合并后先读迁移表，没有新文件就不写数据库。
 2. 有迁移时，核对备份桶的托管域名和自定义域名都不公开，完整导出 SQL，写入私有桶 `chinese-learning-backups`，再读回比对。R2 权限不足时，验证 D1 时间点书签，日志只记下发起查询的 UTC 恢复时间。两种保护都没有就终止。备份、下载地址和登录响应都不能放进日志或 Actions 产物。
 3. 迁移后用 `cf` 发布。等 `/api/health` 返回当前提交号和正常的数据库状态，再用教练口令登录、用返回的 Cookie 读 `/api/me`，不读取学习内容。
 4. 发布或验证失败会尝试把流量切回发布前的 Worker 版本并让 CI 失败。核对线上首页和版本，按项目规则用 `git revert` 回退坏的合并。数据库不自动回退，新增结构始终兼容旧代码。
@@ -57,3 +57,31 @@ D1 自带[时间点恢复](https://developers.cloudflare.com/d1/reference/time-t
 录音在浏览器内转成 16 kHz 单声道、16 位 PCM WAV，服务端验证文件头、字节数和时长，超过 3 分钟拒收。总量限制为 4 GB，超出时拒绝上传，不清除已有录音。重录先写新文件，成功后才切换并清除旧文件。上传中断超过半小时的临时文件会在下一次上传时清理。
 
 数据库和教练导出的 JSON 只含录音目录和时长，文件单独保存在私有桶。删除录音会从桶移除文件，不能靠恢复旧数据库找回。恢复数据库后如有失效目录项，由录音本人删除或重录。生产录音不要下载到本机用于调试，不要放进仓库或 Actions 产物。
+
+## 每周自动备份
+
+在 GitHub Actions 的「每周数据库备份」中运行。按 UTC 周日 20:17 排队，相当于越南时间周一 03:17，实际开始时间可能稍晚。也可选择 main 手动运行。当周已有备份时复核原件，不覆盖。并发运行会排队。没有拿到完整导出、私有权限或读回校验失败时保留旧副本，任务报错。
+
+1. 使用已有的 Cloudflare 账号和 API Token，在内存中导出 D1 全部 SQL，核对 7 张业务表，压缩后写入私有桶 `chinese-learning-backups` 的 `weekly-YYYY-MM-DD.sql.gz`，日期是课堂时区的周一。
+2. 读回比对压缩字节和解压后的原文，成功后按周保留最新 12 份。只轮换符合命名的周备份，迁移前的 `before-*.sql` 另存，保留期可能更长。备份里可能有已从网站删除的文字和录音目录，没有语音文件。不得公开桶、签名下载地址或原始日志。
+3. 核对完成后，在站点已绑定的私有桶写一份 `weekly-status.json`，只含备份所在周的周一和保留份数。站点 Worker 不绑定备份桶。教练成长页显示最后一次成功的周备份，查不到或到下周二还没更新就提示检查。
+4. 手动运行还会把一份编造的课堂数据用同样方式写入 R2，读回到运行器的本地 SQLite。逐项检查完整性、外键、所有表和字段、再次导出结果，最后清除本次演练对象。线上记录从不用于演练，Actions 不保留数据库文件。
+5. 公开仓库连续 60 天没有活动时，[GitHub 可能停用定时任务](https://docs.github.com/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/disabling-and-enabling-a-workflow)。如果看不到新的周备份，检查 Actions，重新启用后手动运行，检查本周的读回校验和恢复演练。
+
+### 恢复步骤
+
+先确认所需的是教练导出的 JSON 还是 R2 中的 SQL。JSON 按 [README](../README.md#备份和本地恢复) 恢复。完整 SQL 包含建表语句，应恢复到一个全新的空 SQLite 文件，不能对现有库直接执行。日常验证使用手动工作流里的演示数据。
+
+真实故障时，在获授权的私人设备上从私有桶选择丢失前最后一份完整副本，确认本地目标路径不存在。在仓库外的受保护目录中检验压缩包并恢复，不记录表的具体内容。以下命令只用于可信的本项目周备份。
+
+```sh
+umask 077
+set -C
+gzip -t "$BACKUP" &&
+  gzip -dc "$BACKUP" > copy.sql &&
+  test ! -e recovered.sqlite &&
+  sqlite3 -bail recovered.sqlite < copy.sql &&
+  sqlite3 -bail recovered.sqlite 'PRAGMA integrity_check; PRAGMA foreign_key_check;'
+```
+
+应只输出 `ok`。按备份当时的结构检查各表和时间范围，并保管好所有副本。恢复到线上属于改写学习记录，须先由负责人确认恢复范围并保留当前库的完整备份。

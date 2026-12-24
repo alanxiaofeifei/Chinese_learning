@@ -1,3 +1,4 @@
+import { BackupStatus } from "../components/BackupStatus.tsx";
 import { MonthlyVoice } from "../components/MonthlyVoice.tsx";
 import { Link } from "react-router";
 import { TOPICS, topicById } from "../../content/index.ts";
@@ -20,7 +21,12 @@ export function GrowthPage({ snap }: { snap: Snapshot }) {
           <a className="button" href="/api/export" download>下载全部记录（JSON）</a>
         )}
       </div>
-      {snap.role === "coach" && <p className="muted">文件含两个人的学习记录，请保存在私人设备上。</p>}
+      {snap.role === "coach" && (
+        <>
+          <p className="muted">下载文件含两个人的学习记录和录音目录，请存到私人设备。语音文件另存在私有存储中。</p>
+          <BackupStatus today={snap.today} />
+        </>
+      )}
       <Overview stats={stats} />
       <WeeklyNote snap={snap} weeks={stats.weeks} />
       <MonthlyVoice snap={snap} />
