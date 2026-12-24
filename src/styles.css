@@ -2059,3 +2059,46 @@ dialog .danger {
   }
   .phrase-checks > li > .flag-line { justify-self: end; }
 }
+
+/* 口语小练和复述都只显示剩余时间，不在每秒读屏播报。 */
+.drill {
+  padding: var(--gap);
+  margin-top: var(--gap);
+  background: var(--surface);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+.drill h2 { margin: 0 }
+.drill-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-s);
+  align-items: center;
+  justify-content: space-between;
+}
+.drill-body {
+  margin-top: var(--gap);
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: var(--gap-s);
+  padding-top: var(--gap);
+}
+.clock {
+  color: var(--action);
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.drill-gap {
+  font-size: 1.375rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+.drill-original s { display: block; color: var(--wrong); }
+.drill summary {
+  color: var(--action);
+  min-height: 44px;
+  padding-block: 0.5rem;
+  cursor: pointer;
+}
+.drill .better { color: var(--good); font-size: 1.25rem }
