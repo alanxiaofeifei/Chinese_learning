@@ -1,3 +1,4 @@
+import { LearnerProgress } from "../components/LearnerProgress.tsx";
 import { LessonTitle } from "../components/LessonTitle.tsx";
 import { Link } from "react-router";
 import { TOPICS, topicById } from "../../content/index.ts";
@@ -26,6 +27,13 @@ export function TonightPage({ snap }: { snap: Snapshot }) {
           <LessonTitle topic={topic} />
           <Gloss line={topic.title} />
           <p className="lead">{topic.scene.zh}</p>
+          {snap.role === "learner" && active && <LearnerProgress count={active.phrasesUsed.length} />}
+          {snap.role === "learner" && !active && last && doneToday && (
+            <Link className="learner-recap" to={`/session/${last.id}`}>
+              今晚收工啦，看看星星
+              <Gloss line={{ en: "See tonight’s stars", vi: "Xem sao tối nay" }} />
+            </Link>
+          )}
           <div className="row">
             {active ? (
               <Link className="button primary" to={`/session/${active.id}`}>

@@ -125,6 +125,13 @@ app.post("/sessions", requireCoach, async (c) => {
   return c.json({ id }, 201);
 });
 
+// 课堂轻量同步。未登录不能看，结束后客户端重新拉取完整回顾。
+app.get("/sessions/:id/live", async (c) => {
+  const row = await c.env.DB.prepare("SELECT phrases_used FROM sessions WHERE id = ? AND finished_at IS NULL")
+    .bind(c.req.param("id")).first<{ phrases_used: string }>();
+  return c.json({ phrasesUsed: row ? JSON.parse(row.phrases_used) as string[] : null });
+});
+
 app.patch("/sessions/:id", requireCoach, async (c) => {
   const { phrasesUsed } = await readBody(c.req);
   if (!Array.isArray(phrasesUsed) || phrasesUsed.some((p) => typeof p !== "string")) bad("目标句格式不对");

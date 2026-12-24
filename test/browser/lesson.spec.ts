@@ -63,6 +63,11 @@ test("手机学员复习、不能修改记录，教练走完四步，学员读�
   await page.locator(".steps button").nth(1).click();
   await page.getByText("下一个问题", { exact: true }).click();
   for (const box of (await page.locator(".phrase-checks input").all()).slice(0, 3)) await box.check();
+  // 两个独立浏览器上下文，手机不刷新也能收到教练的勾选和收工结果。
+  await expect(phone.locator(".phrase-checks input:checked")).toHaveCount(3);
+  await expect(phone.locator(".star-earned")).toBeVisible();
+  await phone.locator(".steps button").last().click();
+  await expect(phone.locator(".learner-progress")).toContainText("地道星到手");
   await page.locator(".notes").getByLabel("原话", { exact: true }).fill("我看电影在家。");
   await page.locator(".notes").getByLabel("地道说法", { exact: true }).fill("我在家看电影。");
   await page.locator(".notes button[type='submit']").click();
@@ -74,6 +79,9 @@ test("手机学员复习、不能修改记录，教练走完四步，学员读�
   await page.locator("#feedback").fill("例子讲得真清楚。下次注意：先说地点。");
   await page.getByText("收工，看星星", { exact: true }).click();
   await expect(page.locator(".star-list li.on")).toHaveCount(3);
+  await expect(phone.locator(".star-list li.on")).toHaveCount(3);
+  await expect(phone.locator(".recap")).toContainText("先说地点");
+  await expect(phone.locator(".star-list")).toBeInViewport();
   await phone.reload();
   await expect(phone.locator(".recap")).toContainText("先说地点");
   await expect(phone.locator(".recap")).toContainText("偶尔要猜");

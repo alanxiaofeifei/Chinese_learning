@@ -1648,3 +1648,20 @@ dialog .danger {
 @media (prefers-reduced-motion: reduce) {
   .door { display: none; }
 }
+
+.learner-progress, .learner-recap {
+  display: block;
+  padding: var(--gap-s) var(--gap);
+  margin-block: var(--gap);
+  border-inline-start: 4px solid var(--good);
+  background: var(--surface);
+  border-radius: var(--radius);
+}
+.learner-progress strong {
+  display: block;
+  color: var(--good);
+  animation: count-up var(--press) var(--ease-out);
+}
+.learner-recap {
+  animation: earned var(--swap) var(--ease-out);
+}
