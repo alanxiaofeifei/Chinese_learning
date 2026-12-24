@@ -44,4 +44,4 @@ D1 自带[时间点恢复](https://developers.cloudflare.com/d1/reference/time-t
 
 ## 主页入口
 
-主页的源码不在这个仓库，入口卡片放在主页仓库的一个草稿 PR 里。先确认 `https://chinese.alanzhu.dev` 能打开、两个口令都能登录，再合并那个 PR，否则首页会有一个打不开的链接。
+主页 `alanzhu.dev` 的“公开项目”里有入口卡片，源码在主页仓库。改网站名称或域名时，两边一起改。

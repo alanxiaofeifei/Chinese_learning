@@ -4,7 +4,7 @@
 
 给越南语母语、中文已经能沟通、但说得不地道的人用。教练共享屏幕带着聊，学员也能自己打开网站复习。不接 AI 对话，网站只负责话题、记录和反馈。
 
-线上地址（部署后）：<https://chinese.alanzhu.dev>
+线上地址：<https://chinese.alanzhu.dev>
 
 ## 有什么
 
@@ -37,9 +37,12 @@ npm run check
 
 | 文档 | 内容 |
 | --- | --- |
-| [docs/PLAN.md](docs/PLAN.md) | 开发计划：方向、取舍、技术框架、分阶段路线 |
+| [docs/STATUS.md](docs/STATUS.md) | 现在做到哪了、已知问题、下一步 |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | 分阶段的开发路线和验收标准 |
+| [docs/PLAN.md](docs/PLAN.md) | 方向、取舍、技术框架、不做什么 |
 | [docs/METHOD.md](docs/METHOD.md) | 每晚一小时怎么带、怎么纠错、怎么加新话题 |
 | [docs/DEPLOY.md](docs/DEPLOY.md) | 部署到 Cloudflare |
+| [AGENTS.md](AGENTS.md) | 给 AI 开发者的规则：权限、流程、约定 |
 
 ## 隐私
 
