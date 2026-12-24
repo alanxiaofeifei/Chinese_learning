@@ -1,4 +1,5 @@
 import { bindings, defineConfig } from "cf/config";
+import { APP_TIMEZONE } from "./timezone.ts";
 import * as entrypoint from "./worker/index.ts" with { type: "cf-worker" };
 
 export default defineConfig({
@@ -28,7 +29,7 @@ export default defineConfig({
         simple: { limit: 10, period: 60 },
       }),
       // “今天”按这个时区算，决定复习到期日和每周进度。
-      APP_TIMEZONE: bindings.text("Asia/Ho_Chi_Minh"),
+      APP_TIMEZONE: bindings.text(APP_TIMEZONE),
       COACH_PASSCODE: bindings.secret(),
       LEARNER_PASSCODE: bindings.secret(),
       SESSION_SECRET: bindings.secret(),

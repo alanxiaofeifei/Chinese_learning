@@ -11,6 +11,7 @@
     "build": "cf build",
     "deploy": "node scripts/deploy.mjs",
     "db:local": "cf d1 migrations apply 00000000-0000-4000-8000-000000000000 --local",
+    "seed": "node scripts/seed.mjs",
     "e2e": "playwright test",
     "check": "npm run typecheck && npm run lint && npm test",
     "typecheck": "cf workers types && tsc -b",

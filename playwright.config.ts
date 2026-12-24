@@ -12,7 +12,7 @@ export default defineConfig({
     launchOptions: { executablePath: process.env.CHROMIUM_PATH },
   },
   webServer: {
-    command: "vite --host 127.0.0.1 --port 5193 --strictPort --bypass-lock",
+    command: "npm run seed && vite --host 127.0.0.1 --port 5193 --strictPort --bypass-lock",
     url: baseURL,
     env: { E2E_LOCAL: "1" },
     reuseExistingServer: false,
