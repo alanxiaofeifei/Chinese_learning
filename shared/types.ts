@@ -36,6 +36,7 @@ export interface Mistake {
   /** 下次复习日期；null 表示已掌握。 */
   dueOn: string | null;
   createdOn: string;
+  createdAt: string;
 }
 
 /** 前端一次拿到的全部学习数据。两个人用，数据量小，不分页。 */

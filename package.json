@@ -11,6 +11,7 @@
     "build": "cf build",
     "deploy": "node scripts/deploy.mjs",
     "db:local": "cf d1 migrations apply 00000000-0000-4000-8000-000000000000 --local",
+    "e2e": "playwright test",
     "check": "npm run typecheck && npm run lint && npm test",
     "typecheck": "cf workers types && tsc -b",
     "lint": "oxlint --deny-warnings",
@@ -26,6 +27,7 @@
   "devDependencies": {
     "@cloudflare/vite-plugin": "^2.2.3",
     "@cloudflare/vitest-plugin": "^1.13.2",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

@@ -21,6 +21,7 @@ interface MistakeRow {
   box: number;
   due_on: string | null;
   created_on: string;
+  created_at: string;
 }
 
 const toSession = (r: SessionRow): Session => ({
@@ -44,6 +45,7 @@ const toMistake = (r: MistakeRow): Mistake => ({
   box: r.box,
   dueOn: r.due_on,
   createdOn: r.created_on,
+  createdAt: r.created_at,
 });
 
 export async function loadAll(db: D1Database) {

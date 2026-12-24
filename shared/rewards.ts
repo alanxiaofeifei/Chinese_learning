@@ -140,3 +140,20 @@ export function badges(snap: Pick<Snapshot, "sessions" | "mistakes" | "reviewCou
   }
   return list.map((b) => ({ ...b, have: Math.min(b.have, b.need) }));
 }
+
+/** 只比较这一场开始前和收工时的成绩，绝不让未来的记录改变当晚的“新徽章”。 */
+export function badgesFrom(snap: Snapshot, session: Session, topics: Topic[]) {
+  const finish = session.finishedAt;
+  if (!finish) return [];
+  const past = snap.sessions.filter((s) => s.finishedAt && s.finishedAt < finish);
+  const mistakes = snap.mistakes.filter((m) => m.createdAt <= finish);
+  // 旧复习记录只有日期，没有评分时刻，不能把后来掌握的句子归给这一晚。
+  const before = badges({
+    sessions: past,
+    mistakes: mistakes.filter((m) => m.createdAt < session.startedAt && m.sessionId !== session.id),
+    reviewCount: 0,
+  }, topics);
+  const had = new Set(before.filter((b) => b.have >= b.need).map((b) => b.id));
+  const after = badges({ sessions: [...past, session], mistakes, reviewCount: 0 }, topics);
+  return after.filter((b) => !b.id.startsWith("mastered-") && b.have >= b.need && !had.has(b.id));
+}
