@@ -97,6 +97,32 @@ describe("一晚的流程", () => {
     expect((await call("POST", `/sessions/${id}/finish`, {}, coach)).status).toBe(404);
   });
 
+  it("P6 教练可修订收工反馈、听感和目标句，删除前需要确认并保留错句", async () => {
+    const { id } = await (await call("POST", "/sessions", { topicId: topic.id }, coach)).json<{ id: string }>();
+    await call("POST", "/mistakes", mistake, coach);
+    const base = `/sessions/${id}`;
+    const path = base + "/recap";
+    const changes = { feedback: "地点说得很清楚。", guess: "rare", phrasesUsed: topic.phrases.slice(0, 3).map((p) => p.zh) };
+    expect((await call("POST", base + "/finish", { feedback: "旧的演示反馈" }, coach)).status).toBe(200);
+    const before = (await state(learner)).sessions[0]!;
+    expect((await call("PUT", path, changes, coach)).status).toBe(200);
+    const after = (await state(learner)).sessions[0]!;
+    expect(after).toMatchObject({ ...before, ...changes });
+    expect(starsFor(after)).toHaveLength(3);
+    expect((await call("PUT", path, changes, learner)).status).toBe(403);
+    expect((await call("PUT", path, { ...changes, guess: "x" }, coach)).status).toBe(400);
+    expect((await call("PUT", path, { ...changes, phrasesUsed: ["未收录"] }, coach)).status).toBe(400);
+    expect((await call("DELETE", path, { confirm: id }, learner)).status).toBe(403);
+    expect((await call("DELETE", path, { confirm: "other" }, coach)).status).toBe(400);
+    expect((await call("DELETE", base, undefined, coach)).status).toBe(404);
+    expect((await state(coach)).sessions).toEqual([after]);
+    expect((await call("DELETE", path, { confirm: id }, coach)).status).toBe(200);
+    const result = await state(coach);
+    expect(result.sessions).toHaveLength(0);
+    expect(result.mistakes[0]).toMatchObject({ said: mistake.said, sessionId: null });
+    expect((await call("DELETE", path, { confirm: id }, coach)).status).toBe(404);
+  });
+
   it("放弃一场，已经记下的错句还在", async () => {
     const { id } = await (await call("POST", "/sessions", { topicId: topic.id }, coach)).json<{ id: string }>();
     await call("POST", "/mistakes", mistake, coach);
