@@ -21,6 +21,7 @@ const session = (topicId: string, heldOn: string, over: Partial<Session> = {}): 
   phrasesUsed: [],
   reviewsCleared: false,
   feedback: "",
+  guess: null,
   ...over,
 });
 

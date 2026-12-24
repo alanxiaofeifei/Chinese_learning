@@ -1,4 +1,4 @@
-import type { Mistake, MistakeKind, Session } from "../shared/types.ts";
+import type { Mistake, MistakeKind, Relapse, RemovedMistake, Review, Session } from "../shared/types.ts";
 
 interface SessionRow {
   id: string;
@@ -9,6 +9,7 @@ interface SessionRow {
   phrases_used: string;
   reviews_cleared: number;
   feedback: string;
+  guess: Session["guess"];
 }
 
 interface MistakeRow {
@@ -33,6 +34,7 @@ const toSession = (r: SessionRow): Session => ({
   phrasesUsed: JSON.parse(r.phrases_used),
   reviewsCleared: r.reviews_cleared === 1,
   feedback: r.feedback,
+  guess: r.guess,
 });
 
 const toMistake = (r: MistakeRow): Mistake => ({
@@ -49,19 +51,27 @@ const toMistake = (r: MistakeRow): Mistake => ({
 });
 
 export async function loadAll(db: D1Database) {
-  const [sessions, mistakes, reviews] = await db.batch([
+  const [sessions, mistakes, reviews, relapses, removed] = await db.batch([
     db.prepare("SELECT * FROM sessions ORDER BY started_at DESC"),
-    db.prepare("SELECT * FROM mistakes ORDER BY created_at DESC"),
-    db.prepare("SELECT count(*) AS n FROM reviews"),
+    db.prepare("SELECT * FROM mistakes WHERE deleted_at IS NULL ORDER BY created_at DESC"),
+    db.prepare(`SELECT id, mistake_id AS mistakeId, rating, reviewed_on AS reviewedOn, rated_by AS ratedBy,
+      reviewed_at AS reviewedAt, previous_box AS previousBox FROM reviews ORDER BY reviewed_on DESC, reviewed_at DESC, rowid DESC`),
+    db.prepare(`SELECT id, mistake_id AS mistakeId, session_id AS sessionId, occurred_on AS occurredOn,
+      occurred_at AS occurredAt, previous_box AS previousBox FROM relapses ORDER BY occurred_at DESC`),
+    db.prepare(`SELECT id, kind, box, created_on AS createdOn, created_at AS createdAt, deleted_at AS deletedAt
+      FROM mistakes WHERE deleted_at IS NOT NULL`),
   ]);
   return {
     sessions: (sessions!.results as SessionRow[]).map(toSession),
     mistakes: (mistakes!.results as MistakeRow[]).map(toMistake),
-    reviewCount: (reviews!.results as { n: number }[])[0]!.n,
+    reviewCount: reviews!.results.length,
+    reviews: reviews!.results as Review[],
+    relapses: relapses!.results as Relapse[],
+    removed: removed!.results as RemovedMistake[],
   };
 }
 
 export async function findMistake(db: D1Database, id: string): Promise<Mistake | null> {
-  const row = await db.prepare("SELECT * FROM mistakes WHERE id = ?").bind(id).first<MistakeRow>();
+  const row = await db.prepare("SELECT * FROM mistakes WHERE id = ? AND deleted_at IS NULL").bind(id).first<MistakeRow>();
   return row && toMistake(row);
 }

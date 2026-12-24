@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { csrf } from "hono/csrf";
 import { HTTPException } from "hono/http-exception";
 import { topicById } from "../content/index.ts";
+import { isGuess } from "../shared/observations.ts";
 import { localDate } from "../shared/date.ts";
 import { firstReview, isDue, nextReview } from "../shared/review.ts";
 import { MISTAKE_KINDS, type MistakeKind, type Rating, type Snapshot } from "../shared/types.ts";
@@ -86,6 +87,7 @@ app.get("/me", (c) => c.json({ role: c.get("role") }));
 app.get("/state", async (c) => {
   const snapshot: Snapshot = {
     role: c.get("role"),
+    timeZone: c.env.APP_TIMEZONE,
     today: localDate(new Date(), c.env.APP_TIMEZONE),
     ...(await loadAll(c.env.DB)),
   };
@@ -124,14 +126,17 @@ app.patch("/sessions/:id", requireCoach, async (c) => {
 });
 
 app.post("/sessions/:id/finish", requireCoach, async (c) => {
-  const feedback = text(await readBody(c.req), "feedback", "反馈", 500, false);
+  const body = await readBody(c.req);
+  const feedback = text(body, "feedback", "反馈", 500, false);
+  const guess = body.guess ?? null;
+  if (guess !== null && !isGuess(guess)) bad("请选择需要猜的程度");
   const now = new Date();
   const { meta } = await c.env.DB.prepare(
-    `UPDATE sessions SET finished_at = ?1, feedback = ?2,
-       reviews_cleared = NOT EXISTS (SELECT 1 FROM mistakes WHERE due_on <= ?3)
+    `UPDATE sessions SET finished_at = ?1, feedback = ?2, guess = ?5,
+       reviews_cleared = NOT EXISTS (SELECT 1 FROM mistakes WHERE deleted_at IS NULL AND due_on <= ?3)
      WHERE id = ?4 AND finished_at IS NULL`,
   )
-    .bind(now.toISOString(), feedback, localDate(now, c.env.APP_TIMEZONE), c.req.param("id"))
+    .bind(now.toISOString(), feedback, localDate(now, c.env.APP_TIMEZONE), c.req.param("id"), guess)
     .run();
   return meta.changes === 0 ? c.json({ error: "这场已经收工了" }, 404) : c.json({ ok: true });
 });
@@ -163,7 +168,7 @@ app.post("/mistakes", requireCoach, async (c) => {
 app.put("/mistakes/:id", requireCoach, async (c) => {
   const m = mistakeFields(await readBody(c.req));
   const { meta } = await c.env.DB.prepare(
-    "UPDATE mistakes SET said = ?, better = ?, kind = ?, note = ? WHERE id = ?",
+    "UPDATE mistakes SET said = ?, better = ?, kind = ?, note = ? WHERE id = ? AND deleted_at IS NULL",
   )
     .bind(m.said, m.better, m.kind, m.note, c.req.param("id"))
     .run();
@@ -171,8 +176,26 @@ app.put("/mistakes/:id", requireCoach, async (c) => {
 });
 
 app.delete("/mistakes/:id", requireCoach, async (c) => {
-  const { meta } = await c.env.DB.prepare("DELETE FROM mistakes WHERE id = ?").bind(c.req.param("id")).run();
+  // 留下非文字的统计信息，不触发清除复习历史的级联删除。
+  const { meta } = await c.env.DB.prepare(
+    "UPDATE mistakes SET said = '', better = '', note = '', due_on = NULL, deleted_at = ? WHERE id = ? AND deleted_at IS NULL",
+  ).bind(new Date().toISOString(), c.req.param("id")).run();
   return meta.changes === 0 ? c.json({ error: "找不到这个错句" }, 404) : c.json({ ok: true });
+});
+
+app.post("/mistakes/:id/relapse", requireCoach, async (c) => {
+  const id = c.req.param("id");
+  const now = new Date();
+  const today = localDate(now, c.env.APP_TIMEZONE);
+  const event = crypto.randomUUID();
+  const [insert] = await c.env.DB.batch([
+    c.env.DB.prepare(`INSERT INTO relapses (id, mistake_id, session_id, occurred_on, occurred_at, previous_box)
+      SELECT ?, id, (SELECT id FROM sessions WHERE finished_at IS NULL), ?, ?, box
+      FROM mistakes WHERE id = ? AND deleted_at IS NULL`).bind(event, today, now.toISOString(), id),
+    c.env.DB.prepare(`UPDATE mistakes SET box = 0, due_on = ?
+      WHERE id = ? AND EXISTS (SELECT 1 FROM relapses WHERE id = ?)`).bind(firstReview(today).dueOn, id, event),
+  ]);
+  return insert!.meta.changes === 1 ? c.json({ id: event }, 201) : c.json({ error: "找不到这个错句" }, 404);
 });
 
 /** 复习两个人都可以记：她自己在家复习也算。 */
@@ -181,20 +204,23 @@ app.post("/mistakes/:id/review", async (c) => {
   if (rating !== "again" && rating !== "hint" && rating !== "good") bad("评分格式不对");
   const mistake = await findMistake(c.env.DB, c.req.param("id"));
   if (!mistake) return c.json({ error: "找不到这个错句" }, 404);
-  const today = localDate(new Date(), c.env.APP_TIMEZONE);
+  const now = new Date();
+  const today = localDate(now, c.env.APP_TIMEZONE);
   if (!isDue(mistake.dueOn, today)) return c.json({ error: "这句今天已经复习过了" }, 409);
 
   const next = nextReview(mistake.box, rating as Rating, today);
-  await c.env.DB.batch([
-    c.env.DB.prepare("UPDATE mistakes SET box = ?, due_on = ? WHERE id = ?").bind(next.box, next.dueOn, mistake.id),
-    c.env.DB.prepare("INSERT INTO reviews (id, mistake_id, rating, reviewed_on) VALUES (?, ?, ?, ?)").bind(
-      crypto.randomUUID(),
-      mistake.id,
-      rating as Rating,
-      today,
-    ),
+  const id = crypto.randomUUID();
+  // 在同一批事务中重新判断是否到期，两端同时点也只写入一次。
+  const [insert] = await c.env.DB.batch([
+    c.env.DB.prepare(`INSERT INTO reviews
+      (id, mistake_id, rating, reviewed_on, rated_by, reviewed_at, previous_box, previous_due_on)
+      SELECT ?, id, ?, ?, ?, ?, box, due_on FROM mistakes
+      WHERE id = ? AND deleted_at IS NULL AND due_on <= ? AND box = ?`)
+      .bind(id, rating, today, c.get("role"), now.toISOString(), mistake.id, today, mistake.box),
+    c.env.DB.prepare(`UPDATE mistakes SET box = ?, due_on = ?
+      WHERE id = ? AND EXISTS (SELECT 1 FROM reviews WHERE id = ?)`).bind(next.box, next.dueOn, mistake.id, id),
   ]);
-  return c.json({ ok: true });
+  return insert!.meta.changes === 1 ? c.json({ ok: true, id }) : c.json({ error: "这句今天已经复习过了" }, 409);
 });
 
 export default app;

@@ -46,6 +46,7 @@ export function MistakesPage({ snap }: { snap: Snapshot }) {
 
       {snap.role === "coach" && (
         <section className="quick-note">
+          <p className="muted">删除会立即清空文字，保留复习历史。D1 时间点恢复中最多还会保留 7 天。</p>
           <h2>记一句新的</h2>
           <MistakeForm />
         </section>

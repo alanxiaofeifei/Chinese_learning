@@ -1,3 +1,5 @@
+import type { Guess } from "./observations.ts";
+
 export type Role = "coach" | "learner";
 
 export const MISTAKE_KINDS = {
@@ -23,6 +25,7 @@ export interface Session {
   phrasesUsed: string[];
   reviewsCleared: boolean;
   feedback: string;
+  guess: Guess | null;
 }
 
 export interface Mistake {
@@ -39,11 +42,36 @@ export interface Mistake {
   createdAt: string;
 }
 
+export type RemovedMistake = Pick<Mistake, "id" | "kind" | "box" | "createdOn" | "createdAt"> & { deletedAt: string };
+
+export interface Review {
+  id: string;
+  mistakeId: string;
+  rating: Rating;
+  reviewedOn: string;
+  ratedBy: Role | null;
+  reviewedAt: string | null;
+  previousBox: number | null;
+}
+
+export interface Relapse {
+  id: string;
+  mistakeId: string;
+  sessionId: string | null;
+  occurredOn: string;
+  occurredAt: string;
+  previousBox: number;
+}
+
 /** 前端一次拿到的全部学习数据。两个人用，数据量小，不分页。 */
 export interface Snapshot {
   role: Role;
   today: string;
+  timeZone: string;
   sessions: Session[];
   mistakes: Mistake[];
   reviewCount: number;
+  reviews: Review[];
+  removed: RemovedMistake[];
+  relapses: Relapse[];
 }
