@@ -1,0 +1,66 @@
+import { type SubmitEvent, useId, useRef, useState } from "react";
+import { MISTAKE_KINDS, type Mistake, type MistakeKind } from "../../shared/types.ts";
+import { api } from "../api.ts";
+import { useData } from "../data.tsx";
+
+/** 记错句。聊天时要快：两个框加一个类型，回车就存，光标回到第一个框。 */
+export function MistakeForm({ mistake, onDone }: { mistake?: Mistake; onDone?: () => void }) {
+  const { act } = useData();
+  const id = useId();
+  const first = useRef<HTMLInputElement>(null);
+  const [said, setSaid] = useState(mistake?.said ?? "");
+  const [better, setBetter] = useState(mistake?.better ?? "");
+  const [note, setNote] = useState(mistake?.note ?? "");
+  const [kind, setKind] = useState<MistakeKind>(mistake?.kind ?? "order");
+  const [saving, setSaving] = useState(false);
+
+  async function save(e: SubmitEvent) {
+    e.preventDefault();
+    setSaving(true);
+    const body = { said, better, note, kind };
+    const ok = await act(() =>
+      mistake ? api("PUT", `/mistakes/${mistake.id}`, body) : api("POST", "/mistakes", body),
+    );
+    setSaving(false);
+    if (!ok) return;
+    if (!mistake) {
+      setSaid("");
+      setBetter("");
+      setNote("");
+      first.current?.focus();
+    }
+    onDone?.();
+  }
+
+  return (
+    <form className="mistake-form" onSubmit={save}>
+      <label htmlFor={`${id}-said`}>原话</label>
+      <input id={`${id}-said`} ref={first} value={said} onChange={(e) => setSaid(e.target.value)} placeholder="我吃饭在公司。" maxLength={200} required autoComplete="off" />
+      <label htmlFor={`${id}-better`}>地道说法</label>
+      <input id={`${id}-better`} value={better} onChange={(e) => setBetter(e.target.value)} placeholder="我在公司吃饭。" maxLength={200} required autoComplete="off" />
+      <fieldset>
+        <legend>错在哪儿</legend>
+        <div className="chips">
+          {Object.entries(MISTAKE_KINDS).map(([key, label]) => (
+            <label key={key} className="chip">
+              <input type="radio" name={`${id}-kind`} checked={kind === key} onChange={() => setKind(key as MistakeKind)} />
+              <span>{label}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <label htmlFor={`${id}-note`}>说明（可不填）</label>
+      <input id={`${id}-note`} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} autoComplete="off" />
+      <div className="row">
+        <button type="submit" className="primary" disabled={saving}>
+          {mistake ? "保存" : "记下来"}
+        </button>
+        {mistake && (
+          <button type="button" onClick={onDone}>
+            取消
+          </button>
+        )}
+      </div>
+    </form>
+  );
+}

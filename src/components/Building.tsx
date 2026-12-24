@@ -1,0 +1,61 @@
+import { Link } from "react-router";
+import { FLOORS, TOPICS } from "../../content/index.ts";
+import type { Topic } from "../../content/types.ts";
+import { bestStars, bossUnlocked, TOPICS_TO_UNLOCK_BOSS } from "../../shared/rewards.ts";
+import type { Session } from "../../shared/types.ts";
+import { Gloss } from "./Zh.tsx";
+import { Stars } from "./Stars.tsx";
+
+/** 闯关地图：一栋傍晚的楼，从一楼往上爬，聊完一个话题亮一扇窗。 */
+export function Building({ sessions, nextId }: { sessions: Session[]; nextId?: string | undefined }) {
+  const best = bestStars(sessions);
+  return (
+    <ol className="building" reversed>
+      {FLOORS.toReversed().map(({ floor, name }) => {
+        const topics = TOPICS.filter((t) => t.floor === floor);
+        const lit = topics.filter((t) => best.has(t.id)).length;
+        return (
+          <li key={floor} className="floor">
+            <div className="floor-label">
+              <strong>{floor} 楼</strong>
+              <span>{name.zh}</span>
+              <Gloss line={name} />
+              <span className="floor-count">
+                亮灯 {lit} / {topics.length}
+              </span>
+            </div>
+            <div className="windows">
+              {topics.map((t) => (
+                <Window
+                  key={t.id}
+                  topic={t}
+                  stars={best.get(t.id)}
+                  locked={Boolean(t.boss) && !bossUnlocked(floor, TOPICS, best)}
+                  next={t.id === nextId}
+                />
+              ))}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function Window(props: { topic: Topic; stars: number | undefined; locked: boolean; next: boolean }) {
+  const { topic, stars, locked, next } = props;
+  const state = stars !== undefined ? "lit" : locked ? "locked" : "dark";
+  return (
+    <Link to={`/topics/${topic.id}`} className={`window ${state}${topic.boss ? " boss" : ""}${next ? " next" : ""}`}>
+      <span className="window-kind">
+        {next ? "下一个聊" : topic.boss ? "闯关任务" : topic.kind === "work" ? "工作" : "生活"}
+      </span>
+      <span className="window-title">{topic.title.zh}</span>
+      {stars !== undefined ? (
+        <Stars count={stars} />
+      ) : (
+        locked && <span className="window-lock">聊完本层 {TOPICS_TO_UNLOCK_BOSS} 个话题解锁</span>
+      )}
+    </Link>
+  );
+}

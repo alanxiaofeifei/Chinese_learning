@@ -1,0 +1,76 @@
+import { createContext, type ReactNode, use, useCallback, useEffect, useMemo, useState } from "react";
+import type { Snapshot } from "../shared/types.ts";
+import { api, ApiError } from "./api.ts";
+
+/** 对方可能同时开着网站，页面可见时每隔一会儿同步一次。 */
+const SYNC_EVERY = 15_000;
+
+interface Data {
+  /** undefined：还在加载；null：没登录。 */
+  snap: Snapshot | null | undefined;
+  error: string | null;
+  /** 执行一次修改，然后重新拉取数据。失败时把原因放进 error，返回 undefined。 */
+  act: <T>(run: () => Promise<T>) => Promise<T | undefined>;
+  clearError: () => void;
+}
+
+const DataContext = createContext<Data | null>(null);
+
+export function DataProvider({ children }: { children: ReactNode }) {
+  const [snap, setSnap] = useState<Snapshot | null>();
+  const [error, setError] = useState<string | null>(null);
+  const clearError = useCallback(() => setError(null), []);
+
+  const refresh = useCallback(async () => {
+    try {
+      setSnap(await api<Snapshot>("GET", "/state"));
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) setSnap(null);
+      else throw e;
+    }
+  }, []);
+
+  const act = useCallback<Data["act"]>(
+    async (run) => {
+      setError(null);
+      try {
+        const result = await run();
+        await refresh();
+        return result;
+      } catch (e) {
+        setError(e instanceof Error ? e.message : String(e));
+        return undefined;
+      }
+    },
+    [refresh],
+  );
+
+  useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- setState 在请求返回之后才执行，不会同步触发渲染
+    refresh().catch((e: Error) => setError(e.message));
+  }, [refresh]);
+
+  const loggedIn = Boolean(snap);
+  useEffect(() => {
+    if (!loggedIn) return;
+    // 后台同步失败不打扰人，下一轮再试。
+    const sync = () => {
+      if (document.visibilityState === "visible") refresh().catch(() => {});
+    };
+    const timer = setInterval(sync, SYNC_EVERY);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [loggedIn, refresh]);
+
+  const value = useMemo(() => ({ snap, error, act, clearError }), [snap, error, act, clearError]);
+  return <DataContext value={value}>{children}</DataContext>;
+}
+
+export function useData(): Data {
+  const data = use(DataContext);
+  if (!data) throw new Error("useData 要在 DataProvider 里用");
+  return data;
+}
