@@ -1,3 +1,4 @@
+import { PrepCard } from "../components/PrepCard.tsx";
 import { LearnerProgress } from "../components/LearnerProgress.tsx";
 import { LessonTitle } from "../components/LessonTitle.tsx";
 import { Link } from "react-router";
@@ -20,7 +21,7 @@ export function TonightPage({ snap }: { snap: Snapshot }) {
   const week = weekProgress(snap.sessions, snap.today);
 
   return (
-    <div className="tonight">
+    <div className={snap.role === "coach" ? "tonight coach-tonight" : "tonight"}>
       {topic && (
         <section className="tonight-topic">
           <p className="muted">{active ? "正在聊" : `${doneToday ? "今晚聊完了，下次聊" : "今晚聊"} · ${topic.floor} 楼 · ${topic.kind === "work" ? "工作" : "生活"}`}</p>
@@ -46,6 +47,7 @@ export function TonightPage({ snap }: { snap: Snapshot }) {
               先预习
             </Link>
             {!active && <Link to="/topics">换个话题</Link>}
+            {snap.role === "coach" && <a className="prep-jump" href="#prep">备课</a>}
           </div>
         </section>
       )}
@@ -68,7 +70,7 @@ export function TonightPage({ snap }: { snap: Snapshot }) {
           </p>
         </section>
 
-        <section>
+        {snap.role === "learner" && <section>
           <h2>复习</h2>
           {due > 0 ? (
             <p>
@@ -77,9 +79,9 @@ export function TonightPage({ snap }: { snap: Snapshot }) {
           ) : (
             <p>今天没有到期的错句。</p>
           )}
-        </section>
+        </section>}
 
-        {last?.feedback && (
+        {snap.role === "learner" && last?.feedback && (
           <section>
             <h2>上次的反馈</h2>
             <blockquote>{last.feedback}</blockquote>
@@ -87,6 +89,7 @@ export function TonightPage({ snap }: { snap: Snapshot }) {
         )}
       </div>
 
+      {snap.role === "coach" && <PrepCard snap={snap} last={last} />}
       {snap.role === "coach" && !active && (
         <section className="quick-note">
           <h2>工作中听到的错句，随手记</h2>

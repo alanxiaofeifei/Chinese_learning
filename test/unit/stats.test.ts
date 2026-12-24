@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fixedDates, recentFocus, statistics } from "../../shared/stats.ts";
+import { nextTip, preparation, fixedDates, recentFocus, statistics } from "../../shared/stats.ts";
 import type { Mistake, MistakeKind, Relapse, Review, Session, Snapshot } from "../../shared/types.ts";
 
 const today = "2027-01-03";
@@ -100,5 +100,38 @@ describe("成长统计，手算对照", () => {
     expect(result.weeks.map((w) => w.nights)).toEqual([1, 0, 0, 0, 1]);
     expect(result.months.map((m) => m.month)).toEqual(["2026-11", "2026-12", "2027-01"]);
     expect(result.byKind).toEqual([{ kind: "tone", total: 2, mastered: 1, fixed: 1 }]);
+  });
+});
+
+describe("今晚备课", () => {
+  it("从整段反馈里摘出下次注意，没有标明就不猜", () => {
+    expect(nextTip("问得很自然。下次注意：先说地点。\n已经讲清楚了。")).toBe("先说地点。");
+    expect(nextTip("下次要注意: 别漏了量词。")).toBe("别漏了量词。");
+    expect(nextTip("今天说得很清楚。")).toBeNull();
+  });
+
+  it("到期复发按最近一次排序，过期的例子也能按这次复发重新出现", () => {
+    const snap = {
+      ...base,
+      mistakes: [
+        { ...mistake("old", "order", "2026-10-01"), said: "旧例子" },
+        { ...mistake("new", "order", "2026-12-31"), said: "新例子" },
+        { ...mistake("tomorrow", "measure"), dueOn: "2027-01-04" },
+        ...Array.from({ length: 6 }, (_, i) => mistake(String(i), "order", "2026-12-30")),
+      ],
+      relapses: [relapse("old", today), relapse("old", "2027-01-02"), relapse("tomorrow", today), relapse("new", "2027-01-01")],
+    };
+    const last = session("demo", "2026-12-29", { feedback: "下次注意：地点。", phrasesUsed: ["甲"] });
+    const plan = preparation(snap, last, ["乙", "甲", "丙"]);
+    expect(plan.dueCount).toBe(8);
+    expect(plan.repeats.map((m) => m.id)).toEqual(["old", "new"]);
+    expect(plan.focus.map((g) => g.kind)).toEqual(["order", "measure"]);
+    expect(plan.focus[0]?.example?.said).toBe("旧例子");
+    expect(plan.tip).toBe("地点。");
+    expect(plan.unused).toEqual(["乙", "丙"]);
+  });
+
+  it("第一次上课也有空备课卡", () => {
+    expect(preparation(base, undefined, [])).toMatchObject({ dueCount: 0, repeats: [], focus: [], unused: [], tip: null });
   });
 });

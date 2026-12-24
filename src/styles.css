@@ -1711,3 +1711,77 @@ dialog .danger {
 .by-type .gloss {
   font-size: 0.8125rem;
 }
+
+/* 备课卡和开聊按钮在同一屏，所有教练提示留在课堂外。 */
+.coach-tonight {
+  row-gap: var(--gap-l);
+}
+.prep {
+  grid-column: 1 / -1;
+  padding: 1.25rem;
+  background: var(--surface);
+  border-radius: var(--radius);
+}
+.prep h2, .prep h3 {
+  margin: 0;
+}
+.prep h3 {
+  margin-bottom: var(--gap-s);
+  font-size: 1rem;
+  color: var(--soft);
+  font-weight: 500;
+}
+.prep-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 1.25rem;
+  padding-top: var(--gap);
+  border-top: 1px solid var(--line);
+  margin-top: var(--gap);
+  overflow-wrap: anywhere;
+}
+.prep-grid s, .prep-grid small {
+  color: var(--soft);
+}
+.prep-grid strong {
+  color: var(--good);
+}
+.prep-grid li + li, .prep-grid a, .prep-grid small, .prep-grid details {
+  display: block;
+  margin-top: var(--gap-s);
+}
+.prep-grid a, .prep-grid summary {
+  font-size: 0.9375rem;
+  color: var(--action);
+  cursor: pointer;
+}
+@media (max-width: 60rem) {
+  .prep-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .coach-tonight .tonight-side {
+    order: 1;
+  }
+  .coach-tonight .quick-note {
+    order: 2;
+  }
+}
+@media (max-width: 35rem) {
+  .prep-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.prep-feedback {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.prep-jump {
+  display: none;
+}
+@media (max-width: 60rem) {
+  .prep-jump { display: inline; }
+  .prep { scroll-margin-top: var(--gap); }
+}
