@@ -28,6 +28,8 @@ openssl rand -hex 32
 
 ## 3. 合并到 main
 
+第一次发布前，先到 Cloudflare 后台 → `alanzhu.dev` → DNS → Records，确认没有名为 `chinese` 的记录。发布命令在 CI 里不会询问，会直接覆盖同名记录。
+
 GitHub Actions 会依次：跑检查 → 新建数据库（第一次）→ 更新数据库结构 → 发布 → 绑定 `chinese.alanzhu.dev`。DNS 记录和证书由 Cloudflare 自动配置，第一次可能要等几分钟。
 
 没填 Token 时部署会自动跳过，不会报错。
@@ -42,36 +44,4 @@ D1 自带[时间点恢复](https://developers.cloudflare.com/d1/reference/time-t
 
 ## 主页入口
 
-主页的源码不在这个仓库。把下面的卡片加到主页“公开项目”的最后，紧跟在“AI Agent 科普课程”后面。
-
-中文首页：
-
-```html
-<article class="link-card card-s3" aria-labelledby="chinese-title">
-  <div class="card-heading">
-    <h3 id="chinese-title">六点开聊</h3>
-    <p class="project-summary">每晚一个话题，真人视频练中文口语。话题、错句本、间隔复习和闯关，配英文与越南语。</p>
-  </div>
-  <div class="card-actions">
-    <a class="action-link" href="https://chinese.alanzhu.dev/">访问网站<span aria-hidden="true">↗</span></a>
-    <a class="action-link secondary" href="https://github.com/alanxiaofeifei/Chinese_learning">查看源码<span aria-hidden="true">↗</span></a>
-  </div>
-</article>
-```
-
-英文首页：
-
-```html
-<article class="link-card card-s3" aria-labelledby="chinese-title">
-  <div class="card-heading">
-    <h3 id="chinese-title">Six O'Clock Chinese</h3>
-    <p class="project-summary">Spoken Chinese practice with a real person: a topic a night, a mistake log, spaced review and levels, with English and Vietnamese support.</p>
-  </div>
-  <div class="card-actions">
-    <a class="action-link" href="https://chinese.alanzhu.dev/">Visit site<span aria-hidden="true">↗</span></a>
-    <a class="action-link secondary" href="https://github.com/alanxiaofeifei/Chinese_learning">View source<span aria-hidden="true">↗</span></a>
-  </div>
-</article>
-```
-
-主页的宋体字体只包含页面上已有的字。加完卡片后，按主页 README 的“字体”一节重新生成字体子集，否则新字会掉回系统字体。
+主页的源码不在这个仓库，入口卡片放在主页仓库的一个草稿 PR 里。先确认 `https://chinese.alanzhu.dev` 能打开、两个口令都能登录，再合并那个 PR，否则首页会有一个打不开的链接。
