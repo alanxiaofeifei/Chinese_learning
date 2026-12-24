@@ -1,11 +1,12 @@
 import { LessonTitle } from "../components/LessonTitle.tsx";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { TOPICS, topicById } from "../../content/index.ts";
+import { topicById } from "../../content/index.ts";
 import type { Topic } from "../../content/types.ts";
-import { badgesFrom, PHRASES_FOR_STAR, STARS, starsFor, type StarKind } from "../../shared/rewards.ts";
+import { PHRASES_FOR_STAR } from "../../shared/rewards.ts";
 import type { Session, Snapshot } from "../../shared/types.ts";
 import { api } from "../api.ts";
+import { Celebration } from "../components/Celebration.tsx";
 import { GuessField, GuessResult } from "../components/GuessField.tsx";
 import { MistakeCard } from "../components/MistakeCard.tsx";
 import { LessonNotes } from "../components/LessonNotes.tsx";
@@ -20,6 +21,7 @@ import { usePhrases } from "../usePhrases.ts";
 export function SessionPage({ snap }: { snap: Snapshot }) {
   const { id } = useParams();
   const session = snap.sessions.find((s) => s.id === id);
+  const [autoPlay] = useState(() => session?.finishedAt === null);
   const topic = session && topicById.get(session.topicId);
   if (!session || !topic) {
     return (
@@ -29,7 +31,7 @@ export function SessionPage({ snap }: { snap: Snapshot }) {
     );
   }
   return session.finishedAt ? (
-    <Recap snap={snap} session={session} topic={topic} />
+    <Recap autoPlay={autoPlay} snap={snap} session={session} topic={topic} />
   ) : (
     <Live key={session.id} snap={snap} session={session} topic={topic} />
   );
@@ -240,37 +242,17 @@ function Finish({ session, topic, coach, feedback, setFeedback, saving, guess, s
   );
 }
 
-function Recap({ snap, session, topic }: { snap: Snapshot; session: Session; topic: Topic }) {
-  const stars = starsFor(session);
+function Recap({ snap, session, topic, autoPlay }: {
+  snap: Snapshot; session: Session; topic: Topic; autoPlay: boolean;
+}) {
   const mistakes = lessonMistakes(snap, session.id);
-  const newBadges = badgesFrom(snap, session, TOPICS);
 
   return (
     <article className="recap">
       <p className="muted">
         {session.heldOn} · <Link to={`/topics/${topic.id}`}>{topic.title.zh}</Link>
       </p>
-      <h1>{stars.length === 3 ? "三颗星，满分！" : `今晚拿了 ${stars.length} 颗星`}</h1>
-      <ul className="star-list">
-        {(Object.keys(STARS) as StarKind[]).map((k, i) => (
-          <li key={k} className={stars.includes(k) ? "on" : ""} style={{ animationDelay: `calc(var(--star-gap) * ${i})` }}>
-            <span aria-hidden="true">★</span>
-            <strong>{STARS[k].name}</strong>
-            <span>
-              {STARS[k].rule}
-              {!stars.includes(k) && "（这次没拿到）"}
-            </span>
-          </li>
-        ))}
-      </ul>
-      {newBadges.length > 0 && (
-        <p className="new-badges">
-          新徽章：
-          {newBadges.map((b) => (
-            <strong key={b.id}>{b.name}</strong>
-          ))}
-        </p>
-      )}
+      <Celebration session={session} topic={topic} snap={snap} autoPlay={autoPlay} />
       {snap.role === "coach" && <RecapEditor key={session.id} session={session} topic={topic} snap={snap} />}
       <GuessResult value={session.guess} />
       {session.feedback && (
