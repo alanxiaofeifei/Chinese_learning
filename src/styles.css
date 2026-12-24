@@ -1601,3 +1601,50 @@ dialog .danger {
     display: none;
   }
 }
+
+/* 闯关门只在第一次进入视口时打开，两扇门都不挡链接。 */
+.boss {
+  position: relative;
+  overflow: clip;
+}
+.door {
+  --door-time: 640ms;
+  display: flex;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.door > span {
+  flex: 1;
+  display: grid;
+  align-items: center;
+  justify-items: end;
+  background: #424f83;
+  border: 2px solid #7582b3;
+  box-shadow: inset 0 0 0 5px #313b65;
+}
+.door > span + span {
+  justify-items: start;
+}
+.door > span::before {
+  content: "";
+  background: var(--dusk-ink);
+  border-radius: 3px;
+  width: 0.35rem;
+  height: 2rem;
+  margin-inline: 0.7rem;
+}
+.door.opening > span {
+  animation: door-open var(--door-time) var(--ease-out) both;
+  --slide: -102%;
+}
+.door.opening > span + span {
+  --slide: 102%;
+}
+@keyframes door-open {
+  0%, 12% { transform: translateX(0); }
+  100% { transform: translateX(var(--slide)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .door { display: none; }
+}
