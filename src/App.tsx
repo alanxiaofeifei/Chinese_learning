@@ -1,17 +1,19 @@
-import { useState, ViewTransition } from "react";
+import { Suspense, useState, ViewTransition } from "react";
 import { latestChange } from "../content/changelog.ts";
 import { UpdatesPage, lastSeen } from "./pages/UpdatesPage.tsx";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router";
 import { api } from "./api.ts";
 import { useData } from "./data.tsx";
 import { type Display, useDisplay } from "./display.tsx";
-import { GrowthPage } from "./pages/GrowthPage.tsx";
+import { lazyPage } from "./lazyPage.tsx";
 import { LandingPage } from "./pages/LandingPage.tsx";
 import { MistakesPage } from "./pages/MistakesPage.tsx";
 import { SessionPage } from "./pages/SessionPage.tsx";
 import { TonightPage } from "./pages/TonightPage.tsx";
 import { TopicPage } from "./pages/TopicPage.tsx";
 import { TopicsPage } from "./pages/TopicsPage.tsx";
+
+const GrowthPage = lazyPage(() => import("./pages/GrowthPage.tsx").then((m) => m.GrowthPage));
 
 const TOGGLES: { key: keyof Display; label: string; name: string }[] = [
   { key: "pinyin", label: "拼音", name: "显示拼音" },
@@ -72,7 +74,7 @@ export function App() {
                 <Route path="/" element={<TonightPage snap={snap} />} />
                 <Route path="/session/:id" element={<SessionPage snap={snap} />} />
                 <Route path="/mistakes" element={<MistakesPage snap={snap} />} />
-                <Route path="/growth" element={<GrowthPage snap={snap} />} />
+                <Route path="/growth" element={<Suspense fallback={<p className="empty" role="status">正在加载… · Loading… · Đang tải…</p>}><GrowthPage snap={snap} /></Suspense>} />
                 {snap.role === "coach" && <Route path="/updates" element={<UpdatesPage seen={seen} markSeen={markSeen} />} />}
                 <Route path="*" element={<NotFound />} />
               </>
