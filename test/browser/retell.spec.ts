@@ -1,0 +1,54 @@
+import { expect, test } from "@playwright/test";
+import { TOPICS } from "../../content/index.ts";
+import { demoState } from "../demo-state.mjs";
+
+test("纠错后自选三遍复述，可以暂停、重来、提前结束，计时结束不自动跳步或打分", async ({ page }) => {
+  const snap = demoState();
+  const active = { ...snap.sessions[0]!, id: "story", finishedAt: null, topicId: TOPICS[0]!.id };
+  snap.role = "coach";
+  snap.sessions = [active];
+  snap.mistakes = [];
+  const writes: string[] = [];
+  await page.clock.install();
+  page.on("request", (request) => { if (request.method() !== "GET") writes.push(request.url()); });
+  await page.route("**/api/state", (r) => r.fulfill({ json: snap }));
+  await page.goto("/session/story");
+  const tab = page.locator(".steps button").nth(2);
+  await tab.click();
+  const retell = page.locator(".retell");
+  await expect(retell).toBeVisible();
+  await expect(retell.getByRole("timer")).toHaveCount(0);
+  await retell.locator("summary").click();
+  const time = retell.getByRole("timer");
+  const go = retell.getByRole("button", { name: /开始/ });
+  await expect(time).toHaveText("2:00");
+  await go.click();
+  await page.clock.fastForward(20_000);
+  await retell.getByRole("button", { name: /暂停/ }).click();
+  const paused = await time.innerText();
+  await page.clock.fastForward(30_000);
+  await expect(time).toHaveText(paused);
+  await retell.getByRole("button", { name: /继续/ }).click();
+  await retell.getByRole("button", { name: /这遍重来/ }).click();
+  for (const [i, duration] of [120, 90, 60].entries()) {
+    await expect(time).toHaveText(["2:00", "1:30", "1:00"][i]!);
+    await expect(go).toBeFocused();
+    await go.click();
+    await page.clock.fastForward((duration + 2) * 1000);
+    await expect(time).toHaveText("0:00");
+    await expect(retell).toContainText("把这句话讲完");
+    await expect(tab).toHaveAttribute("aria-current", "step");
+    await expect(retell.getByRole("button", { name: /下一遍|讲完了/ })).toBeFocused();
+    await retell.getByRole("button", { name: /下一遍|讲完了/ }).click();
+  }
+  await expect(retell).toContainText("三遍都讲完了");
+  await retell.getByRole("button", { name: /再来一组/ }).click();
+  await go.click();
+  await retell.getByRole("button", { name: /下一遍/ }).click();
+  await expect(time).toHaveText("1:30");
+  await retell.locator("summary").click();
+  await expect(time).toHaveCount(0);
+  await page.locator(".steps button").last().click();
+  await expect(page.locator(".finish")).toBeVisible();
+  expect(writes).toEqual([]);
+});
