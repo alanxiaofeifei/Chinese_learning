@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { TOPICS, topicById } from "../../content/index.ts";
 import type { Topic } from "../../content/types.ts";
-import { badges, PHRASES_FOR_STAR, STARS, starsFor, type StarKind } from "../../shared/rewards.ts";
+import { badgesFrom, PHRASES_FOR_STAR, STARS, starsFor, type StarKind } from "../../shared/rewards.ts";
 import type { Session, Snapshot } from "../../shared/types.ts";
 import { api } from "../api.ts";
 import { MistakeCard } from "../components/MistakeCard.tsx";
@@ -11,14 +11,8 @@ import { ReviewDeck } from "../components/ReviewDeck.tsx";
 import { PhraseText, Upgrades } from "../components/TopicParts.tsx";
 import { Gloss, Zh } from "../components/Zh.tsx";
 import { useData } from "../data.tsx";
-
-const STEPS = [
-  { key: "review", name: "热身复习", minutes: 10 },
-  { key: "talk", name: "开聊", minutes: 35 },
-  { key: "correct", name: "纠错", minutes: 10 },
-  { key: "finish", name: "收工", minutes: 5 },
-] as const;
-type Step = (typeof STEPS)[number]["key"];
+import { draftKey, readDraft, STEPS, writeDraft } from "../lessonDraft.ts";
+import { usePhrases } from "../usePhrases.ts";
 
 export function SessionPage({ snap }: { snap: Snapshot }) {
   const { id } = useParams();
@@ -39,7 +33,16 @@ export function SessionPage({ snap }: { snap: Snapshot }) {
 }
 
 function Live({ snap, session, topic }: { snap: Snapshot; session: Session; topic: Topic }) {
-  const [step, setStep] = useState<Step>("review");
+  const key = draftKey(session.id, snap.role);
+  const [draft, setDraft] = useState(() => readDraft(key, topic.openers.length));
+  const { step, index, feedback } = draft;
+  const phrases = usePhrases(session, snap.role === "coach");
+
+  function update(values: Partial<typeof draft>) {
+    const next = { ...draft, ...values };
+    setDraft(next);
+    writeDraft(key, next);
+  }
   const coach = snap.role === "coach";
   const mistakes = snap.mistakes.filter((m) => m.sessionId === session.id);
 
@@ -52,7 +55,7 @@ function Live({ snap, session, topic }: { snap: Snapshot; session: Session; topi
         </div>
         <nav className="steps" aria-label="今晚的步骤">
           {STEPS.map((s) => (
-            <button key={s.key} type="button" aria-current={step === s.key ? "step" : undefined} onClick={() => setStep(s.key)}>
+            <button key={s.key} type="button" aria-current={step === s.key ? "step" : undefined} onClick={() => update({ step: s.key })}>
               {s.name}
               <small>{s.minutes} 分钟</small>
             </button>
@@ -62,7 +65,7 @@ function Live({ snap, session, topic }: { snap: Snapshot; session: Session; topi
         {step === "review" && <ReviewDeck />}
         {/* 切到别的步骤再回来，问题停在原来那一个，所以只隐藏不卸载。 */}
         <div hidden={step !== "talk"}>
-          <Talk session={session} topic={topic} coach={coach} />
+          <Talk topic={topic} coach={coach} index={index} setIndex={(index) => update({ index })} phrases={phrases} />
         </div>
         {step === "correct" && (
           <section>
@@ -78,7 +81,8 @@ function Live({ snap, session, topic }: { snap: Snapshot; session: Session; topi
             )}
           </section>
         )}
-        {step === "finish" && <Finish session={session} topic={topic} coach={coach} />}
+        {step === "finish" && <Finish session={session} topic={topic} coach={coach} feedback={feedback}
+          setFeedback={(feedback) => update({ feedback })} saving={phrases.saving} />}
       </div>
 
       {coach && (
@@ -100,19 +104,12 @@ function Elapsed({ since }: { since: string }) {
   return <span className="muted">已聊 {Math.max(0, Math.floor((now - Date.parse(since)) / 60_000))} 分钟</span>;
 }
 
-function Talk({ session, topic, coach }: { session: Session; topic: Topic; coach: boolean }) {
-  const { act } = useData();
-  const [index, setIndex] = useState(0);
-  const [mine, setMine] = useState(session.phrasesUsed);
-  // 教练这边以本地勾选为准，连点几句不会互相覆盖；学员看同步过来的。
-  const used = coach ? mine : session.phrasesUsed;
+function Talk({ topic, coach, index, setIndex, phrases }: {
+  topic: Topic; coach: boolean; index: number; setIndex: (value: number) => void;
+  phrases: ReturnType<typeof usePhrases>;
+}) {
+  const { used, change } = phrases;
   const opener = topic.openers[index]!;
-
-  function toggle(zh: string) {
-    const phrasesUsed = mine.includes(zh) ? mine.filter((p) => p !== zh) : [...mine, zh];
-    setMine(phrasesUsed);
-    void act(() => api("PATCH", `/sessions/${session.id}`, { phrasesUsed }));
-  }
 
   return (
     <>
@@ -152,7 +149,7 @@ function Talk({ session, topic, coach }: { session: Session; topic: Topic; coach
           {topic.phrases.map((p) => (
             <li key={p.zh}>
               <label className={used.includes(p.zh) ? "used" : ""}>
-                <input type="checkbox" checked={used.includes(p.zh)} disabled={!coach} onChange={() => toggle(p.zh)} />
+                <input type="checkbox" checked={used.includes(p.zh)} disabled={!coach} onChange={(e) => void change(p.zh, e.target.checked)} />
                 <span>
                   <PhraseText phrase={p} />
                 </span>
@@ -170,10 +167,12 @@ function Talk({ session, topic, coach }: { session: Session; topic: Topic; coach
   );
 }
 
-function Finish({ session, topic, coach }: { session: Session; topic: Topic; coach: boolean }) {
+function Finish({ session, topic, coach, feedback, setFeedback, saving }: {
+  session: Session; topic: Topic; coach: boolean;
+  feedback: string; setFeedback: (value: string) => void; saving: boolean;
+}) {
   const { act } = useData();
   const navigate = useNavigate();
-  const [feedback, setFeedback] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function finish() {
@@ -199,10 +198,10 @@ function Finish({ session, topic, coach }: { session: Session; topic: Topic; coa
           <label htmlFor="feedback">今晚的反馈：一个进步，一个下次注意的</label>
           <textarea id="feedback" rows={3} maxLength={500} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="“总算”用得很自然。下次注意：时间放在动词前面。" />
           <div className="row">
-            <button type="button" className="primary" disabled={busy} onClick={finish}>
+            <button type="button" className="primary" disabled={busy || saving} onClick={finish}>
               收工，看星星
             </button>
-            <button type="button" className="link" onClick={abandon}>
+            <button type="button" className="link" disabled={busy || saving} onClick={abandon}>
               放弃这一场
             </button>
           </div>
@@ -217,7 +216,7 @@ function Finish({ session, topic, coach }: { session: Session; topic: Topic; coa
 function Recap({ snap, session, topic }: { snap: Snapshot; session: Session; topic: Topic }) {
   const stars = starsFor(session);
   const mistakes = snap.mistakes.filter((m) => m.sessionId === session.id);
-  const newBadges = badgesFrom(snap, session);
+  const newBadges = badgesFrom(snap, session, TOPICS);
 
   return (
     <article className="recap">
@@ -271,18 +270,4 @@ function Recap({ snap, session, topic }: { snap: Snapshot; session: Session; top
       </p>
     </article>
   );
-}
-
-/** 去掉这一场再算一遍，多出来的就是这一场带来的徽章。 */
-function badgesFrom(snap: Snapshot, session: Session) {
-  const without = badges(
-    {
-      sessions: snap.sessions.filter((s) => s.id !== session.id),
-      mistakes: snap.mistakes.filter((m) => m.sessionId !== session.id),
-      reviewCount: snap.reviewCount,
-    },
-    TOPICS,
-  );
-  const had = new Set(without.filter((b) => b.have >= b.need).map((b) => b.id));
-  return badges(snap, TOPICS).filter((b) => b.have >= b.need && !had.has(b.id));
 }

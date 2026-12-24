@@ -90,3 +90,20 @@ test("P4 连勾两句时第一句失败不会随第二句一起写回", async ({
   await expect(boxes.first()).not.toBeChecked();
   await expect(boxes.nth(1)).toBeChecked();
 });
+
+for (const abandon of [false, true]) {
+  test(`P2、P3 ${abandon ? "放弃" : "收工"}后删除草稿`, async ({ page }) => {
+    await setup(page);
+    await page.locator(".steps button").last().click();
+    await page.locator("#feedback").fill("演示草稿");
+    const saved = () => page.evaluate(() => JSON.stringify(localStorage).includes("演示草稿"));
+    await expect.poll(saved).toBe(true);
+    await page.route("**/api/sessions/**", (r) => r.fulfill({ json: { ok: true } }));
+    await page.route("**/api/state", (r) => r.fulfill({
+      json: { role: "coach", sessions: abandon ? [] : [session(1, true)], mistakes: [], reviewCount: 0, today: "2026-09-10" },
+    }));
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByText(abandon ? "放弃这一场" : "收工，看星星", { exact: true }).click();
+    await expect.poll(saved).toBe(false);
+  });
+}

@@ -1,5 +1,6 @@
 import { createContext, type ReactNode, use, useCallback, useEffect, useMemo, useState } from "react";
 import type { Snapshot } from "../shared/types.ts";
+import { cleanDrafts } from "./lessonDraft.ts";
 import { api, ApiError } from "./api.ts";
 
 /** 对方可能同时开着网站，页面可见时每隔一会儿同步一次。 */
@@ -23,7 +24,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(async () => {
     try {
-      setSnap(await api<Snapshot>("GET", "/state"));
+      const next = await api<Snapshot>("GET", "/state");
+      cleanDrafts(next.sessions.find((s) => !s.finishedAt)?.id);
+      setSnap(next);
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) setSnap(null);
       else throw e;
