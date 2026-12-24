@@ -39,6 +39,12 @@ npm run check
 - `npx playwright install chromium` 后运行 `npm run e2e`。使用仓库示例里的本地口令，测试数据库在 `.cloudflare/browser`，每次运行都会重新填充，与开发库 `.cloudflare/state` 分开。也可用 `CHROMIUM_PATH` 指定本地 Chromium。
 - 浏览器用例包括手机学员复习和权限、教练完整四步、回顾、断网和刷新。CI 在发布前运行，不上传数据库、浏览器存储或测试产物。
 
+## 备份和本地恢复
+
+教练登录后，到“成长”点“下载全部记录（JSON）”。文件含私人学习内容，不要提交、发到公共渠道或上传 Actions。线上使用的口令和登录信息不在文件里。
+
+在和导出时相同的代码版本下运行 `npm run restore -- /本地路径/文件.json`。脚本只用独立的本地 D1 模拟库 `.cloudflare/restore`。目标有学习数据就停止。恢复时逐表核对字段、外键和再次导出的结果，任何不一致都会撤回本次写入。可用 `npx cf d1 query 00000000-0000-4000-8000-000000000000 --local --persist-to .cloudflare/restore --sql "SELECT count(*) FROM sessions"` 核对场次数。这个过程不写开发库或线上数据库。
+
 ## 文档
 
 | 文档 | 内容 |

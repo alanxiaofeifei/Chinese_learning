@@ -1,0 +1,33 @@
+import { isDeepStrictEqual } from "node:util";
+import { BACKUP_FORMAT, BACKUP_TABLES, createBackup } from "../shared/backup.ts";
+
+export function dump(db) {
+  return createBackup(BACKUP_TABLES.map((table) =>
+    db.prepare("SELECT * FROM " + table + " ORDER BY id").all().map((row) => ({ ...row }))));
+}
+
+export function restore(db, data) {
+  if (data?.format !== BACKUP_FORMAT || !data.tables ||
+      Object.keys(data.tables).length !== BACKUP_TABLES.length) throw new Error("备份格式不对");
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    for (const table of BACKUP_TABLES) {
+      if (db.prepare("SELECT 1 FROM " + table + " LIMIT 1").get()) throw new Error("恢复库不为空");
+      const rows = data.tables[table];
+      if (!Array.isArray(rows)) throw new Error("备份缺表");
+      const columns = db.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
+      const insert = db.prepare(`INSERT INTO ${table} (${columns.join(",")}) VALUES (${columns.map(() => "?").join(",")})`);
+      for (const row of rows) {
+        if (!row || !columns.every((key) => Object.hasOwn(row, key))) throw new Error("备份缺列");
+        insert.run(...columns.map((key) => row[key]));
+      }
+    }
+    if (db.prepare("PRAGMA foreign_key_check").all().length || !isDeepStrictEqual(dump(db), data)) {
+      throw new Error("恢复内容核对失败");
+    }
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+}

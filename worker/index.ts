@@ -2,6 +2,8 @@ import { Hono } from "hono";
 import { csrf } from "hono/csrf";
 import { HTTPException } from "hono/http-exception";
 import { topicById } from "../content/index.ts";
+import { BACKUP_TABLES, createBackup } from "../shared/backup.ts";
+import { undoReview } from "./reviews.ts";
 import { isGuess } from "../shared/observations.ts";
 import { localDate } from "../shared/date.ts";
 import { firstReview, isDue, nextReview } from "../shared/review.ts";
@@ -84,12 +86,26 @@ app.post("/logout", (c) => {
 app.use(requireLogin);
 app.get("/me", (c) => c.json({ role: c.get("role") }));
 
+app.get("/export", requireCoach, async (c) => {
+  const day = localDate(new Date(), c.env.APP_TIMEZONE);
+  const groups = await c.env.DB.batch(BACKUP_TABLES.map((t) => c.env.DB.prepare(`SELECT * FROM ${t} ORDER BY id`)));
+  c.header("Content-Disposition", `attachment; filename="chinese-learning-${day}.json"`);
+  return c.json(createBackup(groups.map((g) => g.results)));
+});
+
+app.post("/reviews/:id/undo", async (c) => {
+  const now = new Date();
+  const ok = await undoReview(c.env.DB, c.get("role"), localDate(now, c.env.APP_TIMEZONE), now.toISOString(), c.req.param("id"));
+  return ok ? c.json({ ok }) : c.json({ error: "这次评分不能再撤销了，请刷新查看" }, 409);
+});
+
 app.get("/state", async (c) => {
+  const today = localDate(new Date(), c.env.APP_TIMEZONE);
   const snapshot: Snapshot = {
     role: c.get("role"),
     timeZone: c.env.APP_TIMEZONE,
-    today: localDate(new Date(), c.env.APP_TIMEZONE),
-    ...(await loadAll(c.env.DB)),
+    today,
+    ...(await loadAll(c.env.DB, c.get("role"), today)),
   };
   return c.json(snapshot);
 });

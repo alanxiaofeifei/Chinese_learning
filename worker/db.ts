@@ -1,4 +1,5 @@
-import type { Mistake, MistakeKind, Relapse, RemovedMistake, Review, Session } from "../shared/types.ts";
+import { undoable } from "./reviews.ts";
+import type { Role, Mistake, MistakeKind, Relapse, RemovedMistake, Review, Session } from "../shared/types.ts";
 
 interface SessionRow {
   id: string;
@@ -50,21 +51,23 @@ const toMistake = (r: MistakeRow): Mistake => ({
   createdAt: r.created_at,
 });
 
-export async function loadAll(db: D1Database) {
-  const [sessions, mistakes, reviews, relapses, removed] = await db.batch([
+export async function loadAll(db: D1Database, role: Role, today: string) {
+  const [sessions, mistakes, reviews, relapses, removed, undo] = await db.batch([
     db.prepare("SELECT * FROM sessions ORDER BY started_at DESC"),
     db.prepare("SELECT * FROM mistakes WHERE deleted_at IS NULL ORDER BY created_at DESC"),
     db.prepare(`SELECT id, mistake_id AS mistakeId, rating, reviewed_on AS reviewedOn, rated_by AS ratedBy,
-      reviewed_at AS reviewedAt, previous_box AS previousBox FROM reviews ORDER BY reviewed_on DESC, reviewed_at DESC, rowid DESC`),
+      reviewed_at AS reviewedAt, previous_box AS previousBox FROM reviews WHERE undone_at IS NULL ORDER BY reviewed_on DESC, reviewed_at DESC, rowid DESC`),
     db.prepare(`SELECT id, mistake_id AS mistakeId, session_id AS sessionId, occurred_on AS occurredOn,
       occurred_at AS occurredAt, previous_box AS previousBox FROM relapses ORDER BY occurred_at DESC`),
     db.prepare(`SELECT id, kind, box, created_on AS createdOn, created_at AS createdAt, deleted_at AS deletedAt
       FROM mistakes WHERE deleted_at IS NOT NULL`),
+    undoable(db, role, today),
   ]);
   return {
     sessions: (sessions!.results as SessionRow[]).map(toSession),
     mistakes: (mistakes!.results as MistakeRow[]).map(toMistake),
     reviewCount: reviews!.results.length,
+    undoReviewId: (undo!.results as { id: string }[])[0]?.id ?? null,
     reviews: reviews!.results as Review[],
     relapses: relapses!.results as Relapse[],
     removed: removed!.results as RemovedMistake[],

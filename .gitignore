@@ -15,6 +15,9 @@ dist
 test-results/
 playwright-report/
 
+chinese-learning*.json
+*.backup.json
+
 # Secrets: never commit
 .dev.vars*
 !.dev.vars.example
