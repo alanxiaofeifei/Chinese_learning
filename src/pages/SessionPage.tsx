@@ -1,3 +1,4 @@
+import { LearnerProgress } from "../components/LearnerProgress.tsx";
 import { LessonTitle } from "../components/LessonTitle.tsx";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
@@ -72,6 +73,7 @@ function Live({ snap, session, topic }: { snap: Snapshot; session: Session; topi
           ))}
         </nav>
 
+        {!coach && <LearnerProgress count={phrases.used.length} />}
         {step === "review" && <ReviewDeck />}
         {/* 切到别的步骤再回来，问题停在原来那一个，所以只隐藏不卸载。 */}
         <div hidden={step !== "talk"}>
@@ -159,7 +161,7 @@ function Talk({ topic, coach, index, setIndex, phrases }: {
 
       <section className="target-phrases">
         <h2 className="phrase-count">今晚要用上的话 · <span key={used.length}>{used.length}</span> 句</h2>
-        <div className="phrase-state" role="status" aria-atomic="true">
+        <div className="phrase-state" role={coach ? "status" : undefined} aria-atomic="true">
           <div aria-hidden={earned}>
             用上 {PHRASES_FOR_STAR} 句，拿到地道星
             <Gloss line={{

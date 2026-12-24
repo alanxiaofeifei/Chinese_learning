@@ -79,6 +79,21 @@ describe("登录和权限", () => {
 });
 
 describe("一晚的流程", () => {
+  it("学员只取正在上课的目标句，收工后提示更新回顾", async () => {
+    const { id } = await (await call("POST", "/sessions", { topicId: topic.id }, coach)).json<{ id: string }>();
+    const base = "/sessions/" + id;
+    const path = base + "/live";
+    expect((await call("GET", path)).status).toBe(401);
+    expect(await (await call("GET", path, undefined, learner)).json()).toEqual({ phrasesUsed: [] });
+    const phrasesUsed = topic.phrases.slice(0, 3).map(({ zh }) => zh);
+    await call("PATCH", base, { phrasesUsed }, coach);
+    const response = await call("GET", path, undefined, learner);
+    expect(response.headers.get("Cache-Control")).toContain("no-store");
+    expect(await response.json()).toEqual({ phrasesUsed });
+    await call("POST", base + "/finish", { feedback: "收工" }, coach);
+    expect(await (await call("GET", path, undefined, learner)).json()).toEqual({ phrasesUsed: null });
+  });
+
   it("开聊 → 用上目标句 → 记错句 → 收工", async () => {
     const res = await call("POST", "/sessions", { topicId: topic.id }, coach);
     const { id } = await res.json<{ id: string }>();
