@@ -1,3 +1,4 @@
+import { LessonTitle } from "../components/LessonTitle.tsx";
 import { Link, useParams } from "react-router";
 import { TOPICS, topicById } from "../../content/index.ts";
 import { bestStars, bossUnlocked, TOPICS_TO_UNLOCK_BOSS } from "../../shared/rewards.ts";
@@ -27,9 +28,7 @@ export function TopicPage() {
       <p className="muted">
         <Link to="/topics">{topic.floor} 楼</Link> · {topic.boss ? "闯关任务" : topic.kind === "work" ? "工作" : "生活"}
       </p>
-      <h1>
-        <Zh>{topic.title.zh}</Zh>
-      </h1>
+      <LessonTitle topic={topic} />
       <Gloss line={topic.title} />
       {stars !== undefined && <Stars count={stars} />}
       <p className="lead">{topic.scene.zh}</p>

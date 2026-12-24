@@ -1,3 +1,4 @@
+import { LessonTitle } from "../components/LessonTitle.tsx";
 import { Link } from "react-router";
 import { TOPICS, topicById } from "../../content/index.ts";
 import { isDue } from "../../shared/review.ts";
@@ -5,7 +6,7 @@ import { recommendTopic, WEEKLY_GOAL, weekProgress } from "../../shared/rewards.
 import type { Snapshot } from "../../shared/types.ts";
 import { MistakeForm } from "../components/MistakeForm.tsx";
 import { StartButton } from "../components/StartButton.tsx";
-import { Gloss, Zh } from "../components/Zh.tsx";
+import { Gloss } from "../components/Zh.tsx";
 
 const WEEKDAYS = ["一", "二", "三", "四", "五", "六", "日"];
 
@@ -22,9 +23,7 @@ export function TonightPage({ snap }: { snap: Snapshot }) {
       {topic && (
         <section className="tonight-topic">
           <p className="muted">{active ? "正在聊" : `${doneToday ? "今晚聊完了，下次聊" : "今晚聊"} · ${topic.floor} 楼 · ${topic.kind === "work" ? "工作" : "生活"}`}</p>
-          <h1>
-            <Zh>{topic.title.zh}</Zh>
-          </h1>
+          <LessonTitle topic={topic} />
           <Gloss line={topic.title} />
           <p className="lead">{topic.scene.zh}</p>
           <div className="row">

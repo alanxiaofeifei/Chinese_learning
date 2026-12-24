@@ -1,3 +1,4 @@
+import { LessonTitle } from "../components/LessonTitle.tsx";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { TOPICS, topicById } from "../../content/index.ts";
@@ -52,7 +53,7 @@ function Live({ snap, session, topic }: { snap: Snapshot; session: Session; topi
     <div className={`live${coach ? " with-notes" : ""}`}>
       <div className="live-main">
         <div className="live-head">
-          <h1>{topic.title.zh}</h1>
+          <LessonTitle topic={topic} />
           <Elapsed since={session.startedAt} />
         </div>
         <nav className="steps" aria-label="今晚的步骤">
