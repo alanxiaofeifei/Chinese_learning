@@ -23,6 +23,7 @@ export interface Session {
   startedAt: string;
   finishedAt: string | null;
   phrasesUsed: string[];
+  takeaways?: string[];
   reviewsCleared: boolean;
   feedback: string;
   guess: Guess | null;
@@ -31,6 +32,7 @@ export interface Session {
 export interface Mistake {
   id: string;
   sessionId: string | null;
+  targetTopicId?: string;
   said: string;
   better: string;
   kind: MistakeKind;
@@ -70,6 +72,8 @@ export interface Snapshot {
   timeZone: string;
   sessions: Session[];
   mistakes: Mistake[];
+  /** 单独列出带走的目标句，成长统计只计复习，不计作错误。 */
+  takeaways?: Mistake[];
   reviewCount: number;
   reviews: Review[];
   undoReviewId: string | null;

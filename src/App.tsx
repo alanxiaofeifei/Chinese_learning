@@ -1,6 +1,5 @@
 import { Suspense, useState, ViewTransition } from "react";
-import { latestChange } from "../content/changelog.ts";
-import { UpdatesPage, lastSeen } from "./pages/UpdatesPage.tsx";
+import { lastSeen } from "./updates.ts";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router";
 import { api } from "./api.ts";
 import { useData } from "./data.tsx";
@@ -13,6 +12,7 @@ import { TonightPage } from "./pages/TonightPage.tsx";
 import { TopicPage } from "./pages/TopicPage.tsx";
 import { TopicsPage } from "./pages/TopicsPage.tsx";
 
+const UpdatesPage = lazyPage(() => import("./pages/UpdatesPage.tsx").then((m) => m.UpdatesPage));
 const GrowthPage = lazyPage(() => import("./pages/GrowthPage.tsx").then((m) => m.GrowthPage));
 
 const TOGGLES: { key: keyof Display; label: string; name: string }[] = [
@@ -24,6 +24,7 @@ const TOGGLES: { key: keyof Display; label: string; name: string }[] = [
 export function App() {
   const { snap, error, act, clearError } = useData();
   const { pathname } = useLocation();
+  const fallback = <p className="empty" role="status">正在加载… · Loading… · Đang tải…</p>;
   const [seen, markSeen] = useState(lastSeen);
   const { display, toggle } = useDisplay();
 
@@ -43,7 +44,7 @@ export function App() {
           {snap && <NavLink to="/mistakes">错句本</NavLink>}
           {snap && <NavLink to="/growth">成长</NavLink>}
           {snap?.role === "coach" && (
-            <NavLink to="/updates">最近更新{seen !== latestChange && <span className="fresh">新</span>}</NavLink>
+            <NavLink to="/updates">最近更新{seen !== import.meta.env.LATEST_CHANGE && <span className="fresh">新</span>}</NavLink>
           )}
         </nav>
         <div className="toggles">
@@ -74,8 +75,8 @@ export function App() {
                 <Route path="/" element={<TonightPage snap={snap} />} />
                 <Route path="/session/:id" element={<SessionPage snap={snap} />} />
                 <Route path="/mistakes" element={<MistakesPage snap={snap} />} />
-                <Route path="/growth" element={<Suspense fallback={<p className="empty" role="status">正在加载… · Loading… · Đang tải…</p>}><GrowthPage snap={snap} /></Suspense>} />
-                {snap.role === "coach" && <Route path="/updates" element={<UpdatesPage seen={seen} markSeen={markSeen} />} />}
+                <Route path="/growth" element={<Suspense fallback={fallback}><GrowthPage snap={snap} /></Suspense>} />
+                {snap.role === "coach" && <Route path="/updates" element={<Suspense fallback={fallback}><UpdatesPage seen={seen} markSeen={markSeen} /></Suspense>} />}
                 <Route path="*" element={<NotFound />} />
               </>
             )}

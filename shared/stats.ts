@@ -1,6 +1,6 @@
 import { addDays, weekStart } from "./date.ts";
 import type { Guess } from "./observations.ts";
-import { isDue, MASTERED } from "./review.ts";
+import { reviewQueue, MASTERED } from "./review.ts";
 import { starsFor } from "./rewards.ts";
 import { MISTAKE_KINDS, type Mistake, type MistakeKind, type Session, type Snapshot } from "./types.ts";
 
@@ -17,7 +17,7 @@ function duration(s: Session) {
 }
 
 /** 先合计再取整，避免一晚两场各自舍掉半分钟。 */
-function talkTime(sessions: Session[]) {
+export function talkTime(sessions: Session[]) {
   let ms = 0;
   const excluded = new Set<string>();
   for (const s of sessions) {
@@ -43,8 +43,10 @@ function monthly(month: string) {
 
 /** 只用有升级证据的评分。又犯之后重新掌握的，重新等满 30 天。 */
 export function fixedDates(snap: Snapshot, through = snap.today) {
+  const targets = new Set(snap.takeaways?.map((m) => m.id));
   const mastered = new Map<string, string>();
   for (const r of snap.reviews) {
+    if (targets.has(r.mistakeId)) continue;
     if (r.reviewedOn > through || r.rating !== "good" || r.previousBox !== MASTERED - 1) continue;
     if ((mastered.get(r.mistakeId) ?? "") < r.reviewedOn) mastered.set(r.mistakeId, r.reviewedOn);
   }
@@ -172,7 +174,7 @@ export function preparation(snap: Snapshot, previous: Session | undefined, phras
   for (const r of snap.relapses) {
     if (r.occurredAt > (latest.get(r.mistakeId) ?? "")) latest.set(r.mistakeId, r.occurredAt);
   }
-  const due = snap.mistakes.filter((m) => isDue(m.dueOn, snap.today));
+  const due = reviewQueue(snap);
   const repeats = due.filter((m) => latest.has(m.id))
     .sort((a, b) => latest.get(b.id)!.localeCompare(latest.get(a.id)!));
   const focus = recent.focus.map(({ kind }) => {

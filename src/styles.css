@@ -1941,3 +1941,31 @@ dialog .danger {
   text-align: right;
   font-size: 0.8125rem;
 }
+
+.takeaways {
+  min-width: 0;
+  margin: var(--gap) 0;
+  padding: var(--gap);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.takeaways legend { font-weight: 600; }
+.takeaways label {
+  display: flex;
+  margin-top: 0.25rem;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+.takeaways input { flex: none; width: 1.2rem; height: 1.2rem; accent-color: var(--action); }
+.takeaways label:has(:checked) { color: var(--good); }
+.takeaways label:has(:disabled) { color: var(--soft); cursor: default; }
+.recap-takeaways li + li { margin-top: var(--gap); }
+.review-summary { margin-bottom: var(--gap); }
+.review-prompt { color: var(--ink); }
+.review-prompt [lang] {
+  display: block;
+  font-size: 1rem;
+  font-weight: 500;
+}

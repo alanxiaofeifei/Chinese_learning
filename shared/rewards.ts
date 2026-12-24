@@ -15,7 +15,7 @@ export type StarKind = "talk" | "natural" | "review";
 export const STARS: Record<StarKind, { name: string; rule: string }> = {
   talk: { name: "开口星", rule: "聊完一场" },
   natural: { name: "地道星", rule: `用上 ${PHRASES_FOR_STAR} 句今晚的地道说法` },
-  review: { name: "温故星", rule: "到期的错句都复习完" },
+  review: { name: "温故星", rule: "完成今天的复习" },
 };
 
 type StarInput = Pick<Session, "finishedAt" | "phrasesUsed" | "reviewsCleared">;

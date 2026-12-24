@@ -37,3 +37,26 @@ test("导出、恢复、再导出，三个月的所有表和字段逐项相同",
   target.close();
   bad.close();
 });
+
+test("目标句功能上线之前的 JSON 能直接导入新库，旧字段仍严格校验", () => {
+  const db = database();
+  const file = {
+    format: "chinese-learning-v1",
+    tables: {
+      sessions: [{ id: "s", topic_id: "what-to-eat", held_on: "2026-12-25", started_at: "2026-12-25T11:00:00Z",
+        finished_at: null, phrases_used: "[]", feedback: "", reviews_cleared: 0, guess: null }],
+      mistakes: [{ id: "m", session_id: "s", said: "我吃饭在家。", better: "我在家吃饭。", kind: "order", note: "",
+        box: 0, due_on: "2026-12-26", created_on: "2026-12-25", created_at: "2026-12-25T11:20:00Z", deleted_at: null }],
+      reviews: [], relapses: [],
+    },
+  };
+  restore(db, file);
+  assert.deepEqual(dump(db).tables.sessions, [{ ...file.tables.sessions[0], takeaways: null }]);
+  assert.deepEqual(dump(db).tables.mistakes, [{ ...file.tables.mistakes[0], target_topic_id: null }]);
+  db.close();
+  const bad = database();
+  delete file.tables.mistakes[0].better;
+  assert.throws(() => restore(bad, file), /缺列/);
+  assert.equal(dump(bad).tables.sessions.length, 0);
+  bad.close();
+});

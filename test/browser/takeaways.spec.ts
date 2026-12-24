@@ -1,0 +1,44 @@
+import { expect, test } from "@playwright/test";
+import { TOPICS } from "../../content/index.ts";
+import { demoState } from "../demo-state.mjs";
+
+test("学员先看越英提示再说目标句，课堂和家中合计只给今天的份", async ({ page }) => {
+  const sample = demoState();
+  const topic = TOPICS[0]!;
+  const phrase = topic.phrases[0]!;
+  const card = { ...sample.mistakes[0], targetTopicId: topic.id, better: phrase.zh, said: phrase.vi,
+    id: "chosen", note: "", dueOn: sample.today, box: 0 };
+  const snap = { ...sample, takeaways: [card], relapses: [] };
+  await page.route("**/api/state", (r) => r.fulfill({ json: snap }));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.locator(".tonight-side")).toContainText("15 句到期");
+  await page.locator("nav a[href='/mistakes']").click();
+  const deck = page.locator(".review-card");
+  await expect(deck).toContainText("还剩 15 句");
+  await expect(deck).toContainText("目标句");
+  await expect(deck).toContainText(phrase.vi);
+  await expect(deck).toContainText(phrase.en);
+  await expect(deck.locator(".review-better")).not.toBeVisible();
+  await deck.getByRole("button", { name: "看答案" }).click();
+  await expect(deck.locator(".review-better")).toBeVisible();
+  await page.getByRole("button", { name: "显示拼音" }).click();
+  await expect(deck.locator(".review-better")).toContainText(phrase.zh);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const today = snap.reviews.slice(0, 15).map((r) => ({ ...r, reviewedOn: snap.today }));
+  snap.reviews = today.slice(0, 14);
+  snap.reviewCount = 14;
+  await page.reload();
+  await expect(deck).toContainText("还剩 1 句");
+  snap.reviews = today;
+  snap.reviewCount = 15;
+  await page.reload();
+  await expect(page.locator("main")).toContainText("温故星到手");
+  await expect(deck).toHaveCount(0);
+  await expect(page.locator("main")).not.toContainText("43 句");
+  await page.goto("/");
+  await expect(page.locator(".tonight-side")).not.toContainText("现在复习");
+  snap.today = "2026-09-11";
+  await page.goto("/mistakes");
+  await expect(deck).toContainText("还剩 15 句");
+});

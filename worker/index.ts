@@ -6,7 +6,7 @@ import { BACKUP_TABLES, createBackup } from "../shared/backup.ts";
 import { undoReview } from "./reviews.ts";
 import { isGuess } from "../shared/observations.ts";
 import { localDate } from "../shared/date.ts";
-import { firstReview, isDue, nextReview } from "../shared/review.ts";
+import { DAILY_LIMIT, firstReview, isDue, MAX_TAKEAWAYS, nextReview } from "../shared/review.ts";
 import { MISTAKE_KINDS, type MistakeKind, type Rating, type Snapshot } from "../shared/types.ts";
 import { type AppEnv, logIn, logOut, requireCoach, requireLogin, roleForPasscode } from "./auth.ts";
 import { findMistake, loadAll } from "./db.ts";
@@ -153,14 +153,38 @@ app.post("/sessions/:id/finish", requireCoach, async (c) => {
   const feedback = text(body, "feedback", "反馈", 500, false);
   const guess = body.guess ?? null;
   if (guess !== null && !isGuess(guess)) bad("请选择需要猜的程度");
+  const { takeaways = [] } = body;
+  if (!Array.isArray(takeaways) || takeaways.length > MAX_TAKEAWAYS || new Set(takeaways).size !== takeaways.length) {
+    bad("最多带走三句不同的目标句");
+  }
+  const id = c.req.param("id");
+  const db = c.env.DB;
   const now = new Date();
-  const { meta } = await c.env.DB.prepare(
-    `UPDATE sessions SET finished_at = ?1, feedback = ?2, guess = ?5,
-       reviews_cleared = NOT EXISTS (SELECT 1 FROM mistakes WHERE deleted_at IS NULL AND due_on <= ?3)
+  const today = localDate(now, c.env.APP_TIMEZONE);
+  const commands: D1PreparedStatement[] = [];
+  if (takeaways.length) {
+    const row = await db.prepare("SELECT topic_id FROM sessions WHERE id = ? AND finished_at IS NULL")
+      .bind(id).first<{ topic_id: string }>();
+    if (!row) return c.json({ error: "这场已经收工了" }, 404);
+    const topic = topicById.get(row.topic_id);
+    for (const selected of takeaways) {
+      const phrase = topic?.phrases.find((p) => p.zh === selected);
+      if (!phrase) bad("只能带走本场的目标句");
+      // 整批事务只在仍未收工时插卡。重复选择不覆盖之前的复习进度。
+      commands.push(db.prepare(`INSERT INTO mistakes
+        (id, session_id, said, better, kind, due_on, created_on, created_at, target_topic_id)
+        SELECT ?, id, ?, ?, 'natural', ?, ?, ?, topic_id FROM sessions WHERE id = ? AND finished_at IS NULL
+        ON CONFLICT(target_topic_id, better) WHERE target_topic_id IS NOT NULL DO NOTHING`)
+        .bind(crypto.randomUUID(), phrase.vi, phrase.zh, firstReview(today).dueOn, today, now.toISOString(), id));
+    }
+  }
+  commands.push(db.prepare(
+    `UPDATE sessions SET finished_at = ?1, feedback = ?2, guess = ?5, takeaways = ?6,
+       reviews_cleared = (SELECT count(*) FROM reviews WHERE reviewed_on = ?3 AND undone_at IS NULL) >= ?7
+         OR NOT EXISTS (SELECT 1 FROM mistakes WHERE deleted_at IS NULL AND due_on <= ?3)
      WHERE id = ?4 AND finished_at IS NULL`,
-  )
-    .bind(now.toISOString(), feedback, localDate(now, c.env.APP_TIMEZONE), c.req.param("id"), guess)
-    .run();
+  ).bind(now.toISOString(), feedback, today, id, guess, JSON.stringify(takeaways), DAILY_LIMIT));
+  const { meta } = (await db.batch(commands)).at(-1)!;
   return meta.changes === 0 ? c.json({ error: "这场已经收工了" }, 404) : c.json({ ok: true });
 });
 
@@ -219,7 +243,7 @@ app.post("/mistakes", requireCoach, async (c) => {
 app.put("/mistakes/:id", requireCoach, async (c) => {
   const m = mistakeFields(await readBody(c.req));
   const { meta } = await c.env.DB.prepare(
-    "UPDATE mistakes SET said = ?, better = ?, kind = ?, note = ? WHERE id = ? AND deleted_at IS NULL",
+    "UPDATE mistakes SET said = ?, better = ?, kind = ?, note = ? WHERE id = ? AND deleted_at IS NULL AND target_topic_id IS NULL",
   )
     .bind(m.said, m.better, m.kind, m.note, c.req.param("id"))
     .run();
@@ -229,7 +253,7 @@ app.put("/mistakes/:id", requireCoach, async (c) => {
 app.delete("/mistakes/:id", requireCoach, async (c) => {
   // 留下非文字的统计信息，不触发清除复习历史的级联删除。
   const { meta } = await c.env.DB.prepare(
-    "UPDATE mistakes SET said = '', better = '', note = '', due_on = NULL, deleted_at = ? WHERE id = ? AND deleted_at IS NULL",
+    "UPDATE mistakes SET said = '', better = '', note = '', due_on = NULL, deleted_at = ? WHERE id = ? AND deleted_at IS NULL AND target_topic_id IS NULL",
   ).bind(new Date().toISOString(), c.req.param("id")).run();
   return meta.changes === 0 ? c.json({ error: "找不到这个错句" }, 404) : c.json({ ok: true });
 });
@@ -242,7 +266,7 @@ app.post("/mistakes/:id/relapse", requireCoach, async (c) => {
   const [insert] = await c.env.DB.batch([
     c.env.DB.prepare(`INSERT INTO relapses (id, mistake_id, session_id, occurred_on, occurred_at, previous_box)
       SELECT ?, id, (SELECT id FROM sessions WHERE finished_at IS NULL), ?, ?, box
-      FROM mistakes WHERE id = ? AND deleted_at IS NULL`).bind(event, today, now.toISOString(), id),
+      FROM mistakes WHERE id = ? AND deleted_at IS NULL AND target_topic_id IS NULL`).bind(event, today, now.toISOString(), id),
     c.env.DB.prepare(`UPDATE mistakes SET box = 0, due_on = ?
       WHERE id = ? AND EXISTS (SELECT 1 FROM relapses WHERE id = ?)`).bind(firstReview(today).dueOn, id, event),
   ]);
@@ -266,12 +290,13 @@ app.post("/mistakes/:id/review", async (c) => {
     c.env.DB.prepare(`INSERT INTO reviews
       (id, mistake_id, rating, reviewed_on, rated_by, reviewed_at, previous_box, previous_due_on)
       SELECT ?, id, ?, ?, ?, ?, box, due_on FROM mistakes
-      WHERE id = ? AND deleted_at IS NULL AND due_on <= ? AND box = ?`)
-      .bind(id, rating, today, c.get("role"), now.toISOString(), mistake.id, today, mistake.box),
+      WHERE id = ? AND deleted_at IS NULL AND due_on <= ? AND box = ?
+        AND (SELECT count(*) FROM reviews WHERE reviewed_on = ? AND undone_at IS NULL) < ?`)
+      .bind(id, rating, today, c.get("role"), now.toISOString(), mistake.id, today, mistake.box, today, DAILY_LIMIT),
     c.env.DB.prepare(`UPDATE mistakes SET box = ?, due_on = ?
       WHERE id = ? AND EXISTS (SELECT 1 FROM reviews WHERE id = ?)`).bind(next.box, next.dueOn, mistake.id, id),
   ]);
-  return insert!.meta.changes === 1 ? c.json({ ok: true, id }) : c.json({ error: "这句今天已经复习过了" }, 409);
+  return insert!.meta.changes === 1 ? c.json({ ok: true, id }) : c.json({ error: "这句已复习，或今天的份已经完成。请刷新查看。" }, 409);
 });
 
 export default app;

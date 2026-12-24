@@ -1,16 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { changes, latestChange } from "../../content/changelog.ts";
-
-const KEY = "updates-seen";
-
-export function lastSeen() {
-  try {
-    return localStorage.getItem(KEY);
-  } catch {
-    return null;
-  }
-}
+import { KEY } from "../updates.ts";
 
 export function UpdatesPage({ seen, markSeen }: { seen: string | null; markSeen: (id: string) => void }) {
   // 保留进入页面时的标记，读完离开再进来才消失。

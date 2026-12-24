@@ -10,7 +10,7 @@ export function TopicsPage() {
   return (
     <>
       <h1>一层一层往上聊</h1>
-      <p className="lead">聊完一个话题，亮一扇窗。聊完得一颗星，用上 {PHRASES_FOR_STAR} 句地道说法得一颗，复习完到期的错句再得一颗。</p>
+      <p className="lead">聊完一个话题，亮一扇窗。聊完得一颗星，用上 {PHRASES_FOR_STAR} 句地道说法得一颗，完成今天的复习再得一颗。</p>
       <Gloss
         line={{
           en: "Finish a topic to light a window. One star for talking, one for using three target phrases, one for clearing your reviews.",
