@@ -1704,14 +1704,6 @@ dialog .danger {
   color: var(--action);
 }
 
-.by-type td, .by-type th {
-  padding: var(--gap-s) var(--gap-s) var(--gap-s) 0;
-  overflow-wrap: anywhere;
-}
-.by-type .gloss {
-  font-size: 0.8125rem;
-}
-
 /* 备课卡和开聊按钮在同一屏，所有教练提示留在课堂外。 */
 .coach-tonight {
   row-gap: var(--gap-l);
@@ -1784,4 +1776,81 @@ dialog .danger {
 @media (max-width: 60rem) {
   .prep-jump { display: inline; }
   .prep { scroll-margin-top: var(--gap); }
+}
+
+.growth-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+  align-items: start;
+}
+.chart {
+  background: var(--surface);
+  padding: 1.25rem;
+  border-radius: var(--radius);
+}
+.chart h2 {
+  margin-block: 0 var(--gap);
+}
+.chart h2 .gloss {
+  font-weight: 400;
+}
+.chart .gloss {
+  font-size: 0.875rem;
+}
+.chart svg {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  margin: var(--gap) auto 0;
+  font: 13px system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.chart .axis, .chart .plot-rates {
+  color: var(--soft);
+  font-size: 13px;
+}
+.chart text {
+  fill: currentColor;
+}
+.chart summary {
+  padding-top: var(--gap);
+  color: var(--action);
+  cursor: pointer;
+}
+.chart-data {
+  overflow-x: auto;
+}
+.chart table {
+  width: 100%;
+  font-size: 0.875rem;
+}
+.chart caption {
+  text-align: left;
+  color: var(--soft);
+  padding-block: var(--gap);
+}
+.chart td, .chart th {
+  padding: var(--gap-s) 0.25rem;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.chart th:first-child, .chart td:first-child {
+  text-align: left;
+  padding-left: 0;
+}
+.chart:not(.chart-kinds) th[scope="row"] {
+  white-space: nowrap;
+}
+.chart small {
+  display: block;
+  color: var(--soft);
+  font-size: 0.8125rem;
+}
+@media (max-width: 53rem) {
+  .growth-charts { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 30rem) {
+  .chart { padding: var(--gap); }
+  .chart td, .chart th { padding-inline: 0.15rem; }
 }

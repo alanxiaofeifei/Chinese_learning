@@ -1,5 +1,6 @@
+import { demoState } from "../demo-state.mjs";
 import { describe, expect, it } from "vitest";
-import { nextTip, preparation, fixedDates, recentFocus, statistics } from "../../shared/stats.ts";
+import { percentage, nextTip, preparation, fixedDates, recentFocus, statistics } from "../../shared/stats.ts";
 import type { Mistake, MistakeKind, Relapse, Review, Session, Snapshot } from "../../shared/types.ts";
 
 const today = "2027-01-03";
@@ -134,4 +135,17 @@ describe("今晚备课", () => {
   it("第一次上课也有空备课卡", () => {
     expect(preparation(base, undefined, [])).toMatchObject({ dueCount: 0, repeats: [], focus: [], unused: [], tip: null });
   });
+});
+
+it("固定演示库中各类型、图表与明细表用同一个口径", () => {
+  const stats = statistics(demoState());
+  expect(stats).toMatchObject({ nights: 44, minutes: 2241, stars: 86, fixed: 1 });
+  expect(stats.weeks.at(-1)).toMatchObject({ nights: 3, minutes: 151, ratings: 30, good: 24, passRate: 0.8 });
+  expect(stats.weeks.at(-2)).toMatchObject({ nights: 2, minutes: 104, ratings: 40, good: 29, passRate: 0.725 });
+  expect(stats.byKind[0]).toEqual({ kind: "order", total: 33, mastered: 5, fixed: 0 });
+  expect(stats.months.at(-1)).toMatchObject({ counts: { rare: 1, sometimes: 1, often: 1 }, missing: 1, ratios: null });
+  expect(stats.months.at(-2)?.counts).toEqual({ rare: 3, sometimes: 7, often: 3 });
+  expect(percentage(stats.months.at(-2)!.ratios!.sometimes)).toBe("53.8%");
+  expect(percentage(null)).toBe("—");
+  expect(percentage(0)).toBe("0%");
 });

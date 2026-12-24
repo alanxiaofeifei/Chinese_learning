@@ -2,15 +2,14 @@ import { Link } from "react-router";
 import { TOPICS, topicById } from "../../content/index.ts";
 import { statistics } from "../../shared/stats.ts";
 import { Overview } from "../components/Overview.tsx";
-import { Gloss } from "../components/Zh.tsx";
-import { kindNames, totalsCopy } from "../../content/statsCopy.ts";
+import { GrowthCharts } from "../components/GrowthCharts.tsx";
 import { badges, starsFor } from "../../shared/rewards.ts";
 import type { Snapshot } from "../../shared/types.ts";
 import { Stars } from "../components/Stars.tsx";
 
 export function GrowthPage({ snap }: { snap: Snapshot }) {
   const stats = statistics(snap);
-  const { finished, byKind: kinds } = stats;
+  const { finished } = stats;
   return (
     <>
       <div className="live-head">
@@ -21,6 +20,7 @@ export function GrowthPage({ snap }: { snap: Snapshot }) {
       </div>
       {snap.role === "coach" && <p className="muted">文件含两个人的学习记录，请保存在私人设备上。</p>}
       <Overview stats={stats} />
+      <GrowthCharts stats={stats} />
 
       <h2>徽章</h2>
       <ul className="badges">
@@ -32,38 +32,6 @@ export function GrowthPage({ snap }: { snap: Snapshot }) {
           </li>
         ))}
       </ul>
-
-      <h2>不同类型的记录<Gloss line={{ en: "Notes by type", vi: "Ghi chép theo loại lỗi" }} /></h2>
-      <p className="muted">共聊了 {stats.minutes} 分钟。聊得多或记得勤，错句也会多。
-        <Gloss line={{
-          en: `In ${stats.minutes} minutes. More talking or more notes can mean more entries.`,
-          vi: `Tổng cộng ${stats.minutes} phút. Nói nhiều hơn hoặc ghi kỹ hơn có thể làm số câu tăng lên.`,
-        }} />
-      </p>
-      {kinds.length > 0 ? (
-        <table className="by-type">
-          <thead>
-            <tr>
-              <th scope="col">类型<Gloss line={{ en: "Type", vi: "Loại" }} /></th>
-              <th scope="col">记下<Gloss line={totalsCopy.total} /></th>
-              <th scope="col">已掌握<Gloss line={totalsCopy.mastered} /></th>
-              <th scope="col">真改了<Gloss line={totalsCopy.fixed} /></th>
-            </tr>
-          </thead>
-          <tbody>
-            {kinds.map((k) => (
-              <tr key={k.kind}>
-                <th scope="row">{kindNames[k.kind].zh}<Gloss line={kindNames[k.kind]} /></th>
-                <td>{k.total}</td>
-                <td>{k.mastered}</td>
-                <td>{k.fixed}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      ) : (
-        <p className="empty">还没有错句记录。<Gloss line={{ en: "No notes yet.", vi: "Chưa có câu nào được ghi." }} /></p>
-      )}
 
       <h2>聊过的每一晚</h2>
       {finished.length > 0 ? (
