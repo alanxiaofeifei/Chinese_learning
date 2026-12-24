@@ -8,6 +8,7 @@ import { api } from "../api.ts";
 import { GuessField, GuessResult } from "../components/GuessField.tsx";
 import { MistakeCard } from "../components/MistakeCard.tsx";
 import { MistakeForm } from "../components/MistakeForm.tsx";
+import { RecapEditor } from "../components/RecapEditor.tsx";
 import { ReviewDeck } from "../components/ReviewDeck.tsx";
 import { PhraseText, Upgrades } from "../components/TopicParts.tsx";
 import { Gloss, Zh } from "../components/Zh.tsx";
@@ -248,6 +249,7 @@ function Recap({ snap, session, topic }: { snap: Snapshot; session: Session; top
           ))}
         </p>
       )}
+      {snap.role === "coach" && <RecapEditor key={session.id} session={session} topic={topic} snap={snap} />}
       <GuessResult value={session.guess} />
       {session.feedback && (
         <>

@@ -169,3 +169,16 @@ export function badgesFrom(snap: Snapshot, session: Session, topics: Topic[]) {
   const had = new Set(earned(session.startedAt, past).map((b) => b.id));
   return earned(finish, [...past, session]).filter((b) => !had.has(b.id));
 }
+
+/** 列出删除一场后实际会少掉的星星和徽章，不动原始记录。 */
+export function deletionImpact(snap: Snapshot, session: Session, topics: Topic[]) {
+  const remaining = snap.sessions.filter((s) => s.id !== session.id);
+  const keep = new Set(badges({ ...snap, sessions: remaining }, topics)
+    .filter((b) => b.have >= b.need).map((b) => b.id));
+  const lost = badges(snap, topics).filter((b) => b.have >= b.need && !keep.has(b.id));
+  return {
+    stars: starsFor(session).map((k) => STARS[k].name),
+    badges: lost.map((b) => b.name),
+    best: bestStars(remaining).get(session.topicId) ?? 0,
+  };
+}
