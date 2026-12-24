@@ -1,3 +1,4 @@
+import { mistakeSlot } from "../../shared/voice.ts";
 import { type SubmitEvent, useId, useRef, useState } from "react";
 import { similarMistakes } from "../../shared/observations.ts";
 import { MISTAKE_KINDS, type Mistake, type MistakeKind } from "../../shared/types.ts";
@@ -22,6 +23,7 @@ export function MistakeForm({ mistake, onDone, onRecord }: Props) {
   const [saving, setSaving] = useState(false);
 
   const [notice, setNotice] = useState("");
+  const hasAudio = mistake && snap?.recordings?.some((r) => r.slot === mistakeSlot(mistake.id));
   const similar = !mistake && snap ? similarMistakes(snap.mistakes, said) : [];
 
   function clear() {
@@ -75,7 +77,8 @@ export function MistakeForm({ mistake, onDone, onRecord }: Props) {
         </ul>
       )}
       <label htmlFor={`${id}-better`}>地道说法</label>
-      <input id={`${id}-better`} value={better} onChange={(e) => setBetter(e.target.value)} placeholder="我在公司吃饭。" maxLength={200} required autoComplete="off" />
+      {hasAudio && <p className="muted">这句有示范音，修改地道说法前请先回错句卡删除示范音。</p>}
+      <input id={`${id}-better`} value={better} readOnly={!!hasAudio} onChange={(e) => setBetter(e.target.value)} placeholder="我在公司吃饭。" maxLength={200} required autoComplete="off" />
       <fieldset>
         <legend>错在哪儿</legend>
         <div className="chips">

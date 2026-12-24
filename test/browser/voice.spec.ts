@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { TOPICS } from "../../content/index.ts";
 import { demoState } from "../demo-state.mjs";
 import type { Snapshot } from "../../shared/types.ts";
 
@@ -70,7 +71,7 @@ test("睡前作业先同意，在本机试听、断网重试、保存、播放�
   await page.getByRole("button", { name: "显示英文" }).click();
   await page.getByRole("button", { name: "显示越南语" }).click();
   await page.locator(".learner-recap").click();
-  const control = page.locator(".recap .voice").first();
+  const control = page.getByRole("group", { name: /睡前作业/ });
   const start = control.getByRole("button", { name: /录音 · Record/ });
   await start.click();
   await expect(control).toContainText("只有登录的教练和学员");
@@ -94,7 +95,7 @@ test("睡前作业先同意，在本机试听、断网重试、保存、播放�
   await login(teacher, "coach");
   await teacher.goto(page.url());
   await play(teacher.locator(".recap .voice-player audio").first());
-  await expect(teacher.locator(".recap .voice").first().locator("button")).toHaveCount(0);
+  await expect(teacher.getByRole("group", { name: /睡前作业/ }).locator("button")).toHaveCount(0);
   await teacher.getByRole("button", { name: "修改这场记录" }).click();
   await expect(teacher.locator(".recap-edit")).toContainText("请先由学员删除录音");
   await teacher.close();
@@ -117,7 +118,7 @@ test("微信内提示系统浏览器，拒绝麦克风后能取消重试", async
   const snap = demoState();
   await page.route("**/api/state", (r) => r.fulfill({ json: snap }));
   await page.goto("/session/" + snap.sessions[0]!.id);
-  const control = page.locator(".recap .voice").first();
+  const control = page.getByRole("group", { name: /睡前作业/ });
   const start = control.getByRole("button", { name: /录音 · Record/ });
   await page.evaluate(() => { Object.defineProperty(navigator, "userAgent", { configurable: true, value: "MicroMessenger" }); });
   await start.click();
@@ -133,4 +134,68 @@ test("微信内提示系统浏览器，拒绝麦克风后能取消重试", async
   await control.getByRole("button", { name: /同意并录音/ }).click();
   await expect(control.getByRole("alert")).toContainText("麦克风权限");
   await expect(start).toBeEnabled();
+});
+
+test("教练给原错句和目标句分别录音，学员看答案才可播放对应的示范", async ({ page, browser, baseURL }) => {
+  test.setTimeout(60_000);
+  await silentMicrophone(page);
+  await login(page, "coach");
+  const state = async () => (await (await page.request.get("/api/state")).json()) as Snapshot;
+  const original = await state();
+  const note = original.mistakes.find((m) => m.sessionId?.startsWith("demo-"))!;
+  const topic = TOPICS[0]!;
+  const phrase = topic.phrases[0]!;
+  await page.goto("/topics/" + topic.id);
+  await page.getByRole("button", { name: "显示拼音" }).click();
+  const target = page.locator("ul.lines li").filter({ hasText: phrase.zh }).locator(".example-audio");
+  await target.locator("summary").click();
+  await target.getByRole("button", { name: /录音 · Record/ }).click();
+  await preview(target, true);
+  const sample = await save(target);
+  await page.goto("/session/" + note.sessionId);
+  const correction = page.locator(".mistakes .mistake").filter({ hasText: note.said }).first().locator(".example-audio");
+  await correction.locator("summary").click();
+  await correction.getByRole("button", { name: /录音 · Record/ }).click();
+  await preview(correction);
+  const second = await save(correction);
+  expect(second).not.toBe(sample);
+  const card = page.locator(".recap .mistakes .mistake").filter({ hasText: note.said }).first();
+  await expect(card).toContainText("请先删除示范音");
+  await expect(card.getByRole("button", { name: "删除", exact: true })).toHaveCount(0);
+  await card.getByRole("button", { name: "修改", exact: true }).click();
+  const form = page.locator(".recap .mistake form");
+  await expect(form.getByLabel("地道说法")).toHaveAttribute("readonly", "");
+  await expect(form.getByLabel("说明", { exact: false })).toBeEditable();
+  await form.getByRole("button", { name: "取消", exact: true }).click();
+  const after = await state();
+  const learner = await browser.newPage({ baseURL, viewport: { width: 375, height: 812 }, colorScheme: "dark" });
+  await login(learner, "learner");
+  const saved = (await (await learner.request.get("/api/state")).json()) as Snapshot;
+  expect(saved.recordings).toEqual(after.recordings);
+  // 只固定当日到期记录，不改数据库。两个播放器均从真实本地私有桶取文件。
+  const due = { ...note, dueOn: saved.today };
+  const item = { ...due, id: "target", targetTopicId: topic.id, said: phrase.vi, better: phrase.zh };
+  for (const [isTarget, path] of [[false, second], [true, sample]] as const) {
+    await learner.route("**/api/state", (route) => route.fulfill({ json: {
+      ...saved, reviews: [], relapses: [], mistakes: isTarget ? [] : [due], takeaways: isTarget ? [item] : [],
+    } }));
+    await learner.goto("/mistakes");
+    const deck = learner.locator(".review-card");
+    await expect(deck).toBeVisible();
+    await expect(deck.locator(".review-said")).toContainText(isTarget ? phrase.vi : note.said);
+    await expect(deck.locator(".example-audio, audio")).toHaveCount(0);
+    await deck.getByRole("button", { name: "看答案" }).click();
+    await deck.getByText("听示范", { exact: false }).click();
+    const player = deck.locator("audio");
+    await expect(player).toHaveAttribute("src", path);
+    await play(player);
+    await expect(deck.locator(".voice button")).toHaveCount(0);
+    expect(await learner.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await learner.unroute("**/api/state");
+  }
+  await learner.close();
+  for (const path of [second, sample]) {
+    expect((await page.request.delete(path, { headers: { Origin: baseURL! } })).status()).toBe(200);
+    expect((await page.request.get(path)).status()).toBe(404);
+  }
 });

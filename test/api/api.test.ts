@@ -1,4 +1,4 @@
-import { CONSENT_VERSION, headerFor, homeworkSlot, VOICE_RATE, WAV_HEADER } from "../../shared/voice.ts";
+import { CONSENT_VERSION, correctionRevision, headerFor, homeworkSlot, mistakeSlot, phraseSlot, VOICE_RATE, WAV_HEADER } from "../../shared/voice.ts";
 import { applyD1Migrations } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -415,12 +415,12 @@ function silence(seconds = 1) {
   return bytes;
 }
 
-function sendVoice(slot: string, who: string, previous = "", bytes = silence(), consent = CONSENT_VERSION) {
+function sendVoice(slot: string, who: string, previous = "", bytes = silence(), consent = CONSENT_VERSION, revision = "") {
   return exports.default.fetch(new Request(ORIGIN + "/api/recordings", {
     method: "POST", body: bytes,
     headers: {
       Origin: ORIGIN, Cookie: who, "Content-Type": "audio/wav", "X-Voice-Slot": slot,
-      "X-Voice-Consent": consent, "X-Replaces": previous,
+      "X-Voice-Consent": consent, "X-Replaces": previous, "X-Voice-Revision": revision,
     },
   }));
 }
@@ -521,5 +521,48 @@ describe("睡前录音的同意、私有访问和删除", () => {
     await env.DB.prepare("UPDATE recordings SET created_at = '2001-01-01T00:00:00.000Z' WHERE id = 'pending'").run();
     expect((await sendVoice(slot, learner, old)).status).toBe(201);
     expect(await env.DB.prepare("SELECT 1 FROM recordings WHERE id = 'pending'").first()).toBeNull();
+  });
+});
+
+describe("教练的真人示范", () => {
+  it("只有教练可以录公开课文里的目标句，重复使用仍按原文找到同一条", async () => {
+    const text = topic.phrases[0]!.zh;
+    const slot = phraseSlot(topic.id, text);
+    expect((await sendVoice(phraseSlot(topic.id, "不是原来的目标句"), coach)).status).toBe(400);
+    expect((await sendVoice(slot, learner)).status).toBe(403);
+    const response = await sendVoice(slot, coach);
+    expect(response.status).toBe(201);
+    const { id } = await response.json<{ id: string }>();
+    expect((await state(learner)).recordings).toMatchObject([{ slot, owner: "coach" }]);
+    const path = "/recordings/" + id;
+    expect((await call("GET", path)).status).toBe(401);
+    expect((await call("GET", path, undefined, learner)).status).toBe(200);
+    expect((await call("DELETE", path, undefined, learner)).status).toBe(403);
+    expect((await call("DELETE", path, undefined, coach)).status).toBe(200);
+    expect(await env.VOICES.head("private/" + id + ".wav")).toBeNull();
+  });
+
+  it("改法不能和示范错配，允许修改备注，必须先移除示范才可删除或换改法", async () => {
+    const { id } = await (await call("POST", "/mistakes", mistake, coach)).json<{ id: string }>();
+    const path = "/mistakes/" + id;
+    const revision = await correctionRevision(mistake.better);
+    const send = (who: string, version = revision) =>
+      sendVoice(mistakeSlot(id), who, "", silence(), CONSENT_VERSION, version);
+    expect((await send(learner)).status).toBe(403);
+    expect((await send(coach, "changed")).status).toBe(409);
+    const upload = await send(coach);
+    expect(upload.status).toBe(201);
+    const voice = (await upload.json<{ id: string }>()).id;
+    expect((await call("PUT", path, { ...mistake, note: "再说一次" }, coach)).status).toBe(200);
+    const edit = () => call("PUT", path, { ...mistake, better: "我在家里吃饭。" }, coach);
+    expect((await edit()).status).toBe(409);
+    expect((await call("DELETE", path, undefined, coach)).status).toBe(409);
+    expect((await state(learner)).mistakes[0]?.better).toBe(mistake.better);
+    expect((await call("DELETE", "/recordings/" + voice, undefined, coach)).status).toBe(200);
+    expect((await edit()).status).toBe(200);
+    expect((await send(coach)).status).toBe(409);
+    expect((await call("DELETE", path, undefined, coach)).status).toBe(200);
+    expect((await send(coach)).status).toBe(400);
+    expect((await state(learner)).recordings).toEqual([]);
   });
 });

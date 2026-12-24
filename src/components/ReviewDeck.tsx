@@ -1,3 +1,4 @@
+import { NoteAudio } from "./ExampleAudio.tsx";
 import { useLayoutEffect, useRef, useState } from "react";
 import { topicById } from "../../content/index.ts";
 import { DAILY_LIMIT, reviewQueue } from "../../shared/review.ts";
@@ -123,6 +124,7 @@ function ReviewCard({ mistake: m, left, leave }: {
           {topic && phrase
             ? <FlagLine topic={topic} lineKey={"phrase-" + topic.phrases.indexOf(phrase)} />
             : <FlagMistake mistake={m} />}
+          {shown && <NoteAudio note={m} />}
           <div className="ratings">
             {RATINGS.map((r) => (
               <button key={r.rating} type="button" className={`rate ${r.rating}`} disabled={saving} onClick={() => rate(r.rating)}>

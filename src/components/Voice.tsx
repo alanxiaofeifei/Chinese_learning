@@ -2,7 +2,7 @@ import { useState } from "react";
 import { consent, voiceMessages } from "../../content/voiceCopy.ts";
 import type { Line } from "../../content/types.ts";
 import type { Role } from "../../shared/types.ts";
-import { CONSENT_VERSION, VOICE_RATE, WAV_HEADER } from "../../shared/voice.ts";
+import { CONSENT_VERSION, correctionRevision, VOICE_RATE, WAV_HEADER } from "../../shared/voice.ts";
 import { api, ApiError } from "../api.ts";
 import { useData } from "../data.tsx";
 import { clockLabel } from "../useCountdown.ts";
@@ -15,14 +15,16 @@ interface Props {
   slot: string;
   seconds: number;
   label: Line;
+  correction?: string;
   reference: string;
 }
 
-function upload(slot: string, previous: string, wav: Blob) {
+async function upload(slot: string, previous: string, wav: Blob, correction?: string) {
   return fetch("/api/recordings", {
     method: "POST",
     headers: {
       "Content-Type": "audio/wav", "X-Voice-Consent": CONSENT_VERSION,
+      "X-Voice-Revision": correction ? await correctionRevision(correction) : "",
       "X-Voice-Slot": slot, "X-Replaces": previous,
     },
     body: wav,
@@ -39,7 +41,7 @@ export function Voice(props: Props) {
   return <VoiceControl key={props.slot} {...props} />;
 }
 
-function VoiceControl({ owner, slot, reference, seconds: limit, label }: Props) {
+function VoiceControl({ owner, slot, reference, seconds: limit, label, correction }: Props) {
   const { snap, act } = useData();
   const [busy, setBusy] = useState(false);
   const mic = useRecorder(owner, limit);
@@ -56,7 +58,7 @@ function VoiceControl({ owner, slot, reference, seconds: limit, label }: Props) 
     if (preview.previous !== previous) return setMessage("conflict");
     setBusy(true);
     let conflict = false;
-    const done = await act(() => upload(slot, preview.previous, preview.wav).catch((e) => {
+    const done = await act(() => upload(slot, preview.previous, preview.wav, correction).catch((e) => {
       conflict = e instanceof ApiError && e.status === 409;
       throw e;
     }));

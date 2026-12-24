@@ -1,3 +1,5 @@
+import { mistakeSlot } from "../../shared/voice.ts";
+import { NoteAudio } from "./ExampleAudio.tsx";
 import { useState } from "react";
 import { INTERVALS, isDue, MASTERED } from "../../shared/review.ts";
 import { MISTAKE_KINDS, type Mistake } from "../../shared/types.ts";
@@ -17,6 +19,7 @@ export function MistakeCard({ mistake: m }: { mistake: Mistake }) {
       </li>
     );
   }
+  const recorded = snap?.recordings?.some((r) => r.slot === mistakeSlot(m.id));
   const last = snap?.reviews.find((r) => r.mistakeId === m.id);
   const relapse = snap?.relapses.find((r) => r.mistakeId === m.id);
   const status =
@@ -32,6 +35,7 @@ export function MistakeCard({ mistake: m }: { mistake: Mistake }) {
         <Zh>{m.better}</Zh>
       </p>
       <FlagMistake mistake={m} />
+      <NoteAudio note={m} />
       {m.note && <p className="note">{m.note}</p>}
       {relapse && (
         <div className="muted">
@@ -66,7 +70,7 @@ export function MistakeCard({ mistake: m }: { mistake: Mistake }) {
             <button type="button" className="link" onClick={() => setEditing(true)}>
               修改
             </button>
-            <button
+            {recorded ? <span className="muted">删错句前，请先删除示范音</span> : <button
               type="button"
               className="link"
               onClick={() => {
@@ -74,7 +78,7 @@ export function MistakeCard({ mistake: m }: { mistake: Mistake }) {
               }}
             >
               删除
-            </button>
+            </button>}
           </span>
         )}
       </div>

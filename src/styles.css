@@ -762,6 +762,10 @@ h1 .zh-ruby rt {
   background: var(--good);
 }
 .mistake-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--gap-s);
   margin-left: auto;
 }
 
@@ -2162,3 +2166,14 @@ dialog .danger {
 .voice-consent p { margin-bottom: var(--gap) }
 .voice-meta, .voice-ok { color: var(--good); font-weight: 600 }
 .voice .clock { font-size: 1.375rem }
+
+.example-audio { margin-block: var(--gap-s); }
+.example-audio summary {
+  width: fit-content;
+  min-height: 44px;
+  padding-block: var(--gap-s);
+  color: var(--action);
+  cursor: pointer;
+  font-size: 1rem;
+}
+.example-audio .voice { font-size: 1rem; margin-block: var(--gap-s); }
