@@ -1,8 +1,8 @@
 import { addDays, weekStart } from "./date.ts";
 import type { Guess } from "./observations.ts";
-import { MASTERED } from "./review.ts";
+import { isDue, MASTERED } from "./review.ts";
 import { starsFor } from "./rewards.ts";
-import { MISTAKE_KINDS, type MistakeKind, type Session, type Snapshot } from "./types.ts";
+import { MISTAKE_KINDS, type Mistake, type MistakeKind, type Session, type Snapshot } from "./types.ts";
 
 const kinds = Object.keys(MISTAKE_KINDS) as MistakeKind[];
 
@@ -160,3 +160,37 @@ export function statistics(snap: Snapshot) {
 }
 
 export type Statistics = ReturnType<typeof statistics>;
+
+/** 不猜教练没标出的建议，只有写了“下次注意”才能直接摘出来。 */
+export function nextTip(feedback: string) {
+  return feedback.match(/下次(?:要|再)?注意[ \t]*[：:，,]?[ \t]*([^\n]+)/u)?.[1]?.trim() || null;
+}
+
+export function preparation(snap: Snapshot, previous: Session | undefined, phrases: string[]) {
+  const recent = recentFocus(snap);
+  const latest = new Map<string, string>();
+  for (const r of snap.relapses) {
+    if (r.occurredAt > (latest.get(r.mistakeId) ?? "")) latest.set(r.mistakeId, r.occurredAt);
+  }
+  const due = snap.mistakes.filter((m) => isDue(m.dueOn, snap.today));
+  const repeats = due.filter((m) => latest.has(m.id))
+    .sort((a, b) => latest.get(b.id)!.localeCompare(latest.get(a.id)!));
+  const focus = recent.focus.map(({ kind }) => {
+    let newest = "";
+    let example: Mistake | undefined;
+    for (const m of snap.mistakes) {
+      if (m.kind !== kind) continue;
+      const at = latest.get(m.id) ?? m.createdAt;
+      if (at > newest) {
+        newest = at;
+        example = m;
+      }
+    }
+    return { kind, example };
+  });
+  return {
+    dueCount: due.length, repeats, focus, minutes: recent.minutes, count: recent.count,
+    tip: nextTip(previous?.feedback ?? ""),
+    unused: phrases.filter((zh) => !previous?.phrasesUsed.includes(zh)),
+  };
+}
