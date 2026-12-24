@@ -5,6 +5,8 @@ import { bestStars, bossUnlocked, TOPICS_TO_UNLOCK_BOSS } from "../../shared/rew
 import type { Session } from "../../shared/types.ts";
 import { Gloss } from "./Zh.tsx";
 import { Stars } from "./Stars.tsx";
+import { UnlockDoor } from "./UnlockDoor.tsx";
+import { useData } from "../data.tsx";
 
 /** 闯关地图：一栋傍晚的楼，从一楼往上爬，聊完一个话题亮一扇窗。 */
 export function Building({ sessions, nextId }: { sessions: Session[]; nextId?: string | undefined }) {
@@ -44,9 +46,13 @@ export function Building({ sessions, nextId }: { sessions: Session[]; nextId?: s
 
 function Window(props: { topic: Topic; stars: number | undefined; locked: boolean; next: boolean }) {
   const { topic, stars, locked, next } = props;
+  const { snap } = useData();
   const state = stars !== undefined ? "lit" : locked ? "locked" : "dark";
   return (
     <Link to={`/topics/${topic.id}`} className={`window ${state}${topic.boss ? " boss" : ""}${next ? " next" : ""}`}>
+      {snap && topic.boss && !locked && stars === undefined && (
+        <UnlockDoor floor={topic.floor} role={snap.role} />
+      )}
       <span className="window-kind">
         {next ? "下一个聊" : topic.boss ? "闯关任务" : topic.kind === "work" ? "工作" : "生活"}
       </span>
@@ -54,7 +60,9 @@ function Window(props: { topic: Topic; stars: number | undefined; locked: boolea
       {stars !== undefined ? (
         <Stars count={stars} />
       ) : (
-        locked && <span className="window-lock">聊完本层 {TOPICS_TO_UNLOCK_BOSS} 个话题解锁</span>
+        topic.boss && <span className="window-lock">
+          {locked ? <>聊完本层 {TOPICS_TO_UNLOCK_BOSS} 个话题解锁</> : <>已解锁 · <span lang="en">Open</span> · <span lang="vi">Đã mở</span></>}
+        </span>
       )}
     </Link>
   );
