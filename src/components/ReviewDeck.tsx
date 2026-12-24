@@ -3,7 +3,7 @@ import { isDue } from "../../shared/review.ts";
 import { MISTAKE_KINDS, type Mistake, type Rating } from "../../shared/types.ts";
 import { api } from "../api.ts";
 import { useData } from "../data.tsx";
-import { Zh } from "./Zh.tsx";
+import { Gloss, Zh } from "./Zh.tsx";
 
 const RATINGS: { rating: Rating; label: string; hint: string }[] = [
   { rating: "again", label: "没想起来", hint: "明天再来" },
@@ -13,12 +13,30 @@ const RATINGS: { rating: Rating; label: string; hint: string }[] = [
 
 /** 复习到期的错句：看着原话，把地道的说出来，再对答案。 */
 export function ReviewDeck() {
-  const { snap } = useData();
+  const { snap, act } = useData();
+  const [busy, setBusy] = useState(false);
   if (!snap) return null;
   const due = snap.mistakes.filter((m) => isDue(m.dueOn, snap.today));
   const current = due[0];
-  if (!current) return <p className="empty">今天没有要复习的错句，温故星到手。</p>;
-  return <ReviewCard key={current.id} mistake={current} left={due.length} />;
+  const id = snap.undoReviewId;
+  async function undo() {
+    setBusy(true);
+    await act(() => api("POST", `/reviews/${id}/undo`, {}));
+    setBusy(false);
+  }
+
+  return (
+    <>
+      {id && (
+        <div className="undo">
+          <button type="button" className="link" disabled={busy} onClick={undo}>撤销刚才的评分</button>
+          <Gloss line={{ en: "Undo last rating", vi: "Hoàn tác lần đánh giá vừa rồi" }} />
+        </div>
+      )}
+      {current ? <ReviewCard key={current.id} mistake={current} left={due.length} /> :
+        <p className="empty">今天没有要复习的错句，温故星到手。</p>}
+    </>
+  );
 }
 
 function ReviewCard({ mistake: m, left }: { mistake: Mistake; left: number }) {

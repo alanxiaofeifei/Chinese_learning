@@ -191,6 +191,57 @@ describe("错句和复习", () => {
     }
   });
 
+  it("只有教练能导出完整 JSON，已删文本不会进入文件", async () => {
+    const id = await add();
+    await makeDue(id);
+    await call("POST", `/mistakes/${id}/review`, { rating: "hint" }, learner);
+    expect((await call("GET", "/export")).status).toBe(401);
+    expect((await call("GET", "/export", undefined, learner)).status).toBe(403);
+    const data = await call("GET", "/export", undefined, coach);
+    expect(data.status).toBe(200);
+    expect(data.headers.get("content-disposition")).toContain("attachment");
+    expect(data.headers.get("cache-control")).toContain("no-store");
+    const file = await data.json<{ tables: { mistakes: typeof mistake[]; reviews: unknown[] } }>();
+    expect(file.tables.mistakes[0]).toMatchObject(mistake);
+    expect(file.tables.reviews).toHaveLength(1);
+    await call("DELETE", `/mistakes/${id}`, undefined, coach);
+    const after = await (await call("GET", "/export", undefined, coach)).text();
+    expect(after).not.toContain(mistake.said);
+    expect(after).not.toContain(mistake.better);
+  });
+
+  it("只能撤销自己今天最后一次评分一次，恢复原等级和原到期日", async () => {
+    const first = await add();
+    const second = await add();
+    await makeDue(first);
+    await makeDue(second);
+    await env.DB.prepare("UPDATE mistakes SET box = 3 WHERE id = ?").bind(second).run();
+    const rate = async (id: string) => (await (await call("POST", `/mistakes/${id}/review`, { rating: "again" }, learner)).json<{ id: string }>()).id;
+    const undo = (id: string, cookie = learner) => call("POST", `/reviews/${id}/undo`, {}, cookie);
+    const a = await rate(first);
+    const b = await rate(second);
+    expect((await undo(a)).status).toBe(409);
+    expect((await undo(b, coach)).status).toBe(409);
+    expect((await undo(b)).status).toBe(200);
+    expect((await undo(b)).status).toBe(409);
+    expect((await undo(a)).status).toBe(409);
+    const snap = await state(learner);
+    expect(snap.reviewCount).toBe(1);
+    expect(snap.mistakes.find((m) => m.id === second)).toMatchObject({ box: 3, dueOn: "2020-01-01" });
+    expect(await rate(second)).toBeTruthy();
+  });
+
+  it("复发或删除后不允许用撤销覆盖后来的记录", async () => {
+    for (const action of ["relapse", "delete"]) {
+      const id = await add();
+      await makeDue(id);
+      const { id: r } = await (await call("POST", `/mistakes/${id}/review`, { rating: "good" }, learner)).json<{ id: string }>();
+      if (action === "relapse") await call("POST", `/mistakes/${id}/relapse`, {}, coach);
+      else await call("DELETE", `/mistakes/${id}`, undefined, coach);
+      expect((await call("POST", `/reviews/${r}/undo`, {}, learner)).status).toBe(409);
+    }
+  });
+
   it("改错句、删错句", async () => {
     const id = await add();
     await call("PUT", `/mistakes/${id}`, { ...mistake, better: "我在公司吃的饭。", kind: "aspect" }, coach);

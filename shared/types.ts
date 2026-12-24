@@ -72,6 +72,7 @@ export interface Snapshot {
   mistakes: Mistake[];
   reviewCount: number;
   reviews: Review[];
+  undoReviewId: string | null;
   removed: RemovedMistake[];
   relapses: Relapse[];
 }

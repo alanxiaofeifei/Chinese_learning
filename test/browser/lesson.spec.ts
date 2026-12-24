@@ -29,6 +29,10 @@ test("手机学员复习、不能修改记录，教练走完四步，学员读�
   await phone.locator("nav a[href='/mistakes']").click();
   await expect(phone.locator(".mistake-actions")).toHaveCount(0);
   await review(phone);
+  await phone.locator(".undo button").click();
+  await expect(phone.locator(".undo")).toHaveCount(0);
+  await review(phone);
+  expect((await phone.request.get("/api/export")).status()).toBe(403);
   const state = await read(phone);
   expect(state.reviews[0]?.ratedBy).toBe("learner");
   expect(state.mistakes.filter((m) => isDue(m.dueOn, state.today))).toHaveLength(2);

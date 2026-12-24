@@ -20,7 +20,13 @@ export function GrowthPage({ snap }: { snap: Snapshot }) {
 
   return (
     <>
-      <h1>成长</h1>
+      <div className="live-head">
+        <h1>成长</h1>
+        {snap.role === "coach" && (
+          <a className="button" href="/api/export" download>下载全部记录（JSON）</a>
+        )}
+      </div>
+      {snap.role === "coach" && <p className="muted">文件含两个人的学习记录，请保存在私人设备上。</p>}
       <dl className="totals">
         <div>
           <dt>聊了</dt>
