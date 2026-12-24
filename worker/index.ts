@@ -157,6 +157,34 @@ app.post("/sessions/:id/finish", requireCoach, async (c) => {
   return meta.changes === 0 ? c.json({ error: "这场已经收工了" }, 404) : c.json({ ok: true });
 });
 
+app.put("/sessions/:id/recap", requireCoach, async (c) => {
+  const id = c.req.param("id");
+  const body = await readBody(c.req);
+  const { guess, phrasesUsed } = body;
+  if (guess !== null && !isGuess(guess)) bad("请选择需要猜的程度");
+  if (typeof body.feedback !== "string" || !Array.isArray(phrasesUsed)) bad("请提交完整的反馈和目标句");
+  const feedback = text(body, "feedback", "反馈", 500, false);
+  const row = await c.env.DB.prepare("SELECT topic_id FROM sessions WHERE id = ? AND finished_at IS NOT NULL")
+    .bind(id).first<{ topic_id: string }>();
+  if (!row) return c.json({ error: "找不到已收工的场次" }, 404);
+  const known = topicById.get(row.topic_id)?.phrases.map((p) => p.zh) ?? [];
+  if (phrasesUsed.some((p) => typeof p !== "string" || !known.includes(p))) bad("这句话不在本场目标句里");
+  const used = known.filter((p) => phrasesUsed.includes(p));
+  const { meta } = await c.env.DB.prepare(
+    "UPDATE sessions SET feedback = ?, guess = ?, phrases_used = ? WHERE id = ? AND finished_at IS NOT NULL",
+  ).bind(feedback, guess, JSON.stringify(used), id).run();
+  return meta.changes === 1 ? c.json({ ok: true }) : c.json({ error: "这场已经不存在了" }, 404);
+});
+
+app.delete("/sessions/:id/recap", requireCoach, async (c) => {
+  const id = c.req.param("id");
+  if ((await readBody(c.req)).confirm !== id) bad("请确认要删除的场次");
+  const { meta } = await c.env.DB.prepare("DELETE FROM sessions WHERE id = ? AND finished_at IS NOT NULL")
+    .bind(id).run();
+  // 外键会同时清空错句和复发记录的场次引用，变更行数可能大于一。
+  return meta.changes > 0 ? c.json({ ok: true }) : c.json({ error: "找不到已收工的场次" }, 404);
+});
+
 /** 放弃没收工的一场。已经记下的错句保留。 */
 app.delete("/sessions/:id", requireCoach, async (c) => {
   const { meta } = await c.env.DB.prepare("DELETE FROM sessions WHERE id = ? AND finished_at IS NULL")

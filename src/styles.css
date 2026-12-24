@@ -1089,3 +1089,56 @@ thead th {
   display: inline-block;
   margin-right: var(--gap-s);
 }
+
+.recap-edit,
+dialog {
+  padding: clamp(1rem, 3vw, 1.6rem);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
+}
+.recap-edit {
+  max-width: 42rem;
+  margin-block: var(--gap);
+}
+.recap-edit fieldset {
+  border: 0;
+  min-inline-size: 0;
+  margin-top: var(--gap);
+}
+.recap-edit legend,
+.recap-edit > label {
+  display: block;
+  padding: 0;
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+.recap-edit .phrase-checks label {
+  font-size: 1rem;
+  align-items: center;
+  background: var(--page);
+  padding: var(--gap-s);
+}
+.recap-edit .phrase-checks input {
+  margin: 0;
+}
+.danger {
+  color: var(--wrong);
+}
+dialog {
+  width: min(28rem, 100% - 2rem);
+}
+dialog::backdrop {
+  background: rgb(12 15 32 / 0.67);
+}
+dialog h2 {
+  margin-top: 0;
+}
+dialog p + p {
+  margin-top: var(--gap-s);
+}
+dialog .danger {
+  background: var(--wrong);
+  color: light-dark(#fff, #11152a);
+}

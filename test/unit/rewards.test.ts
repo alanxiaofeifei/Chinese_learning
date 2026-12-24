@@ -3,13 +3,14 @@ import { TOPICS } from "../../content/index.ts";
 import {
   badges,
   bestStars,
+  deletionImpact,
   bossUnlocked,
   longestStreak,
   recommendTopic,
   starsFor,
   weekProgress,
 } from "../../shared/rewards.ts";
-import type { Session } from "../../shared/types.ts";
+import type { Session, Snapshot } from "../../shared/types.ts";
 
 let n = 0;
 const session = (topicId: string, heldOn: string, over: Partial<Session> = {}): Session => ({
@@ -100,4 +101,18 @@ describe("徽章", () => {
     expect(get(`boss-${boss.id}`).have).toBe(1);
     expect(new Set(list.map((b) => b.id)).size).toBe(list.length);
   });
+});
+
+it("删除预览只列真正会失去的星星和徽章，同一话题还留着另一次最好成绩", () => {
+  const first = session("x", "2026-12-24", { phrasesUsed: ["a", "b", "c"], reviewsCleared: true });
+  const second = session("x", "2026-12-25");
+  const snap: Snapshot = {
+    role: "coach", today: "2026-12-25", timeZone: "Asia/Ho_Chi_Minh", sessions: [second, first],
+    mistakes: [], removed: [], reviews: [], relapses: [], reviewCount: 0, undoReviewId: null,
+  };
+  expect(deletionImpact(snap, first, TOPICS)).toEqual({
+    stars: ["开口星", "地道星", "温故星"], badges: ["满分之夜"], best: 1,
+  });
+  expect(deletionImpact(snap, second, TOPICS)).toEqual({ stars: ["开口星"], badges: [], best: 3 });
+  expect(snap.sessions).toHaveLength(2);
 });
