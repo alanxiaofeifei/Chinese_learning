@@ -199,3 +199,61 @@ test("教练给原错句和目标句分别录音，学员看答案才可播放�
     expect((await page.request.get(path)).status()).toBe(404);
   }
 });
+
+test("每月同题录音可并排回听，跨年、隔月仍能选旧录音，不可补录往月", async ({ page }) => {
+  test.setTimeout(60_000);
+  await silentMicrophone(page);
+  await login(page, "learner");
+  await page.goto("/growth");
+  const pair = page.locator(".recording-pair");
+  const current = pair.locator("section").first();
+  const earlier = pair.locator("section").last();
+  await expect(earlier).toContainText("下个月");
+  await current.getByRole("button", { name: /录音 · Record/ }).click();
+  await preview(current, true);
+  const url = await save(current);
+  const state = (await (await page.request.get("/api/state")).json()) as Snapshot;
+  const clip = state.recordings!.find((r) => url.endsWith(r.id))!;
+  // 切到跨年场景，用相同的本地静音样本测试两个播放器。生产存取边界在接口测试中验证。
+  const sample = (month: string) => ({ ...clip, slot: "monthly/" + month, recordedOn: month + "-15" });
+  await page.route("**/api/state", (r) => r.fulfill({ json: {
+    ...state, today: "2027-01-20", recordings: ["2026-02", "2027-01", "2026-11"].map(sample),
+  } }));
+  await page.reload();
+  await expect(earlier.locator("select")).toHaveValue("2026-11");
+  await earlier.locator("select").selectOption("2026-02");
+  await expect(earlier.locator(".voice-meta")).toContainText("2026-02-15");
+  await expect(current.locator(".voice-meta")).toContainText("2027-01-15");
+  await expect(earlier.getByRole("button", { name: /重录/ })).toHaveCount(0);
+  await expect(earlier.getByRole("button", { name: /删除录音/ })).toBeVisible();
+  let prompt = "";
+  page.once("dialog", async (dialog) => {
+    prompt = dialog.message();
+    await dialog.dismiss();
+  });
+  await earlier.getByRole("button", { name: /删除录音.*2026-02-15/ }).click();
+  expect(prompt).toContain("2026-02-15");
+  expect(prompt).toContain("往月不能补录");
+  expect(prompt).toContain("Không thể thu lại");
+  await play(earlier.locator("audio"));
+  await play(current.locator("audio"));
+  const oldPlayer = earlier.locator("audio");
+  const newPlayer = current.locator("audio");
+  await oldPlayer.evaluate(async (a: HTMLAudioElement) => { a.playbackRate = 0.5; await a.play(); });
+  const at = await oldPlayer.evaluate((a: HTMLAudioElement) => a.currentTime);
+  await newPlayer.evaluate(async (a: HTMLAudioElement) => { await a.play(); });
+  await expect.poll(() => oldPlayer.evaluate((a: HTMLAudioElement) => a.paused)).toBe(true);
+  expect(await oldPlayer.evaluate((a: HTMLAudioElement) => a.currentTime)).toBeGreaterThanOrEqual(at);
+  await newPlayer.evaluate((a: HTMLAudioElement) => a.pause());
+  const first = (await current.boundingBox())!;
+  const second = (await earlier.boundingBox())!;
+  expect(first.x + first.width).toBeLessThanOrEqual(second.x);
+  await page.setViewportSize({ width: 360, height: 780 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.unroute("**/api/state");
+  await page.reload();
+  page.once("dialog", async (d) => { await d.accept(); });
+  await current.getByRole("button", { name: /删除录音/ }).click();
+  await expect(current.locator(".voice-ok")).toContainText("已从存储中删除");
+  expect((await page.request.get(url)).status()).toBe(404);
+});

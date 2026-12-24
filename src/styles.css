@@ -2177,3 +2177,32 @@ dialog .danger {
   font-size: 1rem;
 }
 .example-audio .voice { font-size: 1rem; margin-block: var(--gap-s); }
+
+/* 两次独白保留各自的日期和播放进度。窄屏上下排列，给系统播放控件留够宽度。 */
+.monthly-voice { margin-block: var(--gap-l); }
+.recording-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--gap);
+  margin-top: var(--gap);
+}
+.recording-pair section {
+  padding: var(--gap);
+  min-width: 0;
+  background: var(--surface);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+.recording-pair h3 {
+  font-size: 1rem;
+  margin: 0 0 var(--gap-s);
+}
+.recording-pair select {
+  color: var(--ink);
+  font: inherit;
+  min-height: 44px;
+  background: var(--page);
+  border-radius: var(--radius);
+  padding: 0.25rem 0.5rem;
+}
+.recording-pair .voice-consent { padding: 0; border: 0; }

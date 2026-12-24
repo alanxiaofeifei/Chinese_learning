@@ -14,6 +14,7 @@ export interface Recording {
   durationMs: number;
 }
 
+export const monthlySlot = (month: string) => "monthly/" + month;
 export const homeworkSlot = (id: string) => "homework/" + id;
 
 /** 统一存单声道 16 位 PCM。字节数能直接算出时长，不用相信客户端上报的值。 */
