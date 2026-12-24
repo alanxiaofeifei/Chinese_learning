@@ -1,3 +1,4 @@
+import { CONSENT_VERSION, headerFor, homeworkSlot, VOICE_RATE, WAV_HEADER } from "../../shared/voice.ts";
 import { applyD1Migrations } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -34,7 +35,7 @@ let learner: string;
 
 beforeEach(async () => {
   await applyD1Migrations(env.DB, env.TEST_MIGRATIONS);
-  await env.DB.batch(["content_issues", "topic_checks", "reviews", "mistakes", "sessions"].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
+  await env.DB.batch(["recordings", "content_issues", "topic_checks", "reviews", "mistakes", "sessions"].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
   coach ??= await login("coach-test");
   learner ??= await login("learner-test");
 });
@@ -403,5 +404,122 @@ describe("话题校对", () => {
     await call("POST", path + "/issues", issue, learner);
     expect((await state(learner)).checkedTopics).toEqual([]);
     expect((await state(coach)).issues).toHaveLength(1);
+  });
+});
+
+// 使用全零样本，只测存取录音的行为，不在测试里放真人音频。
+function silence(seconds = 1) {
+  const samples = seconds * VOICE_RATE;
+  const bytes = new Uint8Array(WAV_HEADER + samples * 2);
+  bytes.set(headerFor(samples));
+  return bytes;
+}
+
+function sendVoice(slot: string, who: string, previous = "", bytes = silence(), consent = CONSENT_VERSION) {
+  return exports.default.fetch(new Request(ORIGIN + "/api/recordings", {
+    method: "POST", body: bytes,
+    headers: {
+      Origin: ORIGIN, Cookie: who, "Content-Type": "audio/wav", "X-Voice-Slot": slot,
+      "X-Voice-Consent": consent, "X-Replaces": previous,
+    },
+  }));
+}
+
+describe("睡前录音的同意、私有访问和删除", () => {
+  it("只允许同意后的学员为已收工的课堂上传，拒绝超时和错误格式", async () => {
+    const { id } = await (await call("POST", "/sessions", { topicId: topic.id }, coach)).json<{ id: string }>();
+    const slot = homeworkSlot(id);
+    expect((await sendVoice(slot, "")).status).toBe(401);
+    expect((await sendVoice(slot, learner)).status).toBe(409);
+    await call("POST", "/sessions/" + id + "/finish", { feedback: "" }, coach);
+    expect((await sendVoice(slot, coach)).status).toBe(403);
+    expect((await sendVoice(slot, learner, "", silence(), "")).status).toBe(403);
+    expect((await sendVoice(slot, learner, "", silence(31))).status).toBe(400);
+    expect((await sendVoice(slot, learner, "", silence(181))).status).toBe(413);
+    const invalid = silence();
+    invalid[0] = 0;
+    expect((await sendVoice(slot, learner, "", invalid)).status).toBe(400);
+    expect((await state(coach)).recordings).toEqual([]);
+    expect((await sendVoice(slot, learner, "", silence(30))).status).toBe(201);
+    expect((await state(coach)).recordings?.[0]?.durationMs).toBe(30000);
+  });
+
+  it("双方才能听，支持按范围播放。重录替换原件，只有本人能删除，R2 确实无文件", async () => {
+    const { id } = await (await call("POST", "/sessions", { topicId: topic.id }, coach)).json<{ id: string }>();
+    const slot = homeworkSlot(id);
+    await call("POST", "/sessions/" + id + "/finish", { feedback: "说完了" }, coach);
+    const response = await sendVoice(slot, learner);
+    expect(response.status).toBe(201);
+    const old = (await response.json<{ id: string }>()).id;
+    const path = "/recordings/" + old;
+    const meta = (await state(coach)).recordings!;
+    expect(meta).toMatchObject([{ slot, id: old, owner: "learner", durationMs: 1000 }]);
+    expect((await state(learner)).recordings).toEqual(meta);
+    expect((await call("GET", path)).status).toBe(401);
+    const file = await call("GET", path, undefined, coach);
+    expect(file.headers.get("cache-control")).toContain("no-store");
+    expect(file.headers.get("content-type")).toBe("audio/wav");
+    expect(new Uint8Array(await file.arrayBuffer())).toEqual(silence());
+    async function range(value: string) {
+      return exports.default.fetch(new Request(ORIGIN + "/api" + path, {
+        headers: { Origin: ORIGIN, Cookie: learner, Range: value },
+      }));
+    }
+    const probe = await range("bytes=0-1");
+    expect(probe.status).toBe(206);
+    expect(probe.headers.get("Content-Range")).toBe("bytes 0-1/32044");
+    expect(new Uint8Array(await probe.arrayBuffer())).toEqual(new Uint8Array([82, 73]));
+    expect((await (await range("bytes=-42")).arrayBuffer()).byteLength).toBe(42);
+    expect((await (await range("bytes=44-")).arrayBuffer()).byteLength).toBe(32000);
+    expect((await range("bytes=99999-")).status).toBe(416);
+    const removeSession = () => call("DELETE", "/sessions/" + id + "/recap", { confirm: id }, coach);
+    expect((await removeSession()).status).toBe(409);
+    expect((await call("DELETE", path, undefined, coach)).status).toBe(403);
+    expect((await sendVoice(slot, learner)).status).toBe(409);
+    expect(await env.VOICES.head("private/" + old + ".wav")).not.toBeNull();
+    const redo = await sendVoice(slot, learner, old, silence(2));
+    expect(redo.status).toBe(201);
+    const current = (await redo.json<{ id: string }>()).id;
+    expect((await sendVoice(slot, learner, old)).status).toBe(409);
+    expect(await env.VOICES.head("private/" + old + ".wav")).toBeNull();
+    expect((await call("GET", path, undefined, coach)).status).toBe(404);
+    expect((await state(coach)).recordings).toMatchObject([{ id: current, durationMs: 2000 }]);
+    expect((await call("DELETE", "/recordings/" + current, undefined, learner)).status).toBe(200);
+    expect(await env.VOICES.head("private/" + current + ".wav")).toBeNull();
+    expect((await state(learner)).recordings).toEqual([]);
+    expect((await removeSession()).status).toBe(200);
+  });
+
+  it("并发提交只保留一份，旧页面不能删除另一台刚保存的版本", async () => {
+    const { id } = await (await call("POST", "/sessions", { topicId: topic.id }, coach)).json<{ id: string }>();
+    await call("POST", "/sessions/" + id + "/finish", { feedback: "" }, coach);
+    const slot = homeworkSlot(id);
+    const first = await sendVoice(slot, learner);
+    const old = (await first.json<{ id: string }>()).id;
+    const replies = await Promise.all([sendVoice(slot, learner, old), sendVoice(slot, learner, old)]);
+    expect(replies.map((r) => r.status).sort()).toEqual([201, 409]);
+    const current = (await replies.find((r) => r.ok)!.json<{ id: string }>()).id;
+    expect((await call("DELETE", "/recordings/" + old, undefined, learner)).status).toBe(404);
+    expect((await state(learner)).recordings).toMatchObject([{ id: current }]);
+    expect(await env.VOICES.head("private/" + current + ".wav")).not.toBeNull();
+  });
+
+  it("未传完的文件不公开，超过配额拒绝新录音，保留已保存的原件", async () => {
+    const { id } = await (await call("POST", "/sessions", { topicId: topic.id }, coach)).json<{ id: string }>();
+    await call("POST", "/sessions/" + id + "/finish", { feedback: "" }, coach);
+    const slot = homeworkSlot(id);
+    const old = (await (await sendVoice(slot, learner)).json<{ id: string }>()).id;
+    await env.DB.prepare("INSERT INTO recordings VALUES ('pending', ?, 'learner', 'saving', 32044, 1000, ?, ?)")
+      .bind(slot, (await state(learner)).today, new Date().toISOString()).run();
+    expect((await call("GET", "/recordings/pending", undefined, coach)).status).toBe(404);
+    expect((await call("DELETE", "/recordings/" + old, undefined, learner)).status).toBe(409);
+    expect((await sendVoice(slot, learner, old)).status).toBe(409);
+    expect((await state(coach)).recordings).toMatchObject([{ id: old }]);
+    await env.DB.prepare("UPDATE recordings SET slot = 'homework/other', bytes = 3999967956 WHERE id = 'pending'").run();
+    expect((await sendVoice(slot, learner, old)).status).toBe(409);
+    expect(await env.VOICES.head("private/" + old + ".wav")).not.toBeNull();
+    await env.DB.prepare("UPDATE recordings SET created_at = '2001-01-01T00:00:00.000Z' WHERE id = 'pending'").run();
+    expect((await sendVoice(slot, learner, old)).status).toBe(201);
+    expect(await env.DB.prepare("SELECT 1 FROM recordings WHERE id = 'pending'").first()).toBeNull();
   });
 });

@@ -2134,3 +2134,31 @@ dialog .danger {
 .rounds [aria-current] { color: var(--action); border-color: currentColor; font-weight: 700; }
 .retell .clock { display: block; font-size: 2.75rem; margin-top: var(--gap-s); line-height: 1.2; }
 .retell-end { color: var(--good); margin-top: var(--gap-s); }
+
+/* 录音时不做闪烁提示，读屏只报开始和结束。 */
+.voice {
+  display: grid;
+  gap: var(--gap-s);
+  margin-block: var(--gap);
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.voice .row { margin: 0; gap: var(--gap-s) }
+.voice button { min-height: 44px; max-width: 100%; gap: var(--gap-s); line-height: 1.5 }
+.voice svg { flex-shrink: 0 }
+.voice audio, .voice-player audio {
+  width: min(100%, 26rem);
+  display: block;
+}
+.voice-consent {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: var(--gap);
+  border-radius: var(--radius);
+  max-width: 43rem;
+}
+.voice-consent p { margin-bottom: var(--gap) }
+.voice-meta, .voice-ok { color: var(--good); font-weight: 600 }
+.voice .clock { font-size: 1.375rem }

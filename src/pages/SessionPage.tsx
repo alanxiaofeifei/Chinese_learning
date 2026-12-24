@@ -1,3 +1,5 @@
+import { Voice } from "../components/Voice.tsx";
+import { homeworkSlot } from "../../shared/voice.ts";
 import { LearnerProgress } from "../components/LearnerProgress.tsx";
 import { FlagLine } from "../components/FlagLine.tsx";
 import { LessonTitle } from "../components/LessonTitle.tsx";
@@ -227,7 +229,9 @@ function Finish({ session, topic, coach, feedback, setFeedback, saving, guess, s
 
   return (
     <section className="finish">
-      <h2>睡前 30 秒，发一条语音</h2>
+      <h2>睡前 30 秒，发一条语音
+        <Gloss line={{ en: "Record up to 30 seconds before bed", vi: "Thu âm tối đa 30 giây trước khi ngủ" }} />
+      </h2>
       <p className="lead">
         <Zh>{topic.homework.zh}</Zh>
       </p>
@@ -287,12 +291,16 @@ function Recap({ snap, session, topic, autoPlay }: {
           <blockquote>{session.feedback}</blockquote>
         </>
       )}
-      <h2>睡前 30 秒，发一条语音</h2>
+      <h2>睡前 30 秒，发一条语音
+        <Gloss line={{ en: "Record up to 30 seconds before bed", vi: "Thu âm tối đa 30 giây trước khi ngủ" }} />
+      </h2>
       <p>
         <Zh>{topic.homework.zh}</Zh>
       </p>
       <Gloss line={topic.homework} />
       <FlagLine topic={topic} lineKey="homework" />
+      <Voice owner="learner" reference={"睡前练习题 · " + topic.homework.zh} slot={homeworkSlot(session.id)} seconds={30}
+        label={{ zh: "睡前作业", en: "Bedtime assignment", vi: "Bài tập trước khi ngủ" }} />
       {mistakes.length > 0 && (
         <>
           <h2>这一场的错句</h2>

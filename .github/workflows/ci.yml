@@ -37,8 +37,23 @@ jobs:
       - name: 减少动态效果时重走课堂
         run: REDUCED_MOTION=1 npm run e2e
 
+  voice-webkit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - name: WebKit 在本地模拟库录音、保存、播放和删除
+        run: |
+          cp .dev.vars.example .dev.vars
+          VOICE_WEBKIT=1 npm run e2e -- voice.spec
+
   deploy:
-    needs: check
+    needs: [check, voice-webkit]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     env:

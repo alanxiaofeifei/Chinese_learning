@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { cloudflare, migrate, release, verify } from "./release.mjs";
+import { cloudflare, migrate, privateBucket, release, verify } from "./release.mjs";
 
 const DB_NAME = "chinese-learning";
 const SECRETS = ["COACH_PASSCODE", "LEARNER_PASSCODE", "SESSION_SECRET"];
@@ -22,6 +22,9 @@ async function deploy() {
   step = "确认线上数据库";
   const db = JSON.parse(cf(["d1", "list", "--name", DB_NAME])).find((item) => item.name === DB_NAME);
   if (!db?.uuid) throw new Error("找不到原数据库");
+  step = "核对私有录音桶";
+  await privateBucket(api, "chinese-learning-voice");
+  console.log("录音桶私有访问已核对");
   step = "迁移前备份";
   const files = readdirSync("./migrations").filter((name) => name.endsWith(".sql"));
   await migrate(api, db.uuid, files, () => {

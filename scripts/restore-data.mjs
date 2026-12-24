@@ -19,10 +19,13 @@ function upgrade(input) {
     };
   }
   if (input?.format === "chinese-learning-v2" && input.tables) {
-    return {
+    input = {
       ...input, format: "chinese-learning-v3",
       tables: { content_issues: [], topic_checks: [], ...input.tables },
     };
+  }
+  if (input?.format === "chinese-learning-v3" && input.tables) {
+    return { ...input, format: "chinese-learning-v4", tables: { recordings: [], ...input.tables } };
   }
   return input;
 }

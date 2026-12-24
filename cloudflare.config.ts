@@ -23,6 +23,7 @@ export default defineConfig({
         name: "chinese-learning",
         id: process.env.D1_DATABASE_ID ?? "00000000-0000-4000-8000-000000000000",
       }),
+      VOICES: bindings.r2({ name: "chinese-learning-voice" }),
       APP_VERSION: bindings.text(process.env.GITHUB_SHA ?? "local"),
       LOGIN_LIMIT: bindings.rateLimit({
         namespace: "1001",

@@ -1,3 +1,4 @@
+import { homeworkSlot } from "../../shared/voice.ts";
 import { useRef, useState, type SubmitEvent } from "react";
 import { useNavigate } from "react-router";
 import { TOPICS } from "../../content/index.ts";
@@ -30,6 +31,7 @@ function Form({ session, topic, snap, close }: Props & { close: () => void }) {
   const [busy, setBusy] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const path = `/sessions/${session.id}/recap`;
+  const voice = snap.recordings?.some((r) => r.slot === homeworkSlot(session.id));
   const impact = deletionImpact(snap, session, TOPICS);
 
   async function save(event: SubmitEvent) {
@@ -69,9 +71,11 @@ function Form({ session, topic, snap, close }: Props & { close: () => void }) {
       <div className="row">
         <button className="primary" type="submit" disabled={busy}>保存修改</button>
         <button type="button" onClick={close} disabled={busy}>取消</button>
-        <button className="link danger" type="button" onClick={() => dialog.current?.showModal()} disabled={busy}>
-          删除误开的场次
-        </button>
+        {voice ? <p>这场有睡前录音。如需删除场次，请先由学员删除录音。</p> : (
+          <button className="link danger" type="button" onClick={() => dialog.current?.showModal()} disabled={busy}>
+            删除误开的场次
+          </button>
+        )}
       </div>
       <dialog ref={dialog} aria-labelledby="delete-title" aria-describedby="delete-impact">
         <h2 id="delete-title">删除 {session.heldOn} 的“{topic.title.zh}”？</h2>

@@ -68,6 +68,7 @@ export interface Relapse {
 
 /** 前端一次拿到的全部学习数据。两个人用，数据量小，不分页。 */
 export interface Snapshot {
+  recordings?: import("./voice.ts").Recording[];
   role: Role;
   today: string;
   timeZone: string;

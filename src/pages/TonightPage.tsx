@@ -35,10 +35,12 @@ export function TonightPage({ snap }: { snap: Snapshot }) {
           <p className="lead">{topic.scene.zh}</p>
           <MarkLine topicId={topic.id} lineKey="scene" line={topic.scene} />
           {snap.role === "learner" && active && <LearnerProgress count={active.phrasesUsed.length} />}
-          {snap.role === "learner" && !active && last && doneToday && (
+          {snap.role === "learner" && !active && last && (
             <Link className="learner-recap" to={`/session/${last.id}`}>
-              今晚收工啦，看看星星
-              <Gloss line={{ en: "See tonight’s stars", vi: "Xem sao tối nay" }} />
+              {doneToday ? "今晚收工啦，看看星星" : "回看上次的课"} · 录睡前作业
+              <Gloss line={doneToday
+                ? { en: "See tonight’s stars and record homework", vi: "Xem sao tối nay và thu âm bài tập" }
+                : { en: "Last lesson and voice homework", vi: "Buổi học trước và bài tập thu âm" }} />
             </Link>
           )}
           <div className="row">
