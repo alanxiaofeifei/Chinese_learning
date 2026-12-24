@@ -1198,3 +1198,23 @@ dialog .danger {
   background: var(--wrong);
   color: light-dark(#fff, #11152a);
 }
+
+/* 正文退场时，同一话题的标题保留在上层。 */
+.lesson-title {
+  width: fit-content;
+  max-width: 100%;
+}
+::view-transition-group(*.shared-topic) {
+  z-index: 1;
+}
+::view-transition-old(*.shared-topic) {
+  display: none;
+}
+::view-transition-new(*.shared-topic) {
+  transform-origin: left top;
+  animation: topic-flight var(--page-time) var(--ease-out) both;
+}
+@keyframes topic-flight {
+  from { transform: translate(var(--title-x, 0), var(--title-y, 0)) scale(var(--title-scale, 1)); }
+  to { transform: translate(0, 0) scale(1); }
+}
