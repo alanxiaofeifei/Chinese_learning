@@ -954,3 +954,79 @@ thead th {
     transition: none !important;
   }
 }
+
+#update {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-s);
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem;
+  background: var(--surface);
+  border-bottom: 2px solid var(--action);
+}
+#update span {
+  font-size: 0.875rem;
+  color: var(--soft);
+}
+.site-header nav {
+  flex-wrap: wrap;
+}
+.site-header nav a {
+  position: relative;
+  white-space: nowrap;
+}
+.fresh {
+  display: inline-block;
+  margin-left: var(--gap-s);
+  padding: 0.05rem 0.35rem;
+  font-size: 0.75rem;
+  border-radius: 4px;
+  font-weight: 700;
+  background: var(--action);
+  color: var(--on-action);
+}
+.site-header .fresh {
+  color: var(--dusk);
+  background: var(--dusk-ink);
+  margin-left: 0.2rem;
+}
+.updates {
+  max-width: 42rem;
+  margin-inline: auto;
+}
+.updates ol {
+  margin-top: var(--gap-l);
+  display: grid;
+  gap: var(--gap);
+}
+.updates li {
+  padding: clamp(1.1rem, 3vw, 2rem);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.updates time {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--soft);
+}
+.updates h2 {
+  font-size: 1.35rem;
+  margin-top: 0.4rem;
+}
+.updates p {
+  margin-bottom: var(--gap);
+}
+@media (max-width: 40rem) {
+  .site-header nav {
+    justify-content: space-between;
+    margin-inline: -0.35rem;
+  }
+  .site-header nav a {
+    padding-inline: 0.25rem;
+    font-size: clamp(0.8125rem, 4vw, 1rem);
+  }
+}

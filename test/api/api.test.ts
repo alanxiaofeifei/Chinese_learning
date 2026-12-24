@@ -38,6 +38,18 @@ beforeEach(async () => {
   learner ??= await login("learner-test");
 });
 
+describe("发布检查", () => {
+  it("健康检查只透露版本和数据库状态，身份检查要登录", async () => {
+    const response = await call("GET", "/health");
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toContain("no-store");
+    expect(await response.json()).toEqual({ version: env.APP_VERSION, database: true });
+    expect((await call("GET", "/me")).status).toBe(401);
+    expect(await (await call("GET", "/me", undefined, coach)).json()).toEqual({ role: "coach" });
+    expect(await (await call("GET", "/me", undefined, learner)).json()).toEqual({ role: "learner" });
+  });
+});
+
 describe("登录和权限", () => {
   it("没登录看不到学习数据", async () => {
     expect((await call("GET", "/state")).status).toBe(401);
