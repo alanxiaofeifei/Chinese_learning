@@ -39,7 +39,7 @@ npm run check
 | --- | --- |
 | [docs/PLAN.md](docs/PLAN.md) | 开发计划：方向、取舍、技术框架、分阶段路线 |
 | [docs/METHOD.md](docs/METHOD.md) | 每晚一小时怎么带、怎么纠错、怎么加新话题 |
-| [docs/DEPLOY.md](docs/DEPLOY.md) | 部署到 Cloudflare、主页入口的代码 |
+| [docs/DEPLOY.md](docs/DEPLOY.md) | 部署到 Cloudflare |
 
 ## 隐私
 
