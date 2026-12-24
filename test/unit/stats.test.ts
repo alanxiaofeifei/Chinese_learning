@@ -1,6 +1,6 @@
 import { demoState } from "../demo-state.mjs";
 import { describe, expect, it } from "vitest";
-import { percentage, nextTip, preparation, fixedDates, recentFocus, statistics } from "../../shared/stats.ts";
+import { weeklyNote, percentage, nextTip, preparation, fixedDates, recentFocus, statistics } from "../../shared/stats.ts";
 import type { Mistake, MistakeKind, Relapse, Review, Session, Snapshot } from "../../shared/types.ts";
 
 const today = "2027-01-03";
@@ -148,4 +148,43 @@ it("固定演示库中各类型、图表与明细表用同一个口径", () => {
   expect(percentage(stats.months.at(-2)!.ratios!.sometimes)).toBe("53.8%");
   expect(percentage(null)).toBe("—");
   expect(percentage(0)).toBe("0%");
+});
+
+describe("每周小结", () => {
+  it("最晚到这个星期天，不把后来的复发、目标句或反馈带进来", () => {
+    const snap: Snapshot = {
+      ...base,
+      today: "2027-01-08",
+      mistakes: [{ ...mistake("a", "order", "2026-11-29"), box: 0 }],
+      reviews: [review("a", "2026-12-04")],
+      relapses: [relapse("a", "2027-01-07")],
+      sessions: [
+        session("later", "2027-01-04", { phrasesUsed: ["别的。"] }),
+        session("1", "2026-12-29", { phrasesUsed: ["甲。", "乙。"], feedback: "“乙”说得很自然。" }),
+        session("2", today, { phrasesUsed: ["甲。"] }),
+      ],
+    };
+    const stats = statistics(snap);
+    const note = weeklyNote(snap, stats.weeks.at(-2)!);
+    expect(note.through).toBe(today);
+    expect(note.changed.map((m) => m.id)).toEqual(["a"]);
+    expect(note.choices.map((c) => c.zh)).toEqual(["乙。", "甲。"]);
+    expect(weeklyNote(snap, stats.weeks.at(-1)!).changed).toEqual([]);
+  });
+
+  it("没有聊天不写下周任务，改过的匿名记录不带回任何文字", () => {
+    const snap = { ...base, reviews: [review("removed", "2026-12-04")] };
+    const note = weeklyNote(snap, statistics(snap).weeks.at(-1)!);
+    expect(note).toMatchObject({ changed: [], focus: [], choices: [] });
+  });
+
+  it("没有特别点名时先列用得最多的句子，再看最近一次", () => {
+    const snap = { ...base, sessions: [
+      session("1", "2026-12-30", { phrasesUsed: ["甲", "乙"] }),
+      session("2", "2027-01-02", { phrasesUsed: ["丙", "乙"] }),
+    ] };
+    const note = weeklyNote(snap, statistics(snap).weeks.at(-1)!);
+    expect(note.choices.map((c) => c.zh)).toEqual(["乙", "丙", "甲"]);
+    expect(note.focus).toEqual([]);
+  });
 });
