@@ -1,49 +1,52 @@
-// 部署到 Cloudflare：找到（没有就新建）数据库 → 跑迁移 → 构建并发布。
-// 需要环境变量 CLOUDFLARE_API_TOKEN、CLOUDFLARE_ACCOUNT_ID（本机也可以先 npx cf auth login）。
-// 环境里有 COACH_PASSCODE、LEARNER_PASSCODE、SESSION_SECRET 时一并上传；首次部署必须有。
+// 仅在 main 的 CI 里运行。子进程和请求的原始输出都不进日志。
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { cloudflare, migrate, release, verify } from "./release.mjs";
 
 const DB_NAME = "chinese-learning";
 const SECRETS = ["COACH_PASSCODE", "LEARNER_PASSCODE", "SESSION_SECRET"];
+const env = process.env;
+const cf = (args, extra = {}) => execFileSync("npx", ["cf", ...args], {
+  env: { ...env, ...extra }, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8",
+});
 
-const cf = (args, env = {}) =>
-  execFileSync("npx", ["cf", ...args], {
-    env: { ...process.env, ...env },
-    stdio: ["ignore", "pipe", "inherit"],
-    encoding: "utf8",
-  });
-
-const given = SECRETS.filter((name) => process.env[name]);
-if (given.length > 0 && given.length < SECRETS.length) {
-  console.error(`口令要么都给，要么都不给。缺：${SECRETS.filter((n) => !given.includes(n)).join("、")}`);
-  process.exit(1);
-}
-if (given.length > 0 && process.env.COACH_PASSCODE === process.env.LEARNER_PASSCODE) {
-  console.error("教练口令和学员口令不能一样，否则学员登录会变成教练。");
-  process.exit(1);
-}
-
-// --name 是模糊搜索，要再比一次全名。
-const found = JSON.parse(cf(["d1", "list", "--name", DB_NAME])).find((db) => db.name === DB_NAME);
-// 默认建在离“执行这条命令的机器”最近的地方，CI 在美国，所以写死亚太。
-const database = found ?? JSON.parse(cf(["d1", "create", "--name", DB_NAME, "--primary-location-hint", "apac"]));
-console.log(found ? "数据库已存在" : "已新建数据库");
-
-cf(["d1", "migrations", "apply", database.uuid]);
-console.log("数据库结构已是最新");
-
-const args = ["deploy"];
-const dir = mkdtempSync(join(tmpdir(), "secrets-"));
-try {
-  if (given.length > 0) {
-    const file = join(dir, "secrets.json");
-    writeFileSync(file, JSON.stringify(Object.fromEntries(SECRETS.map((n) => [n, process.env[n]]))), { mode: 0o600 });
-    args.push("--secrets-file", file);
+let step = "发布配置";
+async function deploy() {
+  if (!env.GITHUB_SHA || !env.CLOUDFLARE_ACCOUNT_ID || !env.CLOUDFLARE_API_TOKEN ||
+    !SECRETS.every((name) => env[name]) || env.COACH_PASSCODE === env.LEARNER_PASSCODE) {
+    throw new Error("请核对发布配置");
   }
-  console.log(cf(args, { D1_DATABASE_ID: database.uuid }));
-} finally {
-  rmSync(dir, { recursive: true, force: true });
+  const api = cloudflare(env.CLOUDFLARE_ACCOUNT_ID, env.CLOUDFLARE_API_TOKEN);
+  step = "确认线上数据库";
+  const db = JSON.parse(cf(["d1", "list", "--name", DB_NAME])).find((item) => item.name === DB_NAME);
+  if (!db?.uuid) throw new Error("找不到原数据库");
+  step = "迁移前备份";
+  const files = readdirSync("./migrations").filter((name) => name.endsWith(".sql"));
+  await migrate(api, db.uuid, files, () => {
+    step = "数据库迁移";
+    cf(["d1", "migrations", "apply", db.uuid]);
+  });
+  console.log("数据库结构已核对");
+  step = "读取当前发布版本";
+  await release(api, () => {
+    step = "构建和发布";
+    const dir = mkdtempSync(join(tmpdir(), "secrets-"));
+    try {
+      const file = join(dir, "secrets.json");
+      writeFileSync(file, JSON.stringify(Object.fromEntries(SECRETS.map((n) => [n, env[n]]))), { mode: 0o600 });
+      cf(["deploy", "--secrets-file", file], { D1_DATABASE_ID: db.uuid });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, async () => {
+    step = "线上版本、数据库和教练登录检查";
+    await verify(env.GITHUB_SHA, env.COACH_PASSCODE);
+  });
+  console.log("线上版本、数据库、教练只读登录全部通过");
 }
+deploy().catch(() => {
+  console.error(`::error::${step}失败，请核对发布状态。未回退数据库。`);
+  process.exitCode = 1;
+});

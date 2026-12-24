@@ -4,9 +4,10 @@
 
 ## 1. 建一个 Cloudflare API Token
 
-打开 [API Tokens 页面](https://dash.cloudflare.com/profile/api-tokens)，用 **Edit Cloudflare Workers** 模板创建，再加一条权限：
+打开 [API Tokens 页面](https://dash.cloudflare.com/profile/api-tokens)，用 **Edit Cloudflare Workers** 模板创建，再加上下面的账号权限。
 
 - Account → **D1** → Edit
+- Account → **Workers R2 Storage** → Edit（迁移前完整备份）
 
 区域（Zone Resources）只选 `alanzhu.dev`。
 
@@ -28,9 +29,12 @@ openssl rand -hex 32
 
 ## 3. 合并到 main
 
-第一次发布前，先到 Cloudflare 后台 → `alanzhu.dev` → DNS → Records，确认没有名为 `chinese` 的记录。发布命令在 CI 里不会询问，会直接覆盖同名记录。
+这个项目已经在运行。发布只认现有的 `chinese-learning` 数据库和 Worker，找不到就停，避免意外连到空库。不要手动跑 `cf deploy`。
 
-GitHub Actions 会依次：跑检查 → 新建数据库（第一次）→ 更新数据库结构 → 发布 → 绑定 `chinese.alanzhu.dev`。DNS 记录和证书由 Cloudflare 自动配置，第一次可能要等几分钟。
+1. CI 跑检查和发布演练。合并后先读迁移表，没有新文件就不写数据库。
+2. 有迁移时，核对备份桶的托管域名和自定义域名都不公开，完整导出 SQL，写入私有桶 `chinese-learning-backups`，再读回比对。R2 权限不足时，验证 D1 时间点书签，日志只记下发起查询的 UTC 恢复时间。两种保护都没有就终止。备份、下载地址和登录响应都不能放进日志或 Actions 产物。
+3. 迁移后用 `cf` 发布。等 `/api/health` 返回当前提交号和正常的数据库状态，再用教练口令登录、用返回的 Cookie 读 `/api/me`，不读取学习内容。
+4. 发布或验证失败会尝试把流量切回发布前的 Worker 版本并让 CI 失败。核对线上首页和版本，按项目规则用 `git revert` 回退坏的合并。数据库不自动回退，新增结构始终兼容旧代码。
 
 没填 Token 时部署会自动跳过，不会报错。
 

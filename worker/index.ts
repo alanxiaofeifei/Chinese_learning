@@ -11,6 +11,21 @@ import { findMistake, loadAll } from "./db.ts";
 const app = new Hono<AppEnv>().basePath("/api");
 
 app.use(csrf());
+app.use(async (c, next) => {
+  c.header("Cache-Control", "private, no-store");
+  await next();
+});
+
+app.get("/health", async (c) => {
+  const version = c.env.APP_VERSION;
+  try {
+    // 同时检查绑定和核心表，绝不取回学习内容。
+    await c.env.DB.prepare("SELECT sessions.id, mistakes.id, reviews.id FROM sessions, mistakes, reviews LIMIT 0").all();
+    return c.json({ version, database: true });
+  } catch {
+    return c.json({ version, database: false }, 503);
+  }
+});
 
 app.onError((err, c) => {
   if (err instanceof HTTPException) return c.json({ error: err.message }, err.status);
@@ -66,6 +81,7 @@ app.post("/logout", (c) => {
 });
 
 app.use(requireLogin);
+app.get("/me", (c) => c.json({ role: c.get("role") }));
 
 app.get("/state", async (c) => {
   const snapshot: Snapshot = {

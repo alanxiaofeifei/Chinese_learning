@@ -14,7 +14,7 @@
     "check": "npm run typecheck && npm run lint && npm test",
     "typecheck": "cf workers types && tsc -b",
     "lint": "oxlint --deny-warnings",
-    "test": "vitest run"
+    "test": "vitest run && node --test test/scripts/*.test.mjs"
   },
   "dependencies": {
     "hono": "^5.0.5",

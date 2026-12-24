@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { latestChange } from "../content/changelog.ts";
+import { UpdatesPage, lastSeen } from "./pages/UpdatesPage.tsx";
 import { Link, NavLink, Route, Routes } from "react-router";
 import { api } from "./api.ts";
 import { useData } from "./data.tsx";
@@ -18,6 +21,7 @@ const TOGGLES: { key: keyof Display; label: string; name: string }[] = [
 
 export function App() {
   const { snap, error, act, clearError } = useData();
+  const [seen, markSeen] = useState(lastSeen);
   const { display, toggle } = useDisplay();
 
   return (
@@ -35,6 +39,9 @@ export function App() {
           <NavLink to="/topics">闯关</NavLink>
           {snap && <NavLink to="/mistakes">错句本</NavLink>}
           {snap && <NavLink to="/growth">成长</NavLink>}
+          {snap?.role === "coach" && (
+            <NavLink to="/updates">最近更新{seen !== latestChange && <span className="fresh">新</span>}</NavLink>
+          )}
         </nav>
         <div className="toggles">
           {TOGGLES.map((t) => (
@@ -64,6 +71,7 @@ export function App() {
               <Route path="/session/:id" element={<SessionPage snap={snap} />} />
               <Route path="/mistakes" element={<MistakesPage snap={snap} />} />
               <Route path="/growth" element={<GrowthPage snap={snap} />} />
+              {snap.role === "coach" && <Route path="/updates" element={<UpdatesPage seen={seen} markSeen={markSeen} />} />}
               <Route path="*" element={<NotFound />} />
             </>
           )}

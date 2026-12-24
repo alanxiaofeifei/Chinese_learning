@@ -9,6 +9,24 @@
     <title>六点开聊</title>
   </head>
   <body>
+    <aside id="update" role="status" hidden>
+      <strong>有新版本</strong>
+      <span lang="en">Update available</span>
+      <span lang="vi">Đã có phiên bản mới</span>
+      <button type="button">刷新 · Reload · Tải lại</button>
+    </aside>
+    <script>
+      // 入口文件也可能已经换名。提示留在 React 外面，上课时绝不自动刷新。
+      const update = document.getElementById("update");
+      update.querySelector("button").onclick = () => location.reload();
+      addEventListener("vite:preloadError", () => { update.hidden = false; });
+      addEventListener("error", (event) => {
+        if (event.target instanceof HTMLScriptElement ||
+            (event.target instanceof HTMLLinkElement && event.target.rel === "stylesheet")) {
+          update.hidden = false;
+        }
+      }, true);
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
