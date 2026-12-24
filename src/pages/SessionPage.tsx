@@ -5,6 +5,7 @@ import type { Topic } from "../../content/types.ts";
 import { badgesFrom, PHRASES_FOR_STAR, STARS, starsFor, type StarKind } from "../../shared/rewards.ts";
 import type { Session, Snapshot } from "../../shared/types.ts";
 import { api } from "../api.ts";
+import { GuessField, GuessResult } from "../components/GuessField.tsx";
 import { MistakeCard } from "../components/MistakeCard.tsx";
 import { MistakeForm } from "../components/MistakeForm.tsx";
 import { ReviewDeck } from "../components/ReviewDeck.tsx";
@@ -82,7 +83,8 @@ function Live({ snap, session, topic }: { snap: Snapshot; session: Session; topi
           </section>
         )}
         {step === "finish" && <Finish session={session} topic={topic} coach={coach} feedback={feedback}
-          setFeedback={(feedback) => update({ feedback })} saving={phrases.saving} />}
+          setFeedback={(feedback) => update({ feedback })} saving={phrases.saving}
+          guess={draft.guess} setGuess={(guess) => update({ guess })} />}
       </div>
 
       {coach && (
@@ -167,8 +169,9 @@ function Talk({ topic, coach, index, setIndex, phrases }: {
   );
 }
 
-function Finish({ session, topic, coach, feedback, setFeedback, saving }: {
+function Finish({ session, topic, coach, feedback, setFeedback, saving, guess, setGuess }: {
   session: Session; topic: Topic; coach: boolean;
+  guess: Session["guess"]; setGuess: (value: Session["guess"]) => void;
   feedback: string; setFeedback: (value: string) => void; saving: boolean;
 }) {
   const { act } = useData();
@@ -177,7 +180,7 @@ function Finish({ session, topic, coach, feedback, setFeedback, saving }: {
 
   async function finish() {
     setBusy(true);
-    await act(() => api("POST", `/sessions/${session.id}/finish`, { feedback }));
+    await act(() => api("POST", `/sessions/${session.id}/finish`, { feedback, guess }));
     setBusy(false);
   }
 
@@ -195,6 +198,7 @@ function Finish({ session, topic, coach, feedback, setFeedback, saving }: {
       <Gloss line={topic.homework} />
       {coach ? (
         <>
+          <GuessField value={guess} onChange={setGuess} />
           <label htmlFor="feedback">今晚的反馈：一个进步，一个下次注意的</label>
           <textarea id="feedback" rows={3} maxLength={500} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="“总算”用得很自然。下次注意：时间放在动词前面。" />
           <div className="row">
@@ -244,6 +248,7 @@ function Recap({ snap, session, topic }: { snap: Snapshot; session: Session; top
           ))}
         </p>
       )}
+      <GuessResult value={session.guess} />
       {session.feedback && (
         <>
           <h2>教练的反馈</h2>

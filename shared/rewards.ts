@@ -109,11 +109,22 @@ export interface Badge {
   need: number;
 }
 
-export function badges(snap: Pick<Snapshot, "sessions" | "mistakes" | "reviewCount">, topics: Topic[]): Badge[] {
+interface BadgeHistory {
+  sessions: Session[];
+  mistakes: { id: string; box: number }[];
+  removed?: Snapshot["removed"];
+  relapses?: Snapshot["relapses"];
+  reviewCount: number;
+}
+
+export function badges(snap: BadgeHistory, topics: Topic[]): Badge[] {
   const finished = snap.sessions.filter((s) => s.finishedAt);
   const best = bestStars(finished);
   const phrases = finished.reduce((n, s) => n + s.phrasesUsed.length, 0);
-  const mastered = snap.mistakes.filter((m) => m.box >= MASTERED).length;
+  const all = [...snap.mistakes, ...(snap.removed ?? [])];
+  // 掌握后又犯，当前等级回到一级，曾经拿过的徽章仍然保留。
+  const once = new Set(snap.relapses?.filter((r) => r.previousBox >= MASTERED).map((r) => r.mistakeId));
+  const mastered = all.filter((m) => m.box >= MASTERED || once.has(m.id)).length;
   const perfect = finished.filter((s) => starsFor(s).length === 3).length;
   const streak = longestStreak(finished);
 
@@ -124,7 +135,7 @@ export function badges(snap: Pick<Snapshot, "sessions" | "mistakes" | "reviewCou
     { id: "perfect-night", name: "满分之夜", rule: "一场拿满三颗星", have: perfect, need: 1 },
     { id: "four-weeks", name: "雷打不动", rule: `连续 4 周，每周聊够 ${WEEKLY_GOAL} 场`, have: streak, need: 4 },
     { id: "phrases-30", name: "地道担当", rule: "用上 30 句地道说法", have: phrases, need: 30 },
-    { id: "mistakes-20", name: "不怕出错", rule: "攒下 20 个错句", have: snap.mistakes.length, need: 20 },
+    { id: "mistakes-20", name: "不怕出错", rule: "攒下 20 个错句", have: all.length, need: 20 },
     { id: "reviews-50", name: "温故知新", rule: "复习 50 次", have: snap.reviewCount, need: 50 },
     { id: "mastered-1", name: "改过来了", rule: "彻底掌握 1 个错句", have: mastered, need: 1 },
     { id: "mastered-20", name: "脱胎换骨", rule: "彻底掌握 20 个错句", have: mastered, need: 20 },
@@ -146,14 +157,15 @@ export function badgesFrom(snap: Snapshot, session: Session, topics: Topic[]) {
   const finish = session.finishedAt;
   if (!finish) return [];
   const past = snap.sessions.filter((s) => s.finishedAt && s.finishedAt < finish);
-  const mistakes = snap.mistakes.filter((m) => m.createdAt <= finish);
-  // 旧复习记录只有日期，没有评分时刻，不能把后来掌握的句子归给这一晚。
-  const before = badges({
-    sessions: past,
-    mistakes: mistakes.filter((m) => m.createdAt < session.startedAt && m.sessionId !== session.id),
-    reviewCount: 0,
-  }, topics);
-  const had = new Set(before.filter((b) => b.have >= b.need).map((b) => b.id));
-  const after = badges({ sessions: [...past, session], mistakes, reviewCount: 0 }, topics);
-  return after.filter((b) => !b.id.startsWith("mastered-") && b.have >= b.need && !had.has(b.id));
+  const records = [...snap.mistakes, ...snap.removed];
+  function earned(at: string, sessions: Session[]) {
+    // 没记时刻的旧评分只在日期早于这场时计入，不猜当天的先后。
+    const reviews = snap.reviews.filter((r) => r.reviewedAt ? r.reviewedAt <= at : r.reviewedOn < session.heldOn);
+    const mastered = new Set(reviews.filter((r) => r.rating === "good" && r.previousBox === MASTERED - 1).map((r) => r.mistakeId));
+    const mistakes = records.filter((m) => m.createdAt <= at)
+      .map((m) => ({ id: m.id, box: mastered.has(m.id) ? MASTERED : 0 }));
+    return badges({ sessions, mistakes, reviewCount: reviews.length }, topics).filter((b) => b.have >= b.need);
+  }
+  const had = new Set(earned(session.startedAt, past).map((b) => b.id));
+  return earned(finish, [...past, session]).filter((b) => !had.has(b.id));
 }

@@ -14,7 +14,7 @@ const session = (n: number, done: boolean) => {
 // 固定前后两场的时间，模拟网络错误时也不碰开发库。
 async function setup(page: Page, sessions = [session(1, false)]) {
   await page.route("**/api/state", (route) => route.fulfill({
-    json: { role: "coach", sessions, mistakes: [], reviewCount: 0, today: "2026-09-10" },
+    json: { role: "coach", sessions, mistakes: [], reviewCount: 0, reviews: [], relapses: [], removed: [], today: "2026-09-10" },
   }));
   await page.goto("/session/1");
 }
@@ -49,7 +49,7 @@ test("P3 刷新后接着聊第二个问题，换场不会带过去", async ({ pa
   await expect(page.locator(".opener")).toBeVisible();
   await expect(page.locator(".opener")).toContainText("问题 2 /");
   await page.route("**/api/state", (route) => route.fulfill({
-    json: { role: "coach", sessions: [session(2, false)], mistakes: [], reviewCount: 0, today: "2026-09-10" },
+    json: { role: "coach", sessions: [session(2, false)], mistakes: [], reviewCount: 0, reviews: [], relapses: [], removed: [], today: "2026-09-10" },
   }));
   await page.goto("/session/2");
   await expect(page.locator(".steps button").first()).toHaveAttribute("aria-current", "step");
@@ -100,7 +100,7 @@ for (const abandon of [false, true]) {
     await expect.poll(saved).toBe(true);
     await page.route("**/api/sessions/**", (r) => r.fulfill({ json: { ok: true } }));
     await page.route("**/api/state", (r) => r.fulfill({
-      json: { role: "coach", sessions: abandon ? [] : [session(1, true)], mistakes: [], reviewCount: 0, today: "2026-09-10" },
+      json: { role: "coach", sessions: abandon ? [] : [session(1, true)], mistakes: [], reviewCount: 0, reviews: [], relapses: [], removed: [], today: "2026-09-10" },
     }));
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByText(abandon ? "放弃这一场" : "收工，看星星", { exact: true }).click();

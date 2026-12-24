@@ -1030,3 +1030,47 @@ thead th {
     font-size: clamp(0.8125rem, 4vw, 1rem);
   }
 }
+
+.guess {
+  margin-block: var(--gap-l) var(--gap);
+  border: 0;
+}
+.guess legend {
+  font-weight: 600;
+  padding: 0;
+}
+.guess .chips {
+  margin-top: var(--gap-s);
+}
+.similar {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+}
+.similar button {
+  display: flex;
+  width: 100%;
+  gap: 0.5rem;
+  padding: var(--gap-s);
+  text-align: left;
+  background: var(--page);
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+.similar strong {
+  flex: none;
+  color: var(--action);
+}
+.review-history {
+  margin-block: var(--gap-s);
+  font-size: 0.9rem;
+  color: var(--soft);
+}
+.review-history summary {
+  cursor: pointer;
+}
+.review-history .gloss,
+.review-history .gloss span {
+  display: inline;
+  margin-inline-start: 0.25rem;
+}

@@ -1,11 +1,12 @@
 import { type SubmitEvent, useId, useRef, useState } from "react";
+import { similarMistakes } from "../../shared/observations.ts";
 import { MISTAKE_KINDS, type Mistake, type MistakeKind } from "../../shared/types.ts";
 import { api } from "../api.ts";
 import { useData } from "../data.tsx";
 
 /** 记错句。聊天时要快：两个框加一个类型，回车就存，光标回到第一个框。 */
 export function MistakeForm({ mistake, onDone }: { mistake?: Mistake; onDone?: () => void }) {
-  const { act } = useData();
+  const { snap, act } = useData();
   const id = useId();
   const first = useRef<HTMLInputElement>(null);
   const [said, setSaid] = useState(mistake?.said ?? "");
@@ -13,6 +14,25 @@ export function MistakeForm({ mistake, onDone }: { mistake?: Mistake; onDone?: (
   const [note, setNote] = useState(mistake?.note ?? "");
   const [kind, setKind] = useState<MistakeKind>(mistake?.kind ?? "order");
   const [saving, setSaving] = useState(false);
+
+  const [notice, setNotice] = useState("");
+  const similar = !mistake && snap ? similarMistakes(snap.mistakes, said) : [];
+
+  function clear() {
+    setSaid("");
+    setBetter("");
+    setNote("");
+    first.current?.focus();
+  }
+
+  async function relapse(old: Mistake) {
+    setSaving(true);
+    const ok = await act(() => api("POST", `/mistakes/${old.id}/relapse`, {}));
+    setSaving(false);
+    if (!ok) return;
+    clear();
+    setNotice("已记下又犯的这句，明天复习。");
+  }
 
   async function save(e: SubmitEvent) {
     e.preventDefault();
@@ -24,10 +44,7 @@ export function MistakeForm({ mistake, onDone }: { mistake?: Mistake; onDone?: (
     setSaving(false);
     if (!ok) return;
     if (!mistake) {
-      setSaid("");
-      setBetter("");
-      setNote("");
-      first.current?.focus();
+      clear();
     }
     onDone?.();
   }
@@ -35,7 +52,19 @@ export function MistakeForm({ mistake, onDone }: { mistake?: Mistake; onDone?: (
   return (
     <form className="mistake-form" onSubmit={save}>
       <label htmlFor={`${id}-said`}>原话</label>
-      <input id={`${id}-said`} ref={first} value={said} onChange={(e) => setSaid(e.target.value)} placeholder="我吃饭在公司。" maxLength={200} required autoComplete="off" />
+      <input id={`${id}-said`} ref={first} value={said} onChange={(e) => { setSaid(e.target.value); setNotice(""); }} placeholder="我吃饭在公司。" maxLength={200} required autoComplete="off" />
+      {notice && <p role="status" className="better">{notice}</p>}
+      {similar.length > 0 && (
+        <ul className="similar" aria-label="相近的旧错句">
+          {similar.map((m) => (
+            <li key={m.id}>
+              <button type="button" onClick={() => void relapse(m)} disabled={saving}>
+                <span>{m.said} → {m.better}</span> <strong>又犯了</strong>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       <label htmlFor={`${id}-better`}>地道说法</label>
       <input id={`${id}-better`} value={better} onChange={(e) => setBetter(e.target.value)} placeholder="我在公司吃饭。" maxLength={200} required autoComplete="off" />
       <fieldset>

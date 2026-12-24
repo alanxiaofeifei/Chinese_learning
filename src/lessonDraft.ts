@@ -1,3 +1,4 @@
+import { isGuess, type Guess } from "../shared/observations.ts";
 import type { Role } from "../shared/types.ts";
 
 export const STEPS = [
@@ -11,19 +12,21 @@ interface Draft {
   step: (typeof STEPS)[number]["key"];
   index: number;
   feedback: string;
+  guess: Guess | null;
 }
 
 const prefix = "lesson:";
 export const draftKey = (id: string, role: Role) => `${prefix}${role}:${id}`;
 
 export function readDraft(key: string, size: number): Draft {
-  const empty: Draft = { step: "review", index: 0, feedback: "" };
+  const empty: Draft = { step: "review", index: 0, feedback: "", guess: null };
   try {
     const saved: Draft = JSON.parse(localStorage.getItem(key) ?? "null");
     if (saved && STEPS.some((s) => s.key === saved.step)) {
       return {
         step: saved.step,
         index: Number.isInteger(saved.index) && saved.index >= 0 && saved.index < size ? saved.index : 0,
+        guess: isGuess(saved.guess) ? saved.guess : null,
         feedback: typeof saved.feedback === "string" ? saved.feedback.slice(0, 500) : "",
       };
     }

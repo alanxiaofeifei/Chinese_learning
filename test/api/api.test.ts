@@ -2,6 +2,7 @@ import { applyD1Migrations } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import { beforeEach, describe, expect, it } from "vitest";
 import { TOPICS } from "../../content/index.ts";
+import { badges, starsFor } from "../../shared/rewards.ts";
 import { addDays } from "../../shared/date.ts";
 import type { Snapshot } from "../../shared/types.ts";
 
@@ -132,6 +133,62 @@ describe("错句和复习", () => {
     const { id } = await (await call("POST", "/sessions", { topicId: topic.id }, coach)).json<{ id: string }>();
     await call("POST", `/sessions/${id}/finish`, {}, coach);
     expect((await state(coach)).sessions[0]!.reviewsCleared).toBe(false);
+  });
+
+  it("P5 删错句清空文字，保留已得徽章和复习记录", async () => {
+    const id = await add();
+    await makeDue(id);
+    await env.DB.prepare("UPDATE mistakes SET box = 4, note = '演示说明' WHERE id = ?").bind(id).run();
+    await call("POST", `/mistakes/${id}/review`, { rating: "good" }, learner);
+    const before = await state(coach);
+    const earned = (snap: Snapshot) => badges(snap, TOPICS).filter((b) => b.have >= b.need).map((b) => b.id);
+    expect(earned(before)).toContain("mastered-1");
+    expect((await call("DELETE", `/mistakes/${id}`, undefined, coach)).status).toBe(200);
+    const after = await state(coach);
+    expect(after.reviewCount).toBe(1);
+    expect(earned(after)).toEqual(earned(before));
+    expect(after.mistakes).toHaveLength(0);
+    const row = await env.DB.prepare("SELECT * FROM mistakes WHERE id = ?").bind(id).first();
+    expect(row).toMatchObject({ said: "", better: "", note: "", box: 5, kind: "order", due_on: null });
+    for (const original of [mistake.said, mistake.better, "演示说明"]) {
+      expect(JSON.stringify([after, row])).not.toContain(original);
+    }
+    expect((await call("PUT", `/mistakes/${id}`, mistake, coach)).status).toBe(404);
+    expect((await call("POST", `/mistakes/${id}/review`, { rating: "again" }, coach)).status).toBe(404);
+  });
+
+  it("复习保留评分人、时刻和之前的等级，复发时回到第一级", async () => {
+    const id = await add();
+    await makeDue(id);
+    await env.DB.prepare("UPDATE mistakes SET box = 4 WHERE id = ?").bind(id).run();
+    const review = () => call("POST", `/mistakes/${id}/review`, { rating: "good" }, learner);
+    const responses = await Promise.all([review(), review()]);
+    expect(responses.map((res) => res.status).sort()).toEqual([200, 409]);
+    const before = await state(coach);
+    expect(before.reviews).toHaveLength(1);
+    expect(before.reviews[0]).toMatchObject({ mistakeId: id, previousBox: 4, ratedBy: "learner", reviewedOn: before.today });
+    expect(Date.parse(before.reviews[0]!.reviewedAt!)).toBeGreaterThan(0);
+    const { id: sessionId } = await (await call("POST", "/sessions", { topicId: topic.id }, coach)).json<{ id: string }>();
+    const path = `/mistakes/${id}/relapse`;
+    expect((await call("POST", path, {}, learner)).status).toBe(403);
+    expect((await call("POST", path, {}, coach)).status).toBe(201);
+    const snap = await state(learner);
+    expect(snap.relapses[0]).toMatchObject({ mistakeId: id, sessionId, occurredOn: snap.today, previousBox: 5 });
+    expect(snap.mistakes[0]).toMatchObject({ box: 0, dueOn: addDays(snap.today, 1) });
+    expect(badges(snap, TOPICS).find((b) => b.id === "mastered-1")?.have).toBe(1);
+    expect((await review()).status).toBe(409);
+  });
+
+  it("听者的感受可选，学员看得到，不影响星星", async () => {
+    for (const guess of [null, "rare", "sometimes", "often"]) {
+      const { id } = await (await call("POST", "/sessions", { topicId: topic.id }, coach)).json<{ id: string }>();
+      const finish = (value: unknown) => call("POST", `/sessions/${id}/finish`, { guess: value }, coach);
+      expect((await finish("bad")).status).toBe(400);
+      expect((await finish(guess)).status).toBe(200);
+      const s = (await state(learner)).sessions.find((s) => s.id === id)!;
+      expect(s.guess).toBe(guess);
+      expect(starsFor(s)).toEqual(["talk", "review"]);
+    }
   });
 
   it("改错句、删错句", async () => {
