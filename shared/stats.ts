@@ -194,3 +194,8 @@ export function preparation(snap: Snapshot, previous: Session | undefined, phras
     unused: phrases.filter((zh) => !previous?.phrasesUsed.includes(zh)),
   };
 }
+
+/** 图、表与说明共用，最多保留一位小数；样本不足不能写成 0%。 */
+export function percentage(value: number | null) {
+  return value === null ? "—" : Math.round(value * 1000) / 10 + "%";
+}

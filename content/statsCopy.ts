@@ -17,7 +17,4 @@ export const totalsCopy = {
   minutes: { zh: "聊天分钟数", en: "Minutes", vi: "Số phút" },
   stars: { zh: "拿到的星星", en: "Stars", vi: "Số sao" },
   phrases: { zh: "用过的不同说法", en: "Distinct phrases", vi: "Câu khác nhau đã dùng" },
-  total: { zh: "记下的错句", en: "Noted", vi: "Câu đã ghi" },
-  mastered: { zh: "已掌握", en: "Mastered", vi: "Đã nắm vững" },
-  fixed: { zh: "真改了", en: "Clear for 30 days", vi: "30 ngày không lặp lỗi" },
 } satisfies Record<string, Line>;
