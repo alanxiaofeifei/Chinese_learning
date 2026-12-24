@@ -131,3 +131,37 @@ test("前后换题有方向、按键不移位，连续切换和刷新仍是正�
   await page.reload();
   await expect(question.locator("[lang=vi]")).toHaveText(topic.openers.at(-2)!.vi);
 });
+
+test("第三句拿星，第四句不会重复提示，降回两句时收起", async ({ page }) => {
+  await observeMotion(page);
+  await setup(page);
+  await page.route("**/api/sessions/1", (r) => r.fulfill({ json: { ok: true } }));
+  await page.locator(".steps button").nth(1).click();
+  const boxes = page.locator(".phrase-checks input");
+  const star = page.locator(".star-earned");
+  const number = page.locator(".phrase-count span");
+  await expect(boxes.first()).toBeVisible();
+  await expect(page.locator(".phrase-checks ruby").first()).toBeVisible();
+  // 先把前三句一起放进视口，避免 Playwright 为点击屏幕外的按钮自动滚动。
+  await page.locator(".target-phrases").evaluate((element) => element.scrollIntoView({ block: "start" }));
+  const top = (await boxes.first().boundingBox())!.y;
+  const scroll = await page.evaluate(() => window.scrollY);
+  for (let i = 0; i < 2; i++) await boxes.nth(i).check();
+  await expect(star).toBeHidden();
+  await boxes.nth(2).check();
+  await expect(star).toBeVisible();
+  await expect(number).toHaveText("3");
+  await expectMotion(page, "phrase-mark");
+  await expectMotion(page, "earned");
+  expect((await boxes.first().boundingBox())!.y).toBeCloseTo(top, 0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
+  await boxes.nth(3).check();
+  await expect(number).toHaveText("4");
+  await expect(star).toBeVisible();
+  await boxes.nth(3).uncheck();
+  await boxes.nth(2).uncheck();
+  await expect(number).toHaveText("2");
+  await expect(star).toBeHidden();
+  const effects = await page.locator("html").getAttribute("data-animations") ?? "";
+  expect(effects.match(/"earned"/g)?.length ?? 0).toBe(test.info().project.use.reducedMotion === "reduce" ? 0 : 1);
+});

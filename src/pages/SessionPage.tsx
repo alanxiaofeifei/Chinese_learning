@@ -113,6 +113,7 @@ function Talk({ topic, coach, index, setIndex, phrases }: {
   phrases: ReturnType<typeof usePhrases>;
 }) {
   const { used, change } = phrases;
+  const earned = used.length >= PHRASES_FOR_STAR;
   const [direction, setDirection] = useState<"forward" | "back">();
   function move(delta: -1 | 1) {
     setDirection(delta > 0 ? "forward" : "back");
@@ -154,10 +155,21 @@ function Talk({ topic, coach, index, setIndex, phrases }: {
         )}
       </section>
 
-      <section>
-        <h2>
-          今晚要用上的话 · {used.length} / {PHRASES_FOR_STAR}
-        </h2>
+      <section className="target-phrases">
+        <h2 className="phrase-count">今晚要用上的话 · <span key={used.length}>{used.length}</span> 句</h2>
+        <div className="phrase-state" role="status" aria-atomic="true">
+          <div aria-hidden={earned}>
+            用上 {PHRASES_FOR_STAR} 句，拿到地道星
+            <Gloss line={{
+              en: `Use ${PHRASES_FOR_STAR} phrases for a star.`,
+              vi: `Dùng ${PHRASES_FOR_STAR} câu để nhận một sao.`,
+            }} />
+          </div>
+          <div className="star-earned" aria-hidden={!earned}>
+            <strong><span aria-hidden="true">★</span> 地道星到手</strong>
+            <Gloss line={{ en: "Natural phrasing star earned!", vi: "Đã nhận sao Diễn đạt tự nhiên!" }} />
+          </div>
+        </div>
         <ul className="phrase-checks">
           {topic.phrases.map((p) => (
             <li key={p.zh}>

@@ -1243,3 +1243,58 @@ dialog .danger {
 @keyframes question-left {
   from { opacity: 0; transform: translateX(-23%); }
 }
+
+.phrase-count {
+  margin-bottom: 0.25rem;
+}
+.phrase-count span {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  animation: count-up var(--press) var(--ease-pop);
+}
+.phrase-state {
+  display: grid;
+  margin-bottom: var(--gap);
+  color: var(--soft);
+}
+.phrase-state > div {
+  grid-area: 1 / 1;
+}
+.phrase-state > div[aria-hidden="true"] {
+  visibility: hidden;
+}
+.star-earned[aria-hidden="false"] {
+  animation: earned var(--swap) var(--ease-pop);
+}
+.star-earned strong {
+  color: var(--lamp-ink);
+  background: var(--lamp);
+  padding: 0.1rem 0.55rem;
+  border-radius: 4px;
+}
+.target-phrases .used {
+  position: relative;
+}
+.target-phrases .used::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: var(--good);
+  opacity: 0.09;
+  transform-origin: left;
+  animation: phrase-mark var(--press) var(--ease-out);
+}
+.target-phrases .used input {
+  accent-color: var(--good);
+}
+@keyframes phrase-mark {
+  from { opacity: 0; transform: scaleX(0); }
+}
+@keyframes count-up {
+  from { opacity: 0.35; transform: translateY(0.4em) scale(0.8); }
+}
+@keyframes earned {
+  from { opacity: 0; transform: translateY(0.6rem); }
+}
