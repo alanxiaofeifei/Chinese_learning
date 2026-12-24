@@ -113,7 +113,11 @@ function Talk({ topic, coach, index, setIndex, phrases }: {
   phrases: ReturnType<typeof usePhrases>;
 }) {
   const { used, change } = phrases;
-  const opener = topic.openers[index]!;
+  const [direction, setDirection] = useState<"forward" | "back">();
+  function move(delta: -1 | 1) {
+    setDirection(delta > 0 ? "forward" : "back");
+    setIndex(index + delta);
+  }
 
   return (
     <>
@@ -121,15 +125,20 @@ function Talk({ topic, coach, index, setIndex, phrases }: {
         <p className="muted">
           问题 {index + 1} / {topic.openers.length}
         </p>
-        <p className="opener-text">
-          <Zh>{opener.zh}</Zh>
-        </p>
-        <Gloss line={opener} />
+        <div className="question-stack" aria-live="polite" aria-atomic="true">
+          {topic.openers.map((line, i) => (
+            <div key={line.zh} aria-hidden={i !== index} inert={i !== index}
+              className={i === index ? direction : undefined}>
+              <p className="opener-text"><Zh>{line.zh}</Zh></p>
+              <Gloss line={line} />
+            </div>
+          ))}
+        </div>
         <div className="row">
-          <button type="button" disabled={index === 0} onClick={() => setIndex(index - 1)}>
+          <button type="button" disabled={index === 0} onClick={() => move(-1)}>
             上一个
           </button>
-          <button type="button" className="primary" disabled={index === topic.openers.length - 1} onClick={() => setIndex(index + 1)}>
+          <button type="button" className="primary" disabled={index === topic.openers.length - 1} onClick={() => move(1)}>
             下一个问题
           </button>
         </div>
