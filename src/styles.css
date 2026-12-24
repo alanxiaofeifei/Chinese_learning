@@ -662,9 +662,7 @@ h1 .zh-ruby rt {
   background: var(--surface);
   border-radius: var(--radius);
 }
-.notes h2 {
-  margin-top: 0;
-}
+
 .mistake-form {
   display: grid;
   gap: 0.35rem;
@@ -1297,4 +1295,27 @@ dialog .danger {
 }
 @keyframes earned {
   from { opacity: 0; transform: translateY(0.6rem); }
+}
+
+.notes h2 {
+  margin-top: 0;
+  margin-bottom: 0.25rem;
+}
+.note-slot {
+  height: 3.3em;
+  margin-bottom: var(--gap-s);
+  overflow: clip;
+  font-size: 0.9375rem;
+}
+.note-receipt {
+  color: var(--good);
+  animation: note-in var(--swap) var(--ease-out);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+@keyframes note-in {
+  from { opacity: 0; transform: translateY(2.75rem); }
 }

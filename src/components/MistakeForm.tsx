@@ -5,7 +5,13 @@ import { api } from "../api.ts";
 import { useData } from "../data.tsx";
 
 /** 记错句。聊天时要快：两个框加一个类型，回车就存，光标回到第一个框。 */
-export function MistakeForm({ mistake, onDone }: { mistake?: Mistake; onDone?: () => void }) {
+interface Props {
+  mistake?: Mistake;
+  onDone?: () => void;
+  onRecord?: (id: string) => void;
+}
+
+export function MistakeForm({ mistake, onDone, onRecord }: Props) {
   const { snap, act } = useData();
   const id = useId();
   const first = useRef<HTMLInputElement>(null);
@@ -31,6 +37,7 @@ export function MistakeForm({ mistake, onDone }: { mistake?: Mistake; onDone?: (
     setSaving(false);
     if (!ok) return;
     clear();
+    onRecord?.(old.id);
     setNotice("已记下又犯的这句，明天复习。");
   }
 
@@ -38,12 +45,14 @@ export function MistakeForm({ mistake, onDone }: { mistake?: Mistake; onDone?: (
     e.preventDefault();
     setSaving(true);
     const body = { said, better, note, kind };
-    const ok = await act(() =>
-      mistake ? api("PUT", `/mistakes/${mistake.id}`, body) : api("POST", "/mistakes", body),
-    );
+    const ok = await act(() => api<{ id?: string }>(
+      mistake ? "PUT" : "POST",
+      mistake ? "/mistakes/" + mistake.id : "/mistakes", body,
+    ));
     setSaving(false);
     if (!ok) return;
     if (!mistake) {
+      if (ok.id) onRecord?.(ok.id);
       clear();
     }
     onDone?.();
