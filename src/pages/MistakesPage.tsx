@@ -20,7 +20,7 @@ export function MistakesPage({ snap }: { snap: Snapshot }) {
       <ReviewDeck />
       <Drill snap={snap} />
 
-      <h2>
+      <h2 id="all-notes" tabIndex={-1}>
         全部 {snap.mistakes.length} 句，已掌握 {mastered} 句
         <Gloss line={{
           en: snap.mistakes.length + " in total · " + mastered + " mastered",

@@ -8,8 +8,16 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>六点开聊</title>
     <script>
-      // 让数据和入口脚本同时下载。页面接手这次请求后就移除引用，不写本地缓存。
-      window.firstStateRequest = fetch("/api/state", { cache: "no-store" }).catch(() => null);
+      // 和入口脚本并行读取。若数据先到，第一次渲染就能显示正式内容。
+      {
+        const first = {};
+        first.pending = fetch("/api/state", { cache: "no-store" }).then(async (res) => {
+          if (res.status === 401) first.snap = null;
+          else if (res.ok) first.snap = await res.json();
+          return res;
+        }).catch(() => null);
+        window.firstStateRequest = first;
+      }
     </script>
   </head>
   <body>

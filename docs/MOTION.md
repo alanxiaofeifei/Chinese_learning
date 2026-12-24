@@ -21,3 +21,42 @@
 - CSS 时间线总长 2180 毫秒，按键可以随时跳过。减弱动效时直接显示最终状态。
 - 本地生产包运行 `npm run measure:celebration`，用 Chromium 开发者协议降速 4 倍，按浏览器事件从第一颗星亮起记录到光圈结束。1280 像素浅色视口 2114 毫秒，390 像素深色视口 2096 毫秒。两次均无超过 50 毫秒的长任务，无布局偏移。
 - CI 在两种动态设置下分别重走浏览器测试，同时检查时长、关键帧属性和首屏脚本体积。
+
+## 六层楼版复测
+
+- 电脑浅色　[开始](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/c1ac89db6bac81391374028ba0187abfab8c56da9193690c6ce57c46a5844811/finish/celebration/start.png) · [星星](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/c1ac89db6bac81391374028ba0187abfab8c56da9193690c6ce57c46a5844811/finish/celebration/middle.png) · [徽章](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/c1ac89db6bac81391374028ba0187abfab8c56da9193690c6ce57c46a5844811/finish/celebration/badges.png) · [亮窗](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/c1ac89db6bac81391374028ba0187abfab8c56da9193690c6ce57c46a5844811/finish/celebration/light.png) · [结束](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/c1ac89db6bac81391374028ba0187abfab8c56da9193690c6ce57c46a5844811/finish/celebration/end.png)
+- 手机深色　[开始](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/c1ac89db6bac81391374028ba0187abfab8c56da9193690c6ce57c46a5844811/finish/celebration/phone/start.png) · [星星](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/c1ac89db6bac81391374028ba0187abfab8c56da9193690c6ce57c46a5844811/finish/celebration/phone/middle.png) · [徽章](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/c1ac89db6bac81391374028ba0187abfab8c56da9193690c6ce57c46a5844811/finish/celebration/phone/badges.png) · [亮窗](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/c1ac89db6bac81391374028ba0187abfab8c56da9193690c6ce57c46a5844811/finish/celebration/phone/light.png) · [结束](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/c1ac89db6bac81391374028ba0187abfab8c56da9193690c6ce57c46a5844811/finish/celebration/phone/end.png)
+- [原尺寸录屏](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/c1ac89db6bac81391374028ba0187abfab8c56da9193690c6ce57c46a5844811/finish/celebration.mp4) 为 1280 × 800、25 帧每秒。[二次压缩](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/c1ac89db6bac81391374028ba0187abfab8c56da9193690c6ce57c46a5844811/finish/compressed.mp4) 为 960 × 600、10 帧每秒。保留点收工、重看、跳过、再次重看的完整过程。复核压缩版时仍能分清三颗星依次出现、徽章和对应窗格。
+
+六层楼共 30 扇窗。楼房和星形分别合成，限制亮窗时的重绘范围。收工时间线从 80 毫秒开始点星，990 毫秒发新徽章，1490 毫秒亮窗，2180 毫秒结束。下面计时从首星动画开始，到亮窗光圈结束。
+
+| Chromium 156，CPU 降速 4 倍 | 第一次 | 第二次 | 第三次 | 超过 50 毫秒的长任务 | 布局偏移 |
+| --- | --- | --- | --- | --- | --- |
+| 1280 像素浅色 | 2101 ms | 2105 ms | 2101 ms | 0 | 0 |
+| 390 像素深色 | 2099 ms | 2099 ms | 2102 ms | 0 | 0 |
+
+以上用 `CHROMIUM_PATH=/usr/bin/chromium npm run measure:celebration` 连续测量。Playwright 自带的 Chromium 无头浏览器也测到过 2153 和 2106 毫秒、零长任务和零偏移，但其他轮次曾出现超过 50 毫秒的长任务。单独保留静态图形和 CSS、去掉应用脚本时也出现过一次 73 毫秒的长任务。没有改变测试阈值。正式共享屏幕的观感仍需在常用设备上确认。
+
+### 加入上线总结后
+
+在加入上线总结的本地生产构建中复测同一组动作。CPU 降速和 50 毫秒上限保持不变。
+
+| Chromium 156，CPU 降速 4 倍 | 第一次 | 第二次 | 超过 50 毫秒的长任务 | 布局偏移 |
+| --- | --- | --- | --- | --- |
+| 1280 像素浅色 | 2096 ms | 2110 ms | 0 | 0 |
+| 390 像素深色 | 2100 ms | 2115 ms | 0 | 0 |
+
+另用 Playwright 自带的 Chromium 无头浏览器对同一构建执行原计时脚本。以下是本地六轮结果，均无布局偏移。前 3 轮沿用运行 WebKit 测试时的共享库路径，后 3 轮只指定浏览器缓存路径。电脑超限时脚本直接失败，手机没有执行。此前的过渡版本在系统 Chromium 里也出现过一次 134 毫秒的长任务。
+
+| 本地轮次 | 电脑时长 | 手机时长 | 超过 50 毫秒的长任务 | 结果 |
+| --- | --- | --- | --- | --- |
+| 1 | 2105 ms | 未执行 | 电脑 88、93 ms | 未通过 |
+| 2 | 2116 ms | 未执行 | 电脑 52 ms | 未通过 |
+| 3 | 2099 ms | 未执行 | 电脑 68、398、58 ms | 未通过 |
+| 4 | 2100 ms | 2099 ms | 0 | 通过 |
+| 5 | 2126 ms | 未执行 | 电脑 209、92 ms | 未通过 |
+| 6 | 2108 ms | 2103 ms | 手机 107 ms | 未通过 |
+
+为定位差异，按相同时间线交替测完整应用、去掉应用脚本的收工图形、只有六个纯色方块的页面。每组各测 3 次电脑和 3 次手机。完整应用用时 2097 至 2115 毫秒，没有长任务。去掉应用脚本的画面仍有一次 70 毫秒长任务。方块组没有长任务。性能跟踪也看到过动画事件分派和绘制耗时较长，目前不能把波动归结为某个具体原因。
+
+保留 4 倍降速和 50 毫秒上限，在 PR 和主分支 CI 中分别运行原脚本，独立核对生产构建。日常手机和共享屏幕上还需留意第二颗星、徽章和亮窗是否连续。

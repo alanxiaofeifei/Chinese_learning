@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { changes, latestChange } from "../../content/changelog.ts";
+import { ReleaseNotes } from "../components/ReleaseNotes.tsx";
 import { KEY } from "../updates.ts";
 
 export function UpdatesPage({ seen, markSeen }: { seen: string | null; markSeen: (id: string) => void }) {
@@ -25,6 +26,7 @@ export function UpdatesPage({ seen, markSeen }: { seen: string | null; markSeen:
             {(firstRead < 0 || i < firstRead) && <span className="fresh">新</span>}
             <h2>{item.title}</h2>
             <p>{item.detail}</p>
+            {item.id === "finish-summary" && <ReleaseNotes />}
             <Link to={item.to}>{item.action} <span aria-hidden="true">→</span></Link>
           </li>
         ))}

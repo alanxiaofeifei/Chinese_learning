@@ -1,6 +1,6 @@
-import { Suspense, useState, ViewTransition } from "react";
+import { Suspense, useLayoutEffect, useState, ViewTransition } from "react";
 import { lastSeen } from "./updates.ts";
-import { Link, NavLink, Route, Routes, useLocation } from "react-router";
+import { Link, NavLink, Route, Routes, useLocation, useNavigationType } from "react-router";
 import { api } from "./api.ts";
 import { useData } from "./data.tsx";
 import { type Display, useDisplay } from "./display.tsx";
@@ -22,12 +22,25 @@ const TOGGLES: { key: keyof Display; label: string; name: string }[] = [
   { key: "vi", label: "VI", name: "显示越南语 VI" },
 ];
 
+// 切换拼音或译文时只更新开关和对应文字，不重新计算备课、复习队列和图表。
+function LanguageToggles() {
+  const { display, toggle } = useDisplay();
+  return (
+    <div className="toggles">
+      {TOGGLES.map((t) => (
+        <button key={t.key} type="button" aria-pressed={display[t.key]} aria-label={t.name} onClick={() => toggle(t.key)}>
+          {t.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function App() {
   const { snap, error, act, clearError, retry } = useData();
   const { pathname } = useLocation();
   const fallback = <p className="empty" role="status">正在加载… · Loading… · Đang tải…</p>;
   const [seen, markSeen] = useState(lastSeen);
-  const { display, toggle } = useDisplay();
 
   return (
     <>
@@ -51,13 +64,7 @@ export function App() {
             <NavLink to="/updates">最近更新{seen !== import.meta.env.LATEST_CHANGE && <span className="fresh">新</span>}</NavLink>
           )}
         </nav>
-        <div className="toggles">
-          {TOGGLES.map((t) => (
-            <button key={t.key} type="button" aria-pressed={display[t.key]} aria-label={t.name} onClick={() => toggle(t.key)}>
-              {t.label}
-            </button>
-          ))}
-        </div>
+        <LanguageToggles />
       </header>
 
       {error && (snap === undefined ? (
@@ -79,6 +86,7 @@ export function App() {
       <Suspense fallback={fallback}>
         <ViewTransition key={pathname} enter="page" exit="page" update="none">
           <main>
+            <PagePosition key={snap?.role} />
             <Routes>
               <Route path="/topics" element={<TopicsPage />} />
               <Route path="/topics/:id" element={<TopicPage />} />
@@ -110,6 +118,22 @@ export function App() {
       )}
     </>
   );
+}
+
+// 放在 Suspense 里面，等目标页加载完再定位。轮询刷新数据时保持原位。
+function PagePosition() {
+  const location = useLocation();
+  const navigation = useNavigationType();
+  useLayoutEffect(() => {
+    const target = location.hash && document.getElementById(location.hash.slice(1));
+    if (target) {
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "start" });
+    } else if (navigation !== "POP") {
+      window.scrollTo(0, 0);
+    }
+  }, [location, navigation]);
+  return null;
 }
 
 function NotFound() {

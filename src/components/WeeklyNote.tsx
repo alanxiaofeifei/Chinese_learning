@@ -77,7 +77,7 @@ export function WeeklyNote({ snap, weeks }: { snap: Snapshot; weeks: Week[] }) {
   const week = weeks.find((w) => w.start === selected) ?? weeks.at(-1)!;
   return (
     <details className="week-share" onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>一周小结 · <span lang="en">Weekly card</span> · <span lang="vi">Tổng kết tuần</span></summary>
+      <summary id="weekly-summary">一周小结 · <span lang="en">Weekly card</span> · <span lang="vi">Tổng kết tuần</span></summary>
       <div>
         <label>
           选一周 · <span lang="en">Week</span> · <span lang="vi">Chọn tuần</span>
