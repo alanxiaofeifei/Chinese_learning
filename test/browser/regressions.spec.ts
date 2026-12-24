@@ -165,3 +165,35 @@ test("第三句拿星，第四句不会重复提示，降回两句时收起", as
   const effects = await page.locator("html").getAttribute("data-animations") ?? "";
   expect(effects.match(/"earned"/g)?.length ?? 0).toBe(test.info().project.use.reducedMotion === "reduce" ? 0 : 1);
 });
+
+test("错句保存成功才显示，断网时保留输入，复发与新句都能进今晚记录", async ({ page }) => {
+  await observeMotion(page);
+  await setup(page);
+  const notes = page.locator(".notes");
+  const first = notes.getByLabel("原话", { exact: true });
+  const second = notes.getByLabel("地道说法", { exact: true });
+  const submit = notes.locator("button[type=submit]");
+  const example = { id: "demo", sessionId: "1", kind: "order", said: "我上班坐车。", better: "我坐车上班。", note: "", dueOn: "2026-09-11", box: 0 };
+  await first.fill(example.said);
+  await second.fill(example.better);
+  await page.route("**/api/mistakes", (r) => r.abort());
+  await submit.click();
+  await expect(page.getByRole("alert")).toContainText("网络断了");
+  await expect(first).toHaveValue(example.said);
+  await expect(second).toHaveValue(example.better);
+  await expect(notes.locator(".note-receipt")).toHaveCount(0);
+
+  await page.route("**/api/mistakes", (r) => r.fulfill({ json: { id: example.id } }));
+  await page.route("**/api/state", (r) => r.fulfill({
+    json: { role: "coach", sessions: [session(1, false)], today: "2026-09-10", reviewCount: 0,
+      mistakes: [example, { ...example, id: "old", sessionId: "0", said: "我睡觉十点。", better: "我十点睡觉。" }],
+      reviews: [], relapses: [{ mistakeId: "old", sessionId: "1" }], removed: [] },
+  }));
+  await submit.click();
+  await expect(notes.getByRole("status")).toContainText(example.better);
+  await expect(notes.locator("h2")).toContainText("今晚 2 句");
+  await expect(first).toBeFocused();
+  await expectMotion(page, "note-in");
+  await page.locator(".steps button").nth(2).click();
+  await expect(page.locator(".live-main .mistakes .said")).toHaveCount(2);
+});

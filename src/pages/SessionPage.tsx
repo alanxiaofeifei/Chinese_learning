@@ -8,7 +8,7 @@ import type { Session, Snapshot } from "../../shared/types.ts";
 import { api } from "../api.ts";
 import { GuessField, GuessResult } from "../components/GuessField.tsx";
 import { MistakeCard } from "../components/MistakeCard.tsx";
-import { MistakeForm } from "../components/MistakeForm.tsx";
+import { LessonNotes } from "../components/LessonNotes.tsx";
 import { RecapEditor } from "../components/RecapEditor.tsx";
 import { ReviewDeck } from "../components/ReviewDeck.tsx";
 import { PhraseText, Upgrades } from "../components/TopicParts.tsx";
@@ -35,6 +35,11 @@ export function SessionPage({ snap }: { snap: Snapshot }) {
   );
 }
 
+function lessonMistakes(snap: Snapshot, id: string) {
+  const repeated = new Set(snap.relapses.filter((r) => r.sessionId === id).map((r) => r.mistakeId));
+  return snap.mistakes.filter((m) => m.sessionId === id || repeated.has(m.id));
+}
+
 function Live({ snap, session, topic }: { snap: Snapshot; session: Session; topic: Topic }) {
   const key = draftKey(session.id, snap.role);
   const [draft, setDraft] = useState(() => readDraft(key, topic.openers.length));
@@ -47,7 +52,7 @@ function Live({ snap, session, topic }: { snap: Snapshot; session: Session; topi
     writeDraft(key, next);
   }
   const coach = snap.role === "coach";
-  const mistakes = snap.mistakes.filter((m) => m.sessionId === session.id);
+  const mistakes = lessonMistakes(snap, session.id);
 
   return (
     <div className={`live${coach ? " with-notes" : ""}`}>
@@ -89,12 +94,7 @@ function Live({ snap, session, topic }: { snap: Snapshot; session: Session; topi
           guess={draft.guess} setGuess={(guess) => update({ guess })} />}
       </div>
 
-      {coach && (
-        <aside className="notes">
-          <h2>记错句{mistakes.length > 0 && ` · 今晚 ${mistakes.length} 句`}</h2>
-          <MistakeForm />
-        </aside>
-      )}
+      {coach && <LessonNotes mistakes={mistakes} />}
     </div>
   );
 }
@@ -242,7 +242,7 @@ function Finish({ session, topic, coach, feedback, setFeedback, saving, guess, s
 
 function Recap({ snap, session, topic }: { snap: Snapshot; session: Session; topic: Topic }) {
   const stars = starsFor(session);
-  const mistakes = snap.mistakes.filter((m) => m.sessionId === session.id);
+  const mistakes = lessonMistakes(snap, session.id);
   const newBadges = badgesFrom(snap, session, TOPICS);
 
   return (
