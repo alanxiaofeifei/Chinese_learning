@@ -1,3 +1,4 @@
+import type { Recording } from "../shared/voice.ts";
 import { PRIVATE_NOTE, type ContentIssue } from "../shared/proofread.ts";
 import { undoable } from "./reviews.ts";
 import type { Role, Mistake, MistakeKind, Relapse, RemovedMistake, Review, Session } from "../shared/types.ts";
@@ -57,7 +58,7 @@ const toMistake = (r: MistakeRow): Mistake => ({
 });
 
 export async function loadAll(db: D1Database, role: Role, today: string) {
-  const [sessions, mistakes, reviews, relapses, removed, undo, issues, checked] = await db.batch([
+  const [sessions, mistakes, reviews, relapses, removed, undo, issues, checked, recordings] = await db.batch([
     db.prepare("SELECT * FROM sessions ORDER BY started_at DESC"),
     db.prepare("SELECT * FROM mistakes WHERE deleted_at IS NULL ORDER BY created_at DESC"),
     db.prepare(`SELECT id, mistake_id AS mistakeId, rating, reviewed_on AS reviewedOn, rated_by AS ratedBy,
@@ -72,9 +73,11 @@ export async function loadAll(db: D1Database, role: Role, today: string) {
         AND (topic_id != ? OR EXISTS (SELECT 1 FROM mistakes WHERE id = line_key AND deleted_at IS NULL))
       ORDER BY marked_at DESC`).bind(PRIVATE_NOTE),
     db.prepare("SELECT id FROM topic_checks WHERE reopened_at IS NULL"),
+    db.prepare("SELECT id, slot, owner, recorded_on AS recordedOn, duration_ms AS durationMs FROM recordings WHERE status = 'ready' ORDER BY created_at DESC"),
   ]);
   const cards = (mistakes!.results as MistakeRow[]).map(toMistake);
   return {
+    recordings: recordings!.results as Recording[],
     issues: issues!.results as ContentIssue[],
     checkedTopics: (checked!.results as { id: string }[]).map((r) => r.id),
     sessions: (sessions!.results as SessionRow[]).map(toSession),

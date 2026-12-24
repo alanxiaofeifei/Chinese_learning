@@ -67,9 +67,26 @@ test("校对前的 JSON 仍可导入，新 JSON 包含校对表和待改项", ()
   old.format = "chinese-learning-v2";
   delete old.tables.content_issues;
   delete old.tables.topic_checks;
+  delete old.tables.recordings;
   restore(source, old);
   source.exec("INSERT INTO topic_checks (id, checked_at) VALUES ('t', '2026-12-25T11:00:00Z')");
   source.exec("INSERT INTO content_issues (id, topic_id, line_key, part, marked_by, marked_at) VALUES ('i', 't2', 'title', 'zh', 'learner', '2026-12-25T11:00:00Z')");
+  const target = database();
+  const file = dump(source);
+  restore(target, file);
+  assert.deepEqual(dump(target), file);
+  source.close();
+  target.close();
+});
+
+test("录音上线前的 JSON 仍能导入，录音目录能完整往返", () => {
+  const source = database();
+  const old = dump(source);
+  old.format = "chinese-learning-v3";
+  delete old.tables.recordings;
+  restore(source, old);
+  assert.deepEqual(dump(source).tables.recordings, []);
+  source.exec("INSERT INTO recordings VALUES ('example', 'homework/demo', 'learner', 'ready', 32044, 1000, '2026-12-25', '2026-12-25T15:00:00Z')");
   const target = database();
   const file = dump(source);
   restore(target, file);

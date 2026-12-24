@@ -1,3 +1,5 @@
+import { recordings } from "./recordings.ts";
+import { homeworkSlot } from "../shared/voice.ts";
 import { Hono } from "hono";
 import { csrf } from "hono/csrf";
 import { HTTPException } from "hono/http-exception";
@@ -24,7 +26,7 @@ app.get("/health", async (c) => {
   const version = c.env.APP_VERSION;
   try {
     // 同时检查绑定和核心表，绝不取回学习内容。
-    await c.env.DB.prepare("SELECT sessions.id, mistakes.id, reviews.id FROM sessions, mistakes, reviews LIMIT 0").all();
+    await c.env.DB.prepare("SELECT sessions.id, mistakes.id, reviews.id, recordings.id FROM sessions, mistakes, reviews, recordings LIMIT 0").all();
     return c.json({ version, database: true });
   } catch {
     return c.json({ version, database: false }, 503);
@@ -85,6 +87,7 @@ app.post("/logout", (c) => {
 });
 
 app.use(requireLogin);
+app.route("/recordings", recordings);
 app.get("/me", (c) => c.json({ role: c.get("role") }));
 
 app.get("/export", requireCoach, async (c) => {
@@ -264,8 +267,12 @@ app.put("/sessions/:id/recap", requireCoach, async (c) => {
 app.delete("/sessions/:id/recap", requireCoach, async (c) => {
   const id = c.req.param("id");
   if ((await readBody(c.req)).confirm !== id) bad("请确认要删除的场次");
-  const { meta } = await c.env.DB.prepare("DELETE FROM sessions WHERE id = ? AND finished_at IS NOT NULL")
-    .bind(id).run();
+  const slot = homeworkSlot(id);
+  const { meta } = await c.env.DB.prepare("DELETE FROM sessions WHERE id = ? AND finished_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM recordings WHERE slot = ?)")
+    .bind(id, slot).run();
+  if (!meta.changes && await c.env.DB.prepare("SELECT 1 FROM recordings WHERE slot = ?").bind(slot).first()) {
+    return c.json({ error: "这场有录音，请先由学员删除睡前作业" }, 409);
+  }
   // 外键会同时清空错句和复发记录的场次引用，变更行数可能大于一。
   return meta.changes > 0 ? c.json({ ok: true }) : c.json({ error: "找不到已收工的场次" }, 404);
 });
