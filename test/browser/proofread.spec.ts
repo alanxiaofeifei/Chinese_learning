@@ -30,6 +30,11 @@ test("手机学员标记越南语，教练标拼音、复制清单、处理并�
   await phone.keyboard.press("Escape");
   await expect(phone.locator(".lines").last().locator(".flag-line").first()).toBeFocused();
   await phone.keyboard.press("Enter");
+  for (let i = 0; i < 10; i++) {
+    await expect(phone.getByRole("dialog").getByRole("button", { name: /中文/ })).toBeFocused();
+    await phone.keyboard.press("Escape");
+    await phone.keyboard.press("Enter");
+  }
   await phone.getByRole("dialog").getByRole("button", { name: /越南语/ }).click();
   await expect(phone.locator(".flag-line.marked")).toHaveCount(1);
   await expect(phone.locator("a[href='/corrections']")).toHaveCount(0);

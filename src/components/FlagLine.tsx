@@ -62,12 +62,18 @@ export function MarkLine({ topicId, lineKey, line }: { topicId: string; lineKey:
   const pending = (snap.issues ?? []).filter((i) => i.topicId === topicId && i.lineKey === lineKey);
   const marked = pending.length > 0;
 
+  // 原生 close 事件可能迟一帧才来。关窗和更新状态一起做，Esc 后立刻按回车仍能重开。
+  function closeDialog() {
+    dialog.current?.close();
+    setOpen(false);
+  }
+
   async function mark(part: Part) {
     setBusy(true);
     const path = topicId === PRIVATE_NOTE ? "/mistakes/" + lineKey : "/topics/" + topicId;
     const ok = await act(() => api("POST", path + "/issues", { lineKey, part }));
     setBusy(false);
-    if (ok) dialog.current?.close();
+    if (ok) closeDialog();
   }
 
   return (
@@ -82,7 +88,7 @@ export function MarkLine({ topicId, lineKey, line }: { topicId: string; lineKey:
         {marked ? "已标记" : "这句不对"}
       </button>
       {open && (
-        <dialog ref={dialog} className="flag-dialog" aria-labelledby={title} onClose={() => setOpen(false)}>
+        <dialog ref={dialog} className="flag-dialog" aria-labelledby={title} onCancel={(event) => { event.preventDefault(); closeDialog(); }}>
           <div>
             <h2 id={title}>哪里不对？<Gloss line={{ en: "What needs checking?", vi: "Phần nào cần sửa?" }} /></h2>
             <p><Zh>{line.zh}</Zh></p>
@@ -100,7 +106,7 @@ export function MarkLine({ topicId, lineKey, line }: { topicId: string; lineKey:
               })}
             </div>
             {error && <p className="danger" role="alert">{error}</p>}
-            <button type="button" className="link" onClick={() => dialog.current?.close()}>关闭 · Close · Đóng</button>
+            <button type="button" className="link" onClick={closeDialog}>关闭 · Close · Đóng</button>
           </div>
         </dialog>
       )}
