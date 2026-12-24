@@ -56,7 +56,7 @@ function Dusk() {
   return (
     <div className="dusk" aria-hidden="true">
       {Array.from({ length: 16 }, (_, i) => (
-        <i key={i} className={LIT.has(i) ? "on" : ""} style={{ animationDelay: `${i * 60}ms` }} />
+        <i key={i} className={LIT.has(i) ? "on" : ""} style={{ animationDelay: `calc(var(--lamp-gap) * ${i})` }} />
       ))}
     </div>
   );

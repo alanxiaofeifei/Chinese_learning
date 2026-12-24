@@ -18,6 +18,17 @@
   --lamp-ink: #3d2800;
   --star: light-dark(#b27300, #ffc44d);
 
+  /* 共享屏幕下的动效节奏。 */
+  --press: 150ms;
+  --swap: 250ms;
+  --page-time: 300ms;
+  --star-time: 380ms;
+  --star-gap: 180ms;
+  --lamp-gap: 60ms;
+  --ease-in: cubic-bezier(0.5, 0, 0.85, 0.5);
+  --ease-out: cubic-bezier(0.18, 0.72, 0.28, 1);
+  --ease-pop: cubic-bezier(0.2, 1.5, 0.4, 1);
+
   --gap-s: 0.5rem;
   --gap: 1rem;
   --gap-l: 2rem;
@@ -217,7 +228,7 @@ textarea {
   color: var(--dusk-ink);
 }
 .site-header :focus-visible {
-  outline-color: var(--lamp);
+  outline-color: var(--dusk-ink);
 }
 .wordmark {
   display: inline-flex;
@@ -232,7 +243,7 @@ textarea {
   width: 1.5rem;
 }
 .wordmark circle {
-  fill: var(--lamp);
+  fill: var(--dusk-ink);
 }
 .wordmark path {
   stroke: var(--dusk);
@@ -250,7 +261,7 @@ textarea {
 }
 .site-header nav a.active {
   color: var(--dusk-ink);
-  box-shadow: inset 0 -2px var(--lamp);
+  box-shadow: inset 0 -2px var(--dusk-ink);
 }
 .toggles {
   display: flex;
@@ -373,13 +384,18 @@ h1 .zh-ruby rt {
   background: var(--window);
   border-radius: 3px;
 }
-.dusk i.on {
-  animation: light-up 0.5s backwards;
+.dusk i.on::before {
+  content: "";
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  animation: light-up var(--star-time) var(--ease-out) backwards;
+  animation-delay: inherit;
   background: var(--lamp);
 }
 @keyframes light-up {
   from {
-    background: var(--window);
+    opacity: 0;
   }
 }
 
@@ -437,7 +453,7 @@ h1 .zh-ruby rt {
   background: #475189;
 }
 .window:focus-visible {
-  outline-color: var(--lamp);
+  outline-color: var(--dusk-ink);
 }
 .window-kind,
 .window-lock {
@@ -473,10 +489,10 @@ h1 .zh-ruby rt {
   box-shadow: inset 0 0 0 2px var(--window);
 }
 .window.next {
-  box-shadow: 0 0 0 3px var(--lamp);
+  box-shadow: 0 0 0 3px var(--dusk-ink);
 }
 .window.next .window-kind {
-  color: var(--lamp);
+  color: var(--dusk-ink);
   font-weight: 600;
 }
 .window.next.lit .window-kind {
@@ -523,8 +539,8 @@ h1 .zh-ruby rt {
   color: var(--dusk-soft);
 }
 .week .on {
-  background: var(--lamp);
-  color: var(--lamp-ink);
+  background: var(--good);
+  color: var(--on-action);
   font-weight: 700;
 }
 .week .today {
@@ -637,7 +653,7 @@ h1 .zh-ruby rt {
   accent-color: var(--action);
 }
 .phrase-checks .used {
-  box-shadow: inset 4px 0 var(--lamp);
+  box-shadow: inset 4px 0 var(--good);
 }
 .notes {
   position: sticky;
@@ -738,7 +754,7 @@ h1 .zh-ruby rt {
   background: var(--line);
 }
 .level .on {
-  background: var(--star);
+  background: var(--good);
 }
 .mistake-actions {
   margin-left: auto;
@@ -767,7 +783,7 @@ h1 .zh-ruby rt {
 }
 .star-list .on > span:first-child {
   color: var(--lamp);
-  animation: star-in 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) backwards;
+  animation: star-in var(--star-time) var(--ease-pop) backwards;
   animation-delay: inherit;
 }
 .star-list .on strong {
@@ -775,7 +791,7 @@ h1 .zh-ruby rt {
 }
 @keyframes star-in {
   from {
-    color: var(--window);
+    opacity: 0;
     transform: scale(0.4);
   }
 }
@@ -946,7 +962,47 @@ thead th {
   }
 }
 
+/* 切页只移动正文，导航和新页面在整个过渡中都可点。 */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(*),
+::view-transition-image-pair(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation: none;
+  pointer-events: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  display: none;
+}
+::view-transition-old(*.page) {
+  animation: page-out var(--press) var(--ease-in) both;
+}
+::view-transition-new(*.page) {
+  animation: page-in var(--page-time) var(--ease-out) both;
+}
+@keyframes page-out {
+  60%, 100% { opacity: 0; transform: translateY(-0.7rem); }
+}
+@keyframes page-in {
+  0%, 30% { opacity: 0; transform: translateY(2rem); }
+}
+button:enabled:active,
+a.button:active {
+  transform: scale(0.97);
+}
+button,
+a.button {
+  transition: transform var(--press) var(--ease-out);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-new(*),
+  ::view-transition-old(*),
   *,
   *::before,
   *::after {

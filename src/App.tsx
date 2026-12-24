@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, ViewTransition } from "react";
 import { latestChange } from "../content/changelog.ts";
 import { UpdatesPage, lastSeen } from "./pages/UpdatesPage.tsx";
-import { Link, NavLink, Route, Routes } from "react-router";
+import { Link, NavLink, Route, Routes, useLocation } from "react-router";
 import { api } from "./api.ts";
 import { useData } from "./data.tsx";
 import { type Display, useDisplay } from "./display.tsx";
@@ -21,6 +21,7 @@ const TOGGLES: { key: keyof Display; label: string; name: string }[] = [
 
 export function App() {
   const { snap, error, act, clearError } = useData();
+  const { pathname } = useLocation();
   const [seen, markSeen] = useState(lastSeen);
   const { display, toggle } = useDisplay();
 
@@ -61,24 +62,26 @@ export function App() {
         </div>
       )}
 
-      <main>
-        <Routes>
-          <Route path="/topics" element={<TopicsPage />} />
-          <Route path="/topics/:id" element={<TopicPage />} />
-          {snap && (
-            <>
-              <Route path="/" element={<TonightPage snap={snap} />} />
-              <Route path="/session/:id" element={<SessionPage snap={snap} />} />
-              <Route path="/mistakes" element={<MistakesPage snap={snap} />} />
-              <Route path="/growth" element={<GrowthPage snap={snap} />} />
-              {snap.role === "coach" && <Route path="/updates" element={<UpdatesPage seen={seen} markSeen={markSeen} />} />}
-              <Route path="*" element={<NotFound />} />
-            </>
-          )}
-          {snap === null && <Route path="*" element={<LandingPage />} />}
-          {snap === undefined && <Route path="*" element={error ? null : <p className="empty">正在加载…</p>} />}
-        </Routes>
-      </main>
+      <ViewTransition key={pathname} enter="page" exit="page" update="none">
+        <main>
+          <Routes>
+            <Route path="/topics" element={<TopicsPage />} />
+            <Route path="/topics/:id" element={<TopicPage />} />
+            {snap && (
+              <>
+                <Route path="/" element={<TonightPage snap={snap} />} />
+                <Route path="/session/:id" element={<SessionPage snap={snap} />} />
+                <Route path="/mistakes" element={<MistakesPage snap={snap} />} />
+                <Route path="/growth" element={<GrowthPage snap={snap} />} />
+                {snap.role === "coach" && <Route path="/updates" element={<UpdatesPage seen={seen} markSeen={markSeen} />} />}
+                <Route path="*" element={<NotFound />} />
+              </>
+            )}
+            {snap === null && <Route path="*" element={<LandingPage />} />}
+            {snap === undefined && <Route path="*" element={error ? null : <p className="empty">正在加载…</p>} />}
+          </Routes>
+        </main>
+      </ViewTransition>
 
       {snap && (
         <footer className="site-footer">

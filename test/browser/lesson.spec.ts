@@ -23,7 +23,7 @@ async function review(p: Page) {
 test("手机学员复习、不能修改记录，教练走完四步，学员读到回顾", async ({ page, browser, baseURL }) => {
   test.setTimeout(60_000);
   await login(page, "coach");
-  const phone = await browser.newPage({ baseURL, viewport: { width: 390, height: 844 }, colorScheme: "dark" });
+  const phone = await browser.newPage({ baseURL, reducedMotion: test.info().project.use.reducedMotion, viewport: { width: 390, height: 844 }, colorScheme: "dark" });
   await login(phone, "learner");
   await expect(phone.locator(".quick-note, a[href='/updates']")).toHaveCount(0);
   await phone.locator("nav a[href='/mistakes']").click();
