@@ -1,3 +1,4 @@
+import { readStatus, WEEKLY_STATUS } from "../shared/weekly.ts";
 import { recordings } from "./recordings.ts";
 import { homeworkSlot, mistakeSlot } from "../shared/voice.ts";
 import { Hono } from "hono";
@@ -89,6 +90,13 @@ app.post("/logout", (c) => {
 app.use(requireLogin);
 app.route("/recordings", recordings);
 app.get("/me", (c) => c.json({ role: c.get("role") }));
+
+app.get("/backup-status", requireCoach, async (c) => {
+  const marker = await c.env.VOICES.get(WEEKLY_STATUS);
+  if (!marker || marker.size > 256) return c.json(null);
+  const saved = await marker.json().catch(() => null);
+  return c.json(readStatus(saved, localDate(new Date(), c.env.APP_TIMEZONE)));
+});
 
 app.get("/export", requireCoach, async (c) => {
   const day = localDate(new Date(), c.env.APP_TIMEZONE);

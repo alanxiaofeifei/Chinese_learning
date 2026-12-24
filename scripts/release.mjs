@@ -17,6 +17,7 @@ export function cloudflare(account, token, request = fetch) {
     // 公开日志禁止拼接响应正文、下载链接和原始异常。
     if (!res.ok) throw new Error("Cloudflare 请求失败", { cause: res.status });
     if (download) return Buffer.from(await res.arrayBuffer());
+    if (method === "DELETE" && res.status === 204) return;
     const result = await res.json();
     if (!result.success) throw new Error("Cloudflare 操作失败");
     return result.result;

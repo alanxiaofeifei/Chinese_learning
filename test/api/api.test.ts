@@ -1,4 +1,5 @@
 import { CONSENT_VERSION, correctionRevision, headerFor, homeworkSlot, mistakeSlot, monthlySlot, phraseSlot, VOICE_RATE, WAV_HEADER } from "../../shared/voice.ts";
+import { WEEKLY_STATUS } from "../../shared/weekly.ts";
 import { applyD1Migrations } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -591,5 +592,22 @@ describe("每月同题独白", () => {
     expect((await call("GET", "/recordings/" + old, undefined, coach)).status).toBe(200);
     expect((await call("DELETE", "/recordings/" + old, undefined, learner)).status).toBe(200);
     expect((await state(coach)).recordings).toHaveLength(1);
+  });
+});
+
+describe("教练的周备份状态", () => {
+  it("未登录、学员不能查，教练只能查到通过校验的两项状态", async () => {
+    const path = "/backup-status";
+    expect((await call("GET", path)).status).toBe(401);
+    expect((await call("GET", path, undefined, learner)).status).toBe(403);
+    const status = async () => (await call("GET", path, undefined, coach)).json();
+    expect(await status()).toBeNull();
+    await env.VOICES.put(WEEKLY_STATUS, JSON.stringify({ monday: "2024-01-01", retained: 9, extra: "忽略" }));
+    expect(await status()).toEqual({ monday: "2024-01-01", retained: 9 });
+    await env.VOICES.put(WEEKLY_STATUS, JSON.stringify({ monday: "2024-01-02", retained: 42 }));
+    expect(await status()).toBeNull();
+    await env.VOICES.put(WEEKLY_STATUS, "{");
+    expect(await status()).toBeNull();
+    await env.VOICES.delete(WEEKLY_STATUS);
   });
 });
