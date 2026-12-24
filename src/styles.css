@@ -2102,3 +2102,15 @@ dialog .danger {
   cursor: pointer;
 }
 .drill .better { color: var(--good); font-size: 1.25rem }
+
+/* 搜索词只在本页使用。 */
+.notebook-search { margin-block: var(--gap); }
+.search-field { display: flex; align-items: stretch; gap: var(--gap-s); margin-top: var(--gap-s); }
+.search-field input { flex: 1; min-width: 0; }
+.search-field input::-webkit-search-cancel-button { appearance: none; }
+.search-field button { padding-inline: 0.6rem; white-space: nowrap; }
+.search-field button:disabled { color: var(--soft); opacity: 1; }
+.note-filters button { min-height: 44px; }
+.note-filters > .gloss { flex-basis: 100%; }
+.hidden-notes, .more-notes, .search-count { margin-top: var(--gap); }
+.hidden-notes > button { flex-direction: column; align-items: flex-start; text-align: left; }
