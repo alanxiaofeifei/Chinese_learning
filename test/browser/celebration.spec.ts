@@ -32,14 +32,30 @@ test("收工依次亮星、拿新徽章、亮窗。跳过和重看不重复收�
     await expect(toggle).toBeHidden();
     expect(await panel.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
   } else {
-    await expect(toggle).toHaveAccessibleName(/跳过/);
-    await toggle.click();
+    // 记录保留所有轮次。跳过时徽章可能已经出现，不能拿它和下一轮的星星比较。
+    const events = async (): Promise<string[]> =>
+      JSON.parse((await page.locator("html").getAttribute("data-animations"))!);
+    const order = ["star-in", "star-in", "star-in", "medal-in", "window-on"];
+    let start = 0;
+    for (const stopAt of ["star-in", "medal-in"]) {
+      await expect.poll(async () => (await events()).slice(start), { intervals: [50, 100] }).toContain(stopAt);
+      await expect(toggle).toHaveAccessibleName(/跳过/);
+      await toggle.click();
+      await expect(toggle).toHaveAccessibleName(/重看/);
+      await expect(panel).not.toHaveClass(/playing/);
+      const trace = await events();
+      const played = trace.slice(start).filter((name) => order.includes(name));
+      expect(played).toContain(stopAt);
+      expect(played).toEqual(order.slice(0, played.length));
+      expect(finished).toBe(1);
+      start = trace.length;
+      await toggle.click();
+      await expect(toggle).toHaveAccessibleName(/跳过/);
+    }
     await expect(toggle).toHaveAccessibleName(/重看/);
-    await expect(panel).not.toHaveClass(/playing/);
-    await toggle.click();
-    await expect(toggle).toHaveAccessibleName(/跳过/);
-    await expect(toggle).toHaveAccessibleName(/重看/);
-    const list: string[] = JSON.parse((await page.locator("html").getAttribute("data-animations"))!);
+    const list = (await events()).slice(start);
+    expect(list.filter((name) => order.includes(name))).toEqual(order);
+    expect(list.filter((name) => name === "window-pulse")).toHaveLength(1);
     expect(list.lastIndexOf("star-in")).toBeLessThan(list.indexOf("medal-in"));
     expect(list.indexOf("medal-in")).toBeGreaterThan(-1);
     expect(list.indexOf("window-on")).toBeGreaterThan(list.indexOf("medal-in"));

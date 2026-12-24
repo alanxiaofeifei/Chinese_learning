@@ -8,7 +8,7 @@ async function login(page: Page, role: string) {
   await expect(page.locator(".tonight")).toBeVisible();
 }
 
-test("手机学员标记越南语，教练标拼音、复制清单、处理并确认校对", async ({ page, browser, baseURL }) => {
+test("手机学员标记越南语，教练标拼音、复制清单、处理并确认校对", async ({ page, browser, browserName, baseURL }) => {
   const topic = TOPICS[0]!;
   const path = "/topics/" + topic.id;
   await page.goto(path);
@@ -47,7 +47,9 @@ test("手机学员标记越南语，教练标拼音、复制清单、处理并�
   await page.locator(".proof-status a").click();
   const list = page.locator(".corrections");
   await expect(list.locator("li")).toHaveCount(2);
-  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  // WebKit 通过真实点击授权写入，只需显式授权读取。两个引擎都核对实际剪贴板的全部内容。
+  const permissions = browserName === "webkit" ? ["clipboard-read"] : ["clipboard-read", "clipboard-write"];
+  await page.context().grantPermissions(permissions);
   await list.getByRole("button", { name: /复制全部/ }).click();
   await expect(list.getByRole("status")).toContainText("已复制");
   const lines = await page.evaluate(() => navigator.clipboard.readText());

@@ -1,3 +1,4 @@
+import type { Syllable } from "../content/types.ts";
 import { customPinyin, pinyin } from "pinyin-pro";
 
 /** 词库认错的词在这里纠正。改完跑 npm test，例句在 test/unit/pinyin.test.ts。 */
@@ -82,12 +83,6 @@ customPinyin({
   名字: "míng zi",
   笑话: "xiào hua",
 });
-
-export interface Syllable {
-  char: string;
-  /** 标点、数字、字母没有拼音。 */
-  reading: string | null;
-}
 
 /** “得”读 dé 的词。词库常把助词 de 也标成 dé，所以反过来：不在这张表里的都不读 dé。 */
 const DE2_WORDS = ["难得", "值得", "获得", "取得", "得到", "得出", "得知", "得分", "得意", "得罪", "心得", "所得", "不得不", "不得了", "笑不得"];

@@ -37,9 +37,11 @@ npm run check
 
 - `npm run seed` 在本地 D1 中加入三个月的编造数据，包含忙周、空周、两种身份的复习和复发。再次运行会保留现有演示记录。拒绝远程变量、目标 ID 和额外命令行参数。
 - `npx playwright install chromium` 后运行 `npm run e2e`。使用仓库示例里的本地口令，测试数据库在 `.cloudflare/browser`，每次运行都会重新填充，与开发库 `.cloudflare/state` 分开。也可用 `CHROMIUM_PATH` 指定本地 Chromium。
-- 运行录音专项测试前，执行 `npx playwright install --with-deps webkit`，再运行 `VOICE_WEBKIT=1 npm run e2e -- voice.spec`。Chromium 和 WebKit 都用无声设备输入，连接本地 D1 和 R2 覆盖录制、保存、播放、重录和删除。
+- 运行 WebKit 浏览器测试前，执行 `npx playwright install --with-deps webkit`，再运行 `VOICE_WEBKIT=1 npm run e2e`，加 `-- voice.spec` 可单独验证录音。Chromium 和 WebKit 都用无声设备输入，连接本地 D1 和 R2 覆盖录制、保存、播放、重录和删除。
 - 浏览器用例包括手机学员复习和权限、教练完整四步、回顾、断网和刷新。CI 在发布前运行，不上传数据库、浏览器存储或测试产物。
-- CI 同时执行 `REDUCED_MOTION=1 npm run e2e`。模拟不支持页面过渡的浏览器、断网重试、关闭动效、跳过和重看，确认操作都可继续。
+- CI 在 Chromium 和 WebKit 都会跑整套浏览器测试，包括纯键盘上课。Chromium 还会执行 `REDUCED_MOTION=1 npm run e2e`。模拟不支持页面过渡的浏览器、断网重试、关闭动效、跳过和重看，确认操作都可继续。
+- 用 `npm run build` 和 `npm run measure:mobile` 在本地复测手机冷启动。Chromium 模拟 390 × 844 触屏、4 倍 CPU 降速、150 毫秒延迟，下行 1.6 Mbps、上行 750 Kbps。访客、学员、教练分别从打开首页计时到首次点击生效，超过 3 秒报错。
+- 话题标题在构建时按同一套规则注音，首页不用等整本词典。进入课堂或练习后，按拼音开关加载其余注音功能。
 - 运行 `npm run build` 后可用 `npm run measure:home` 测量本地生产包在 1000 场、5000 句、30000 次复习时的首页加载与首次操作响应。程序只提供虚构的快照，网络限速另测。
 - 先运行 `npm run build`，再用 `node scripts/size.mjs` 统计入口和预加载脚本的 gzip 大小，用 `npm run measure:celebration` 复测收工动效。后者只读取本地生产构建，用虚构场次拦截全部请求。Chromium 在电脑和深色手机视口各降速 4 倍，按动画事件从首星亮起量到窗格光圈结束，检查超过 50 毫秒的长任务和布局偏移。
 

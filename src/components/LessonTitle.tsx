@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, ViewTransition } from "react";
 import type { Topic } from "../../content/types.ts";
+import { topicById } from "../previews.ts";
 import { Zh } from "./Zh.tsx";
 
 interface Position {
@@ -39,7 +40,7 @@ export function LessonTitle({ topic }: { topic: Pick<Topic, "id" | "title"> }) {
 
   return (
     <ViewTransition name={"topic-" + topic.id} enter="none" exit="none" update="none" share="shared-topic">
-      <h1 ref={title} className="lesson-title"><Zh>{topic.title.zh}</Zh></h1>
+      <h1 ref={title} className="lesson-title"><Zh preset={topicById.get(topic.id)?.titlePinyin}>{topic.title.zh}</Zh></h1>
     </ViewTransition>
   );
 }

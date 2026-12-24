@@ -1,6 +1,6 @@
 import { memo, useCallback, useLayoutEffect, useRef, useState } from "react";
 import { TOPICS } from "../../content/index.ts";
-import { badgeName, starNames, starRules } from "../../content/rewardCopy.ts";
+import { badgeName, starLabel, starNames, starRules } from "../../content/rewardCopy.ts";
 import type { Topic } from "../../content/types.ts";
 import { badgesFrom, starsFor, STARS, type StarKind } from "../../shared/rewards.ts";
 import type { Session, Snapshot } from "../../shared/types.ts";
@@ -81,8 +81,8 @@ const Achievements = memo(function Achievements({ snap, topic, session, complete
   return (
     <>
       <div className="night-panel">
-        <div className="night-achievements">
-          <ul className="star-list" aria-label={`今晚获得 ${stars.length} 颗星`}>
+        <div>
+          <ul className="star-list" aria-label={"今晚获得 " + starLabel(stars.length)}>
             {keys.map((kind) => <Star key={kind} kind={kind} on={stars.includes(kind)} />)}
           </ul>
           {awards.length > 0 && (

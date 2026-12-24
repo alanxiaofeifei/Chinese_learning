@@ -47,10 +47,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps webkit
-      - name: WebKit 在本地模拟库录音、保存、播放和删除
+      - name: WebKit 在本地模拟库走完整课堂、键盘操作和录音
         run: |
           cp .dev.vars.example .dev.vars
-          VOICE_WEBKIT=1 npm run e2e -- voice.spec
+          VOICE_WEBKIT=1 npm run e2e
 
   deploy:
     needs: [check, voice-webkit]

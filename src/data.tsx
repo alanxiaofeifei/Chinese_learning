@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, use, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, type ReactNode, use, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Snapshot } from "../shared/types.ts";
 import { cleanDrafts } from "./lessonDraft.ts";
 import { api, ApiError } from "./api.ts";
@@ -13,6 +13,7 @@ interface Data {
   /** 执行一次修改，然后重新拉取数据。失败时把原因放进 error，返回 undefined。 */
   act: <T>(run: () => Promise<T>) => Promise<T | undefined>;
   clearError: () => void;
+  retry: () => void;
 }
 
 const DataContext = createContext<Data | null>(null);
@@ -52,10 +53,21 @@ export function DataProvider({ children }: { children: ReactNode }) {
     [refresh],
   );
 
-  useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- setState 在请求返回之后才执行，不会同步触发渲染
+  // 尽早取用本次导航的预加载结果。开发模式重复挂载也只发一次首屏请求。
+  const started = useRef(false);
+  const loadInitial = useCallback(() => {
     refresh().catch((e: Error) => setError(e.message));
   }, [refresh]);
+  useLayoutEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    loadInitial();
+  }, [loadInitial]);
+
+  const retry = useCallback(() => {
+    setError(null);
+    loadInitial();
+  }, [loadInitial]);
 
   const loggedIn = Boolean(snap);
   useEffect(() => {
@@ -110,7 +122,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     };
   }, [activeId, refresh]);
 
-  const value = useMemo(() => ({ snap, error, act, clearError }), [snap, error, act, clearError]);
+  const value = useMemo(() => ({ snap, error, act, clearError, retry }), [snap, error, act, clearError, retry]);
   return <DataContext value={value}>{children}</DataContext>;
 }
 

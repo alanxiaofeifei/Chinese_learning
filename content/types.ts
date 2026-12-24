@@ -11,7 +11,7 @@ export interface Phrase extends Line {
 }
 
 /** 听得懂但不地道的说法 → 中国人会怎么说。 */
-export interface Upgrade {
+interface Upgrade {
   from: string;
   to: string;
   why: Omit<Line, "zh">;
@@ -38,8 +38,15 @@ export interface Topic {
   homework: Line;
 }
 
+export interface Syllable {
+  char: string;
+  /** 标点、数字、字母没有拼音。 */
+  reading: string | null;
+}
+
 /** 首页不用预先下载所有楼层的问题、练习和三语释义。 */
 export type TopicPreview = Pick<Topic, "id" | "title" | "floor" | "kind" | "boss" | "unreviewed"> & {
   scene: Line;
+  titlePinyin: Syllable[];
   phrases: Pick<Phrase, "zh">[];
 };
