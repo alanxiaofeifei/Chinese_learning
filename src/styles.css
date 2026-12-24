@@ -695,7 +695,8 @@ h1 .zh-ruby rt {
 .review-card .primary {
   margin-top: var(--gap);
 }
-.review-better {
+.review-better,
+.outgoing-answer {
   color: var(--good);
   font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.75rem);
   font-weight: 700;
@@ -1318,4 +1319,84 @@ dialog .danger {
 }
 @keyframes note-in {
   from { opacity: 0; transform: translateY(2.75rem); }
+}
+
+/* 同一格内换面。隐藏的那面不进焦点顺序，翻卡不挪动后面的按钮。 */
+.review-stack {
+  position: relative;
+  overflow-x: clip;
+  overflow-clip-margin: 4px;
+  margin-top: var(--gap);
+  isolation: isolate;
+}
+.review-stack:has(.review-card) {
+  overflow-y: clip;
+}
+.card-faces {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.card-faces > div {
+  grid-area: 1 / 1;
+  align-content: center;
+}
+.card-faces [inert] {
+  visibility: hidden;
+}
+.review-card.revealed {
+  animation: turn-card var(--swap) var(--ease-out);
+}
+@keyframes turn-card {
+  0% { opacity: 0.35; transform: perspective(170rem) rotateY(-78deg) scale(0.86); }
+  100% { opacity: 1; transform: perspective(170rem) rotateY(0) scale(1); }
+}
+.outgoing {
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  background: var(--surface);
+  border-radius: var(--radius);
+  min-height: 100%;
+  animation: rate-side var(--swap) var(--ease-in) both;
+}
+.outgoing.good {
+  animation-name: rate-up;
+}
+.outgoing.again {
+  animation-name: rate-down;
+}
+.review-stack:has(.outgoing) .review-card:not(.revealed) {
+  animation: card-arrive var(--swap) var(--ease-out);
+}
+.outgoing .outcome {
+  margin-top: var(--gap);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--action);
+}
+@keyframes card-arrive {
+  0%, 72% { opacity: 0; }
+}
+@keyframes rate-up {
+  45% { opacity: 1; transform: translateY(-2.75rem) scale(0.97); }
+  to { opacity: 0; transform: translateY(-5rem) scale(0.93); }
+}
+@keyframes rate-down {
+  45% { opacity: 1; transform: translateY(2.75rem) scale(0.97); }
+  to { opacity: 0; transform: translateY(5rem) scale(0.93); }
+}
+@keyframes rate-side {
+  45% { opacity: 1; transform: translateX(-9%) scale(0.97); }
+  to { opacity: 0; transform: translateX(-15%) scale(0.93); }
+}
+@media (max-width: 40rem) {
+  .ratings { gap: 0.35rem; }
+  .rate { padding-inline: 0.1rem; font-size: clamp(0.875rem, 4vw, 1rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .outgoing {
+    display: none;
+  }
 }

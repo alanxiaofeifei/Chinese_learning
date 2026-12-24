@@ -5,10 +5,13 @@
 **阶段 1 已完成。** 课堂记录可修订、导出和恢复，发布前后有自动检查，教练可在“最近更新”里直接进入新功能。
 
 - 线上：<https://chinese.alanzhu.dev>，合并到 `main` 自动发布
-- 当前阶段：[路线图](ROADMAP.md)阶段 2，2.5
-- **下一步：** 做 2.6，翻卡揭晓答案，评分后按结果离场。
+- 当前阶段：[路线图](ROADMAP.md)阶段 2，2.6
+- **下一步：** 做 2.7，收工时依次点亮星星、徽章和当晚的窗。
 
 ## 本轮验证
+
+- 2.6 复习翻面后，保存确认才按评分向上、向下或向侧面离场。`npm run check` 95 项、`npm run e2e -- regressions.spec` 11 项及整晚课堂 `lesson.spec` 通过。桌面与深色手机实测三种评分、重试与撤销，逐帧修复翻卡溢出和文字重影。
+- 2.5 [#14](https://github.com/alanxiaofeifei/Chinese_learning/pull/14) 已合并。CI、发布与教练只读登录通过，线上 Chromium 首页可操作，健康检查版本 `9a510e7` 与主分支一致。
 
 - 2.5 保存后原话与改法滑入“今晚 N 句”，焦点回原话框。当天标记复发的句子也能进当场纠错和回顾，按编号去重。`npm run check` 95 项、`npm run e2e -- regressions.spec` 10 项和桌面、深色手机实测通过。
 - 2.4 [#13](https://github.com/alanxiaofeifei/Chinese_learning/pull/13) 已合并。CI、发布与教练只读登录通过，线上 Chromium 首页可操作，健康检查版本 `a928826` 与主分支一致。
