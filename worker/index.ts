@@ -1,5 +1,5 @@
 import { recordings } from "./recordings.ts";
-import { homeworkSlot } from "../shared/voice.ts";
+import { homeworkSlot, mistakeSlot } from "../shared/voice.ts";
 import { Hono } from "hono";
 import { csrf } from "hono/csrf";
 import { HTTPException } from "hono/http-exception";
@@ -303,19 +303,27 @@ app.post("/mistakes", requireCoach, async (c) => {
 
 app.put("/mistakes/:id", requireCoach, async (c) => {
   const m = mistakeFields(await readBody(c.req));
+  const slot = mistakeSlot(c.req.param("id"));
   const { meta } = await c.env.DB.prepare(
-    "UPDATE mistakes SET said = ?, better = ?, kind = ?, note = ? WHERE id = ? AND deleted_at IS NULL AND target_topic_id IS NULL",
+    "UPDATE mistakes SET said = ?, better = ?, kind = ?, note = ? WHERE id = ? AND deleted_at IS NULL AND target_topic_id IS NULL AND (better = ? OR NOT EXISTS (SELECT 1 FROM recordings WHERE slot = ?))",
   )
-    .bind(m.said, m.better, m.kind, m.note, c.req.param("id"))
+    .bind(m.said, m.better, m.kind, m.note, c.req.param("id"), m.better, slot)
     .run();
+  if (!meta.changes && await c.env.DB.prepare("SELECT 1 FROM recordings WHERE slot = ?").bind(slot).first()) {
+    return c.json({ error: "先删除原示范音，再改地道说法" }, 409);
+  }
   return meta.changes === 0 ? c.json({ error: "找不到这个错句" }, 404) : c.json({ ok: true });
 });
 
 app.delete("/mistakes/:id", requireCoach, async (c) => {
+  const slot = mistakeSlot(c.req.param("id"));
   // 留下非文字的统计信息，不触发清除复习历史的级联删除。
   const { meta } = await c.env.DB.prepare(
-    "UPDATE mistakes SET said = '', better = '', note = '', due_on = NULL, deleted_at = ? WHERE id = ? AND deleted_at IS NULL AND target_topic_id IS NULL",
-  ).bind(new Date().toISOString(), c.req.param("id")).run();
+    "UPDATE mistakes SET said = '', better = '', note = '', due_on = NULL, deleted_at = ? WHERE id = ? AND deleted_at IS NULL AND target_topic_id IS NULL AND NOT EXISTS (SELECT 1 FROM recordings WHERE slot = ?)",
+  ).bind(new Date().toISOString(), c.req.param("id"), slot).run();
+  if (!meta.changes && await c.env.DB.prepare("SELECT 1 FROM recordings WHERE slot = ?").bind(slot).first()) {
+    return c.json({ error: "这句有示范音，请先删除示范音" }, 409);
+  }
   return meta.changes === 0 ? c.json({ error: "找不到这个错句" }, 404) : c.json({ ok: true });
 });
 

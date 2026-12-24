@@ -1,3 +1,4 @@
+import { NoteAudio } from "./ExampleAudio.tsx";
 import { useLayoutEffect, useRef, useState } from "react";
 import { variations } from "../../content/drillCopy.ts";
 import { kindNames } from "../../content/statsCopy.ts";
@@ -106,15 +107,17 @@ function Rounds({ examples }: { examples: Mistake[] }) {
 }
 
 function Exercise({ note }: { note: Mistake }) {
+  const [shown, setShown] = useState(false);
   const cue = variations[note.kind];
   return (
     <>
       <p className="muted drill-original">原话 · Original · Câu gốc <s>{note.said}</s></p>
       <p className="drill-gap">{fillBlank(note.said, note.better)}</p>
-      <details>
+      <details onToggle={(event) => setShown(event.currentTarget.open)}>
         <summary>对照改法 · Check · Xem cách sửa</summary>
         <p className="better"><Zh>{note.better}</Zh></p>
         <FlagMistake mistake={note} />
+        {shown && <NoteAudio note={note} />}
         {note.note && <p className="note">{note.note}</p>}
       </details>
       <p>{cue.zh}<Gloss line={cue} /></p>

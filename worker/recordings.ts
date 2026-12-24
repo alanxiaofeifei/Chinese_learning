@@ -1,7 +1,8 @@
+import { topicById } from "../content/index.ts";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { localDate } from "../shared/date.ts";
-import { CONSENT_VERSION, MAX_VOICE_BYTES, voiceDuration } from "../shared/voice.ts";
+import { CONSENT_VERSION, correctionRevision, MAX_SECONDS, MAX_VOICE_BYTES, phraseSlot, voiceDuration } from "../shared/voice.ts";
 import type { AppEnv } from "./auth.ts";
 
 export const recordings = new Hono<AppEnv>();
@@ -9,13 +10,29 @@ export const recordings = new Hono<AppEnv>();
 const VOICE_QUOTA = 4_000_000_000;
 const objectKey = (id: string) => "private/" + id + ".wav";
 
-function targetFor(slot: string) {
+async function targetFor(slot: string, env: Env) {
+  const phrase = /^phrase\/([0-9a-z-]+)\//.exec(slot);
+  if (phrase && topicById.get(phrase[1]!)?.phrases.some((p) => phraseSlot(phrase[1]!, p.zh) === slot)) {
+    return { owner: "coach", seconds: MAX_SECONDS, check: "? = 1", values: [1] };
+  }
+  const note = /^mistake\/([0-9a-z-]{1,100})$/.exec(slot);
+  if (note) {
+    const row = await env.DB.prepare("SELECT better FROM mistakes WHERE id = ? AND deleted_at IS NULL AND target_topic_id IS NULL")
+      .bind(note[1]!).first<{ better: string }>();
+    if (!row) return;
+    return {
+      owner: "coach", seconds: MAX_SECONDS, revision: await correctionRevision(row.better),
+      check: "EXISTS (SELECT 1 FROM mistakes WHERE id = ? AND better = ? AND deleted_at IS NULL AND target_topic_id IS NULL)",
+      values: [note[1]!, row.better],
+    };
+  }
+
   const homework = /^homework\/([0-9a-z-]{1,100})$/.exec(slot);
   if (homework) {
     return {
       owner: "learner", seconds: 30,
       check: "EXISTS (SELECT 1 FROM sessions WHERE id = ? AND finished_at IS NOT NULL)",
-      id: homework[1]!,
+      values: [homework[1]!],
     };
   }
 }
@@ -38,10 +55,13 @@ recordings.post("/", bodyLimit({
 }), async (c) => {
   const slot = c.req.header("X-Voice-Slot") ?? "";
   const before = c.req.header("X-Replaces") ?? "";
-  const target = targetFor(slot);
+  const target = await targetFor(slot, c.env);
   if (!target) return c.json({ error: "找不到录音位置" }, 400);
   if (c.get("role") !== target.owner || c.req.header("X-Voice-Consent") !== CONSENT_VERSION) {
     return c.json({ error: "请由录音本人确认同意" }, 403);
+  }
+  if (target.revision && target.revision !== c.req.header("X-Voice-Revision")) {
+    return c.json({ error: "改法已变动，请刷新后再录示范" }, 409);
   }
   if (c.req.header("Content-Type") !== "audio/wav") return c.json({ error: "不支持这个录音格式" }, 415);
   const bytes = new Uint8Array(await c.req.arrayBuffer());
@@ -59,7 +79,7 @@ recordings.post("/", bodyLimit({
       AND (SELECT COALESCE(sum(bytes), 0) FROM recordings) + ? <= ?
     ON CONFLICT DO NOTHING`)
     .bind(id, slot, target.owner, bytes.byteLength, ms, localDate(now, c.env.APP_TIMEZONE), now.toISOString(),
-      target.id, slot, before, bytes.byteLength, VOICE_QUOTA).run();
+      ...target.values, slot, before, bytes.byteLength, VOICE_QUOTA).run();
   if (!reserved.meta.changes) return c.json({ error: "内容已变动、正在上传或空间不足，请刷新核对" }, 409);
   try {
     const object = await c.env.VOICES.put(objectKey(id), bytes, {

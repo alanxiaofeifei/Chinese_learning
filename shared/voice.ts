@@ -43,3 +43,13 @@ export function voiceDuration(bytes: Uint8Array, maxSeconds = MAX_SECONDS) {
   if (!headerFor(samples).every((n, i) => bytes[i] === n)) return null;
   return Math.ceil(samples * 1000 / VOICE_RATE);
 }
+
+// 目标句原文发布后不改。按话题和原文定位，调整顺序不串音。
+export const phraseSlot = (topicId: string, zh: string) => "phrase/" + topicId + "/" + encodeURIComponent(zh);
+export const mistakeSlot = (id: string) => "mistake/" + id;
+
+// 只用于检测录制期间另一端是否修订了改法。私人的错句文字不出现在地址、存储键或请求头。
+export async function correctionRevision(text: string) {
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(hash), (n) => n.toString(16).padStart(2, "0")).join("");
+}

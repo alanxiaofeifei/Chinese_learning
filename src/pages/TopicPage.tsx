@@ -1,3 +1,5 @@
+import { ExampleAudio } from "../components/ExampleAudio.tsx";
+import { phraseSlot } from "../../shared/voice.ts";
 import { CheckTopic, FlagLine } from "../components/FlagLine.tsx";
 import { LessonTitle } from "../components/LessonTitle.tsx";
 import { Link, useParams } from "react-router";
@@ -68,6 +70,7 @@ export function TopicPage() {
           <li key={p.zh}>
             <PhraseText phrase={p} />
             <FlagLine topic={topic} lineKey={"phrase-" + i} />
+            <ExampleAudio text={p.zh} slot={phraseSlot(topic.id, p.zh)} />
           </li>
         ))}
       </ul>

@@ -1,5 +1,6 @@
 import { Voice } from "../components/Voice.tsx";
-import { homeworkSlot } from "../../shared/voice.ts";
+import { ExampleAudio } from "../components/ExampleAudio.tsx";
+import { homeworkSlot, phraseSlot } from "../../shared/voice.ts";
 import { LearnerProgress } from "../components/LearnerProgress.tsx";
 import { FlagLine } from "../components/FlagLine.tsx";
 import { LessonTitle } from "../components/LessonTitle.tsx";
@@ -280,6 +281,7 @@ function Recap({ snap, session, topic, autoPlay }: {
               <li key={p.zh}>
                 <PhraseText phrase={p} />
                 <FlagLine topic={topic} lineKey={"phrase-" + topic.phrases.indexOf(p)} />
+                <ExampleAudio text={p.zh} slot={phraseSlot(topic.id, p.zh)} />
               </li>
             ))}
           </ul>
