@@ -1,0 +1,92 @@
+import { expect, test, type Page } from "@playwright/test";
+import { TOPICS } from "../../content/index.ts";
+
+const topic = TOPICS[0]!;
+const session = (n: number, done: boolean) => {
+  const day = "2026-09-" + String(n).padStart(2, "0");
+  return {
+    id: String(n), topicId: topic.id, heldOn: day,
+    startedAt: day + "T11:00:00Z", finishedAt: done ? day + "T12:00:00Z" : null,
+    phrasesUsed: [], reviewsCleared: true, feedback: "",
+  };
+};
+
+// 固定前后两场的时间，模拟网络错误时也不碰开发库。
+async function setup(page: Page, sessions = [session(1, false)]) {
+  await page.route("**/api/state", (route) => route.fulfill({
+    json: { role: "coach", sessions, mistakes: [], reviewCount: 0, today: "2026-09-10" },
+  }));
+  await page.goto("/session/1");
+}
+
+test("P1 老朋友只属于第十场，不能出现在第一场", async ({ page }) => {
+  await setup(page, Array.from({ length: 10 }, (_, i) => session(10 - i, true)));
+  await expect(page.locator(".recap")).toBeVisible();
+  await expect(page.locator(".recap")).not.toContainText("老朋友");
+  await expect(page.locator(".new-badges")).toContainText("第一盏灯");
+  await page.goto("/session/10");
+  await expect(page.locator(".new-badges")).toContainText("老朋友");
+});
+
+test("P2 没交的反馈切换步骤和刷新都还在", async ({ page }) => {
+  await setup(page);
+  const finish = page.locator(".steps button").last();
+  await finish.click();
+  await page.locator("#feedback").fill("今天的例子很具体");
+  await page.locator(".steps button").first().click();
+  await finish.click();
+  await expect(page.locator("#feedback")).toHaveValue("今天的例子很具体");
+  await page.reload();
+  await expect(page.locator("#feedback")).toHaveValue("今天的例子很具体");
+});
+
+test("P3 刷新后接着聊第二个问题，换场不会带过去", async ({ page }) => {
+  await setup(page);
+  await page.locator(".steps button").nth(1).click();
+  await page.getByText("下一个问题", { exact: true }).click();
+  await expect(page.locator(".opener")).toContainText("问题 2 /");
+  await page.reload();
+  await expect(page.locator(".opener")).toBeVisible();
+  await expect(page.locator(".opener")).toContainText("问题 2 /");
+  await page.route("**/api/state", (route) => route.fulfill({
+    json: { role: "coach", sessions: [session(2, false)], mistakes: [], reviewCount: 0, today: "2026-09-10" },
+  }));
+  await page.goto("/session/2");
+  await expect(page.locator(".steps button").first()).toHaveAttribute("aria-current", "step");
+  await page.locator(".steps button").nth(1).click();
+  await expect(page.locator(".opener")).toContainText("问题 1 /");
+});
+
+test("P4 保存断网后取消勾选，并告知原因", async ({ page }) => {
+  await setup(page);
+  await page.route("**/api/sessions/1", (route) => route.abort());
+  await page.locator(".steps button").nth(1).click();
+  const box = page.locator(".phrase-checks input").first();
+  await box.click();
+  await expect(page.getByRole("alert")).toContainText("网络断了");
+  await expect(box).not.toBeChecked();
+});
+
+test("P4 连勾两句时第一句失败不会随第二句一起写回", async ({ page }) => {
+  await setup(page);
+  const writes: string[][] = [];
+  let release: () => void;
+  const pending = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/api/sessions/1", async (route) => {
+    writes.push(route.request().postDataJSON().phrasesUsed);
+    if (writes.length === 1) {
+      await pending;
+      return route.fulfill({ status: 503, json: { error: "暂时不能保存" } });
+    }
+    await route.fulfill({ json: { ok: true } });
+  });
+  await page.locator(".steps button").nth(1).click();
+  const boxes = page.locator(".phrase-checks input");
+  await boxes.first().click();
+  await boxes.nth(1).click();
+  await expect(boxes.nth(1)).toBeChecked();
+  release!();
+  await expect.poll(() => writes).toEqual([[topic.phrases[0]!.zh], [topic.phrases[1]!.zh]]);
+  await expect(boxes.first()).not.toBeChecked();
+  await expect(boxes.nth(1)).toBeChecked();
+});
