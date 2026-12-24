@@ -3,7 +3,7 @@ import { LearnerProgress } from "../components/LearnerProgress.tsx";
 import { LessonTitle } from "../components/LessonTitle.tsx";
 import { Link } from "react-router";
 import { TOPICS, topicById } from "../../content/index.ts";
-import { isDue } from "../../shared/review.ts";
+import { reviewQueue } from "../../shared/review.ts";
 import { recommendTopic, WEEKLY_GOAL, weekProgress } from "../../shared/rewards.ts";
 import type { Snapshot } from "../../shared/types.ts";
 import { MistakeForm } from "../components/MistakeForm.tsx";
@@ -16,7 +16,7 @@ export function TonightPage({ snap }: { snap: Snapshot }) {
   const active = snap.sessions.find((s) => !s.finishedAt);
   const topic = active ? topicById.get(active.topicId) : recommendTopic(TOPICS, snap.sessions);
   const last = snap.sessions.find((s) => s.finishedAt);
-  const due = snap.mistakes.filter((m) => isDue(m.dueOn, snap.today)).length;
+  const due = snap.role === "learner" ? reviewQueue(snap).length : 0;
   const doneToday = last?.heldOn === snap.today;
   const week = weekProgress(snap.sessions, snap.today);
 
@@ -74,10 +74,12 @@ export function TonightPage({ snap }: { snap: Snapshot }) {
           <h2>复习</h2>
           {due > 0 ? (
             <p>
-              <Link to="/mistakes">{due} 句到期了，现在复习</Link>
+              <Link to="/mistakes">{due} 句到期了，现在复习
+                <Gloss line={{ en: due + " to review", vi: "Ôn " + due + " câu" }} />
+              </Link>
             </p>
           ) : (
-            <p>今天没有到期的错句。</p>
+            <p>今天没有要复习的句子了。<Gloss line={{ en: "All done for today.", vi: "Hôm nay không còn câu nào cần ôn." }} /></p>
           )}
         </section>}
 

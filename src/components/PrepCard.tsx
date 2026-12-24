@@ -13,7 +13,7 @@ export function PrepCard({ snap, last }: { snap: Snapshot; last?: Session }) {
         <h2 id="prep-heading">今晚备课</h2>
         {plan.dueCount ? (
           <Link to="/mistakes">{plan.dueCount} 句到期了，去复习 →</Link>
-        ) : <span className="muted">今天没有到期的句子</span>}
+        ) : <span className="muted">今天没有要复习的句子了</span>}
       </div>
       <div className="prep-grid">
         <div>

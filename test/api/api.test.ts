@@ -112,6 +112,67 @@ describe("一晚的流程", () => {
     expect((await call("POST", `/sessions/${id}/finish`, {}, coach)).status).toBe(404);
   });
 
+  it("带走最多三句真目标句，保存失败不收工，隔天可评分和撤销且不算错句", async () => {
+    const path = "/sessions/" + (await (await call("POST", "/sessions", { topicId: topic.id }, coach)).json<{ id: string }>()).id;
+    const phrases = topic.phrases.map((p) => p.zh);
+    for (const takeaways of [phrases.slice(0, 4), [phrases[0], phrases[0]], ["其他话题的句子"], 3, [null]]) {
+      expect((await call("POST", path + "/finish", { takeaways }, coach)).status).toBe(400);
+    }
+    expect((await state(coach)).sessions[0]?.finishedAt).toBeNull();
+    expect((await state(coach)).takeaways).toHaveLength(0);
+    const selected = phrases.slice(0, 3);
+    expect((await call("POST", path + "/finish", { takeaways: selected }, learner)).status).toBe(403);
+    expect((await call("POST", path + "/finish", { takeaways: selected }, coach)).status).toBe(200);
+    expect((await call("POST", path + "/finish", { takeaways: [phrases[3]] }, coach)).status).toBe(404);
+    const snap = await state(learner);
+    expect(snap.sessions[0]?.takeaways).toEqual(selected);
+    expect(snap.mistakes).toEqual([]);
+    expect(snap.takeaways).toHaveLength(3);
+    const card = snap.takeaways![0]!;
+    expect(selected).toContain(card.better);
+    expect(card).toMatchObject({ targetTopicId: topic.id, dueOn: addDays(snap.today, 1), box: 0 });
+    const url = "/mistakes/" + card.id;
+    expect((await call("PUT", url, mistake, coach)).status).toBe(404);
+    expect((await call("POST", url + "/relapse", {}, coach)).status).toBe(404);
+    expect((await call("DELETE", url, undefined, coach)).status).toBe(404);
+    expect((await call("POST", url + "/review", { rating: "good" }, learner)).status).toBe(409);
+    await env.DB.prepare("UPDATE mistakes SET due_on = '2020-01-01' WHERE id = ?").bind(card.id).run();
+    const rate = () => call("POST", url + "/review", { rating: "good" }, learner);
+    const { id } = await (await rate()).json<{ id: string }>();
+    expect((await state(coach)).takeaways?.find((m) => m.id === card.id)?.box).toBe(1);
+    expect((await call("POST", "/reviews/" + id + "/undo", {}, learner)).status).toBe(200);
+    expect((await state(coach)).takeaways?.find((m) => m.id === card.id)?.box).toBe(0);
+    await rate();
+    const next = await (await call("POST", "/sessions", { topicId: topic.id }, coach)).json<{ id: string }>();
+    expect((await call("POST", "/sessions/" + next.id + "/finish", { takeaways: selected }, coach)).status).toBe(200);
+    const after = await state(coach);
+    expect(after.takeaways).toHaveLength(3);
+    expect(after.takeaways?.find((m) => m.id === card.id)?.box).toBe(1);
+  });
+
+  it("两端合计每天最多 15 句，第十六次被拒绝，撤销能重评，完成当日份额就有温故星", async () => {
+    const path = "/sessions/" + (await (await call("POST", "/sessions", { topicId: topic.id }, coach)).json<{ id: string }>()).id;
+    const day = (await state(coach)).today;
+    await env.DB.batch(Array.from({ length: 16 }, (_, i) => env.DB.prepare(
+      "INSERT INTO mistakes (id,said,better,kind,created_at,created_on,due_on,target_topic_id) VALUES (?,?,?,'natural',?,?,?,?)",
+    ).bind("c" + i, "演示", i ? "示例" + i : topic.phrases[0]!.zh, day + "T01:00:00Z", day, day, i ? null : topic.id)));
+    const rate = (i: number) => call("POST", "/mistakes/c" + i + "/review", { rating: "good" }, i % 2 ? coach : learner);
+    for (let i = 0; i < 14; i++) expect((await rate(i)).status).toBe(200);
+    const results = await Promise.all([rate(14), rate(15)]);
+    expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+    const full = await state(coach);
+    expect(full.reviewCount).toBe(15);
+    const last = full.reviews[0]!;
+    const who = last.ratedBy === "coach" ? coach : learner;
+    expect((await call("POST", "/reviews/" + last.id + "/undo", {}, who)).status).toBe(200);
+    expect((await state(learner)).reviewCount).toBe(14);
+    const undone = last.mistakeId === "c15" ? 15 : 14;
+    expect((await rate(undone)).status).toBe(200);
+    expect((await rate(29 - undone)).status).toBe(409);
+    expect((await call("POST", path + "/finish", {}, coach)).status).toBe(200);
+    expect((await state(learner)).sessions[0]?.reviewsCleared).toBe(true);
+  });
+
   it("P6 教练可修订收工反馈、听感和目标句，删除前需要确认并保留错句", async () => {
     const { id } = await (await call("POST", "/sessions", { topicId: topic.id }, coach)).json<{ id: string }>();
     await call("POST", "/mistakes", mistake, coach);

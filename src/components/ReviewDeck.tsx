@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { isDue } from "../../shared/review.ts";
+import { topicById } from "../../content/index.ts";
+import { DAILY_LIMIT, reviewQueue } from "../../shared/review.ts";
 import { MISTAKE_KINDS, type Mistake, type Rating } from "../../shared/types.ts";
 import { api } from "../api.ts";
 import { useData } from "../data.tsx";
@@ -23,7 +24,7 @@ export function ReviewDeck() {
   const [busy, setBusy] = useState(false);
   const [outgoing, setOutgoing] = useState<Outgoing>();
   if (!snap) return null;
-  const due = snap.mistakes.filter((m) => isDue(m.dueOn, snap.today));
+  const due = reviewQueue(snap);
   const current = due[0];
   const id = snap.undoReviewId;
 
@@ -45,8 +46,8 @@ export function ReviewDeck() {
         {outgoing && (
           <div className={"outgoing " + outgoing.rating} aria-hidden="true" inert key={outgoing.mistake.id}
             onAnimationEnd={() => setOutgoing(undefined)}>
-            <p className="muted">还剩 {outgoing.left} 句 · {MISTAKE_KINDS[outgoing.mistake.kind]}</p>
-            <p className="review-said">“{outgoing.mistake.said}”</p>
+            <p className="muted">还剩 {outgoing.left} 句 · {outgoing.mistake.targetTopicId ? "目标句" : MISTAKE_KINDS[outgoing.mistake.kind]}</p>
+            <p className={outgoing.mistake.targetTopicId ? "review-said review-prompt" : "review-said"}>“{outgoing.mistake.said}”</p>
             <p className="outgoing-answer"><Zh>{outgoing.mistake.better}</Zh></p>
             {outgoing.mistake.note && <p className="note">{outgoing.mistake.note}</p>}
             <p className="outcome">
@@ -55,7 +56,11 @@ export function ReviewDeck() {
           </div>
         )}
       </div>
-      {!current && <p className="empty">今天没有要复习的错句，温故星到手。</p>}
+      {!current && (
+        <p className="empty">今天的复习完成了，温故星到手。
+          <Gloss line={{ en: "All done for today. Review star earned!", vi: "Đã ôn xong hôm nay và nhận sao ôn tập!" }} />
+        </p>
+      )}
       {id && (
         <div className="undo">
           <button type="button" className="link" disabled={busy} onClick={undo}>撤销刚才的评分</button>
@@ -72,6 +77,7 @@ function ReviewCard({ mistake: m, left, leave }: {
   leave: (card: Outgoing) => void;
 }) {
   const { act } = useData();
+  const phrase = m.targetTopicId && topicById.get(m.targetTopicId)?.phrases.find((p) => p.zh === m.better);
   const [shown, setShown] = useState(false);
   const [saving, setSaving] = useState(false);
   const answer = useRef<HTMLParagraphElement>(null);
@@ -88,11 +94,25 @@ function ReviewCard({ mistake: m, left, leave }: {
 
   return (
     <article className={shown ? "review-card revealed" : "review-card"}>
-      <p className="muted">还剩 {left} 句 · {MISTAKE_KINDS[m.kind]}</p>
-      <p className="review-said">“{m.said}”</p>
+      <p className="muted">今天还剩 {left} 句 · {phrase ? "目标句" : MISTAKE_KINDS[m.kind]}
+        <Gloss line={{
+          en: (phrase ? "Target phrase · " : "") + left + " left today, up to " + DAILY_LIMIT + " a day",
+          vi: (phrase ? "Câu mẫu · " : "") + "Hôm nay còn " + left + " câu, tối đa " + DAILY_LIMIT + " câu mỗi ngày",
+        }} />
+      </p>
+      {phrase ? (
+        <p className="review-said review-prompt">
+          <span lang="vi">{phrase.vi}</span>
+          <span lang="en">{phrase.en}</span>
+        </p>
+      ) : <p className="review-said">“{m.said}”</p>}
       <div className="card-faces">
         <div inert={shown} aria-hidden={shown}>
-          <p>换成地道的说法，大声说出来，再看答案。</p>
+          {phrase ? (
+            <p>用中文怎么说？先说一遍，再看答案。
+              <Gloss line={{ en: "Say it in Chinese before checking.", vi: "Hãy nói bằng tiếng Trung trước khi xem đáp án." }} />
+            </p>
+          ) : <p>换成地道的说法，大声说出来，再看答案。</p>}
           <button type="button" className="primary" onClick={() => setShown(true)}>看答案</button>
         </div>
         <div inert={!shown} aria-hidden={!shown}>

@@ -8,6 +8,7 @@ interface SessionRow {
   started_at: string;
   finished_at: string | null;
   phrases_used: string;
+  takeaways: string | null;
   reviews_cleared: number;
   feedback: string;
   guess: Session["guess"];
@@ -16,6 +17,7 @@ interface SessionRow {
 interface MistakeRow {
   id: string;
   session_id: string | null;
+  target_topic_id: string | null;
   said: string;
   better: string;
   kind: MistakeKind;
@@ -33,6 +35,7 @@ const toSession = (r: SessionRow): Session => ({
   startedAt: r.started_at,
   finishedAt: r.finished_at,
   phrasesUsed: JSON.parse(r.phrases_used),
+  takeaways: r.takeaways ? JSON.parse(r.takeaways) : [],
   reviewsCleared: r.reviews_cleared === 1,
   feedback: r.feedback,
   guess: r.guess,
@@ -41,6 +44,7 @@ const toSession = (r: SessionRow): Session => ({
 const toMistake = (r: MistakeRow): Mistake => ({
   id: r.id,
   sessionId: r.session_id,
+  targetTopicId: r.target_topic_id ?? undefined,
   said: r.said,
   better: r.better,
   kind: r.kind,
@@ -63,9 +67,11 @@ export async function loadAll(db: D1Database, role: Role, today: string) {
       FROM mistakes WHERE deleted_at IS NOT NULL`),
     undoable(db, role, today),
   ]);
+  const cards = (mistakes!.results as MistakeRow[]).map(toMistake);
   return {
     sessions: (sessions!.results as SessionRow[]).map(toSession),
-    mistakes: (mistakes!.results as MistakeRow[]).map(toMistake),
+    mistakes: cards.filter((m) => !m.targetTopicId),
+    takeaways: cards.filter((m) => m.targetTopicId),
     reviewCount: reviews!.results.length,
     undoReviewId: (undo!.results as { id: string }[])[0]?.id ?? null,
     reviews: reviews!.results as Review[],

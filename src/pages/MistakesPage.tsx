@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { talkTime } from "../../shared/stats.ts";
+import { Gloss } from "../components/Zh.tsx";
 import { isDue, MASTERED } from "../../shared/review.ts";
 import { MISTAKE_KINDS, type MistakeKind, type Snapshot } from "../../shared/types.ts";
 import { MistakeCard } from "../components/MistakeCard.tsx";
@@ -10,6 +12,7 @@ export function MistakesPage({ snap }: { snap: Snapshot }) {
   // 到期的先不列出来，不然复习卡片的答案就在下面。
   const listed = snap.mistakes.filter((m) => !isDue(m.dueOn, snap.today));
   const due = snap.mistakes.length - listed.length;
+  const { minutes } = talkTime(snap.sessions.filter((s) => s.finishedAt));
   const kinds = (Object.keys(MISTAKE_KINDS) as MistakeKind[]).filter((k) => listed.some((m) => m.kind === k));
   // 筛选的类型可能刚好删空了，那就当没筛选。
   const active = kind !== "all" && kinds.includes(kind) ? kind : "all";
@@ -24,7 +27,12 @@ export function MistakesPage({ snap }: { snap: Snapshot }) {
       <h2>
         全部 {snap.mistakes.length} 句，已掌握 {mastered} 句
       </h2>
-      {due > 0 && <p className="muted">到期的 {due} 句复习完，才会出现在下面。</p>}
+      <p className="muted review-summary">累计聊了 {minutes} 分钟。{due > 0 && "要复习的错句暂时收起，以免看到答案。"}
+        <Gloss line={{
+          en: minutes + " min in all. Notes due for review are hidden to keep the answers out of sight.",
+          vi: "Tổng cộng " + minutes + " phút. Các câu đến hạn ôn được ẩn để bạn không nhìn thấy đáp án.",
+        }} />
+      </p>
       {kinds.length > 1 && (
         <div className="chips" role="group" aria-label="按类型筛选">
           {(["all", ...kinds] as const).map((k) => (

@@ -1,3 +1,4 @@
+import { reviewQueue } from "../../shared/review.ts";
 import { demoState } from "../demo-state.mjs";
 import { describe, expect, it } from "vitest";
 import { weeklyNote, percentage, nextTip, preparation, fixedDates, recentFocus, statistics } from "../../shared/stats.ts";
@@ -186,5 +187,46 @@ describe("每周小结", () => {
     const note = weeklyNote(snap, statistics(snap).weeks.at(-1)!);
     expect(note.choices.map((c) => c.zh)).toEqual(["乙", "丙", "甲"]);
     expect(note.focus).toEqual([]);
+  });
+});
+
+describe("错句和目标句的当天份额", () => {
+  const target = { ...mistake("t", "natural"), targetTopicId: "how-was-today" };
+  const snap: Snapshot = {
+    ...base, takeaways: [target],
+    mistakes: Array.from({ length: 20 }, (_, i) => mistake("m" + i, "order")),
+    relapses: [relapse("m19", today)],
+  };
+  it("不受先后进入课堂或错句本的影响，已评的和剩下的合计最多 15 句", () => {
+    expect(reviewQueue(snap)).toHaveLength(15);
+    expect(reviewQueue(snap).slice(0, 2).map((m) => m.id)).toEqual(["m19", "t"]);
+    const reviews = Array.from({ length: 16 }, (_, i) => review("x" + i, today));
+    expect(reviewQueue({ ...snap, reviews: reviews.slice(0, 14) })).toHaveLength(1);
+    expect(reviewQueue({ ...snap, reviews: reviews.slice(0, 15) })).toEqual([]);
+    expect(reviewQueue({ ...snap, reviews })).toEqual([]);
+    expect(reviewQueue({ ...snap, reviews, today: "2027-01-04" })).toHaveLength(15);
+  });
+  it("复发很多时仍会安排等得最久的错句，连着翻卡不会反复预留名额", () => {
+    const busy: Snapshot = {
+      ...snap, relapses: snap.mistakes.map((m) => relapse(m.id, today)),
+      mistakes: [...snap.mistakes, { ...mistake("old", "tone"), dueOn: "2026-09-02" }],
+    };
+    const queue = reviewQueue(busy);
+    expect(queue).toHaveLength(15);
+    expect(queue[3]?.id).toBe("t");
+    expect(queue[4]?.id).toBe("old");
+    const done = queue.slice(0, 4).map((m) => review(m.id, today));
+    const left = reviewQueue({
+      ...busy, reviews: done, takeaways: [],
+      mistakes: busy.mistakes.filter((m) => !done.some((r) => r.mistakeId === m.id)),
+    });
+    expect(left.map((m) => m.id)).toEqual(queue.slice(4).map((m) => m.id));
+  });
+  it("目标句评分计入一次过，不计入错句、真改了和最近的关注类型", () => {
+    const result = statistics({
+      ...base, takeaways: [target], reviews: [review(target.id, "2026-11-03"), review("x", today)],
+    });
+    expect(result).toMatchObject({ total: 0, fixed: 0, recent: { count: 0 }, byKind: [] });
+    expect(result.weeks[0]).toMatchObject({ ratings: 1, good: 1 });
   });
 });

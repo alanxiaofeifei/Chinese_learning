@@ -8,6 +8,7 @@ import { PHRASES_FOR_STAR } from "../../shared/rewards.ts";
 import type { Session, Snapshot } from "../../shared/types.ts";
 import { api } from "../api.ts";
 import { Celebration } from "../components/Celebration.tsx";
+import { Takeaways } from "../components/Takeaways.tsx";
 import { GuessField, GuessResult } from "../components/GuessField.tsx";
 import { MistakeCard } from "../components/MistakeCard.tsx";
 import { LessonNotes } from "../components/LessonNotes.tsx";
@@ -95,6 +96,7 @@ function Live({ snap, session, topic }: { snap: Snapshot; session: Session; topi
         )}
         {step === "finish" && <Finish session={session} topic={topic} coach={coach} feedback={feedback}
           setFeedback={(feedback) => update({ feedback })} saving={phrases.saving}
+          takeaways={draft.takeaways} setTakeaways={(takeaways) => update({ takeaways })}
           guess={draft.guess} setGuess={(guess) => update({ guess })} />}
       </div>
 
@@ -196,7 +198,8 @@ function Talk({ topic, coach, index, setIndex, phrases }: {
   );
 }
 
-function Finish({ session, topic, coach, feedback, setFeedback, saving, guess, setGuess }: {
+function Finish({ session, topic, coach, feedback, setFeedback, saving, guess, setGuess, takeaways, setTakeaways }: {
+  takeaways: string[]; setTakeaways: (phrases: string[]) => void;
   session: Session; topic: Topic; coach: boolean;
   guess: Session["guess"]; setGuess: (value: Session["guess"]) => void;
   feedback: string; setFeedback: (value: string) => void; saving: boolean;
@@ -207,7 +210,7 @@ function Finish({ session, topic, coach, feedback, setFeedback, saving, guess, s
 
   async function finish() {
     setBusy(true);
-    await act(() => api("POST", `/sessions/${session.id}/finish`, { feedback, guess }));
+    await act(() => api("POST", `/sessions/${session.id}/finish`, { feedback, guess, takeaways }));
     setBusy(false);
   }
 
@@ -228,6 +231,7 @@ function Finish({ session, topic, coach, feedback, setFeedback, saving, guess, s
           <GuessField value={guess} onChange={setGuess} />
           <label htmlFor="feedback">今晚的反馈：一个进步，一个下次注意的</label>
           <textarea id="feedback" rows={3} maxLength={500} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="“总算”用得很自然。下次注意：时间放在动词前面。" />
+          <Takeaways topic={topic} selected={takeaways} onChange={setTakeaways} />
           <div className="row">
             <button type="button" className="primary" disabled={busy || saving} onClick={finish}>
               收工，看星星
@@ -257,6 +261,16 @@ function Recap({ snap, session, topic, autoPlay }: {
       <Celebration session={session} topic={topic} snap={snap} autoPlay={autoPlay} />
       {snap.role === "coach" && <RecapEditor key={session.id} session={session} topic={topic} snap={snap} />}
       <GuessResult value={session.guess} />
+      {!!session.takeaways?.length && (
+        <section className="recap-takeaways">
+          <h2>今晚带走的句子<Gloss line={{ en: "Phrases to keep", vi: "Những câu để ôn lại" }} /></h2>
+          <ul>
+            {topic.phrases.filter((p) => session.takeaways!.includes(p.zh)).map((p) => (
+              <li key={p.zh}><PhraseText phrase={p} /></li>
+            ))}
+          </ul>
+        </section>
+      )}
       {session.feedback && (
         <>
           <h2>教练的反馈</h2>
