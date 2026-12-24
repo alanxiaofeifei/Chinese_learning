@@ -5,6 +5,7 @@ import { isDue, MASTERED } from "../../shared/review.ts";
 import { MISTAKE_KINDS, type MistakeKind, type Snapshot } from "../../shared/types.ts";
 import { MistakeCard } from "../components/MistakeCard.tsx";
 import { MistakeForm } from "../components/MistakeForm.tsx";
+import { Drill } from "../components/Drill.tsx";
 import { ReviewDeck } from "../components/ReviewDeck.tsx";
 
 export function MistakesPage({ snap }: { snap: Snapshot }) {
@@ -23,6 +24,7 @@ export function MistakesPage({ snap }: { snap: Snapshot }) {
     <>
       <h1>错句本</h1>
       <ReviewDeck />
+      <Drill snap={snap} />
 
       <h2>
         全部 {snap.mistakes.length} 句，已掌握 {mastered} 句
