@@ -1,3 +1,4 @@
+import { MonthlyVoice } from "../components/MonthlyVoice.tsx";
 import { Link } from "react-router";
 import { TOPICS, topicById } from "../../content/index.ts";
 import { statistics } from "../../shared/stats.ts";
@@ -22,6 +23,7 @@ export function GrowthPage({ snap }: { snap: Snapshot }) {
       {snap.role === "coach" && <p className="muted">文件含两个人的学习记录，请保存在私人设备上。</p>}
       <Overview stats={stats} />
       <WeeklyNote snap={snap} weeks={stats.weeks} />
+      <MonthlyVoice snap={snap} />
       <GrowthCharts stats={stats} />
 
       <h2>徽章</h2>

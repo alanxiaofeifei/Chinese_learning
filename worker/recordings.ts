@@ -2,7 +2,7 @@ import { topicById } from "../content/index.ts";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { localDate } from "../shared/date.ts";
-import { CONSENT_VERSION, correctionRevision, MAX_SECONDS, MAX_VOICE_BYTES, phraseSlot, voiceDuration } from "../shared/voice.ts";
+import { CONSENT_VERSION, correctionRevision, MAX_SECONDS, MAX_VOICE_BYTES, monthlySlot, phraseSlot, voiceDuration } from "../shared/voice.ts";
 import type { AppEnv } from "./auth.ts";
 
 export const recordings = new Hono<AppEnv>();
@@ -11,6 +11,10 @@ const VOICE_QUOTA = 4_000_000_000;
 const objectKey = (id: string) => "private/" + id + ".wav";
 
 async function targetFor(slot: string, env: Env) {
+  const current = localDate(new Date(), env.APP_TIMEZONE).slice(0, 7);
+  if (slot === monthlySlot(current)) {
+    return { owner: "learner", seconds: 120, check: "? = 1", values: [1] };
+  }
   const phrase = /^phrase\/([0-9a-z-]+)\//.exec(slot);
   if (phrase && topicById.get(phrase[1]!)?.phrases.some((p) => phraseSlot(phrase[1]!, p.zh) === slot)) {
     return { owner: "coach", seconds: MAX_SECONDS, check: "? = 1", values: [1] };

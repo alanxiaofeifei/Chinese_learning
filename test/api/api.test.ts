@@ -1,4 +1,4 @@
-import { CONSENT_VERSION, correctionRevision, headerFor, homeworkSlot, mistakeSlot, phraseSlot, VOICE_RATE, WAV_HEADER } from "../../shared/voice.ts";
+import { CONSENT_VERSION, correctionRevision, headerFor, homeworkSlot, mistakeSlot, monthlySlot, phraseSlot, VOICE_RATE, WAV_HEADER } from "../../shared/voice.ts";
 import { applyD1Migrations } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -564,5 +564,32 @@ describe("教练的真人示范", () => {
     expect((await call("DELETE", path, undefined, coach)).status).toBe(200);
     expect((await send(coach)).status).toBe(400);
     expect((await state(learner)).recordings).toEqual([]);
+  });
+});
+
+describe("每月同题独白", () => {
+  it("只允许学员记录课堂时区的本月，最长两分钟，重录不影响上月", async () => {
+    const month = (await state(learner)).today.slice(0, 7);
+    const previous = addDays(month + "-01", -1).slice(0, 7);
+    const earlier = monthlySlot(previous);
+    const current = monthlySlot(month);
+    expect((await sendVoice(earlier, learner)).status).toBe(400);
+    expect((await sendVoice(monthlySlot("2099-12"), learner)).status).toBe(400);
+    expect((await sendVoice(current, coach)).status).toBe(403);
+    expect((await sendVoice(current, learner, "", silence(121))).status).toBe(400);
+    const old = crypto.randomUUID();
+    await env.DB.prepare("INSERT INTO recordings VALUES (?, ?, 'learner', 'ready', 32044, 1000, ?, ?)")
+      .bind(old, earlier, previous + "-01", previous + "-01T05:00:00Z").run();
+    await env.VOICES.put("private/" + old + ".wav", silence());
+    const fresh = await sendVoice(current, learner, "", silence(120));
+    expect(fresh.status).toBe(201);
+    const id = (await fresh.json<{ id: string }>()).id;
+    const records = (await state(coach)).recordings!;
+    expect(records).toMatchObject([{ slot: current, durationMs: 120000 }, { slot: earlier }]);
+    expect((await sendVoice(earlier, learner, old)).status).toBe(400);
+    expect((await sendVoice(current, learner, id)).status).toBe(201);
+    expect((await call("GET", "/recordings/" + old, undefined, coach)).status).toBe(200);
+    expect((await call("DELETE", "/recordings/" + old, undefined, learner)).status).toBe(200);
+    expect((await state(coach)).recordings).toHaveLength(1);
   });
 });

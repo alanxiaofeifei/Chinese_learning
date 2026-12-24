@@ -16,6 +16,7 @@ interface Props {
   seconds: number;
   label: Line;
   correction?: string;
+  canRecord?: boolean;
   reference: string;
 }
 
@@ -41,7 +42,7 @@ export function Voice(props: Props) {
   return <VoiceControl key={props.slot} {...props} />;
 }
 
-function VoiceControl({ owner, slot, reference, seconds: limit, label, correction }: Props) {
+function VoiceControl({ owner, slot, reference, seconds: limit, label, correction, canRecord = true }: Props) {
   const { snap, act } = useData();
   const [busy, setBusy] = useState(false);
   const mic = useRecorder(owner, limit);
@@ -70,7 +71,10 @@ function VoiceControl({ owner, slot, reference, seconds: limit, label, correctio
   }
 
   async function remove() {
-    if (!record || busy || !window.confirm("从存储中永久删除这条录音？\nPermanently delete this recording?\nXóa vĩnh viễn bản ghi này?")) return;
+    if (!record || busy) return;
+    const warning = canRecord ? "" : "\n往月不能补录。\nYou can’t record for a past month again.\nKhông thể thu lại cho tháng đã qua.";
+    if (!window.confirm(record.recordedOn + " · " + name +
+      "\n从存储中永久删除这条录音？\nPermanently delete this recording?\nXóa vĩnh viễn bản ghi này?" + warning)) return;
     setBusy(true);
     const ok = await act(() => api("DELETE", "/recordings/" + record.id));
     setMessage(ok ? "deleted" : "removeFailed");
@@ -93,15 +97,16 @@ function VoiceControl({ owner, slot, reference, seconds: limit, label, correctio
           )}
           {mine && (
             <div className="row">
-              <button type="button" disabled={busy} onClick={() => mic.request(previous)}>
+              {canRecord && <button type="button" disabled={busy} onClick={() => mic.request(previous)}>
                 <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8">
                   <rect x="9" y="2" width="6" height="13" rx="3" />
                   <path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" />
                 </svg>
                 {record ? "重录 · Redo · Thu lại" : "录音 · Record · Thu âm"}
                 {" · " + clockLabel(limit)}
-              </button>
-              {record && <button type="button" className="link danger" disabled={busy} onClick={remove}>
+              </button>}
+              {record && <button type="button" className="link danger" disabled={busy} onClick={remove}
+                aria-label={"删除录音 · Delete recording · Xóa bản ghi · " + record.recordedOn}>
                 删除录音 · Delete recording · Xóa bản ghi
               </button>}
             </div>
