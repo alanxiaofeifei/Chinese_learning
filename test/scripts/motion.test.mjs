@@ -21,3 +21,12 @@ test("动效只变更合成层的位移、缩放和透明度", () => {
     }
   }
 });
+
+test("最后一颗星到位再发徽章，徽章到位再亮窗，全程不超过两秒半", () => {
+  const stars = duration("start-delay") + 2 * duration("award-gap") + duration("star-time");
+  const badges = duration("medal-start") + duration("star-time");
+  const end = duration("window-start") + duration("pulse-time");
+  assert.ok(stars <= duration("medal-start"));
+  assert.ok(badges <= duration("window-start"));
+  assert.ok(end <= 2500);
+});

@@ -38,6 +38,8 @@ npm run check
 - `npm run seed` 在本地 D1 中加入三个月的编造数据，包含忙周、空周、两种身份的复习和复发。再次运行会保留现有演示记录。拒绝远程变量、目标 ID 和额外命令行参数。
 - `npx playwright install chromium` 后运行 `npm run e2e`。使用仓库示例里的本地口令，测试数据库在 `.cloudflare/browser`，每次运行都会重新填充，与开发库 `.cloudflare/state` 分开。也可用 `CHROMIUM_PATH` 指定本地 Chromium。
 - 浏览器用例包括手机学员复习和权限、教练完整四步、回顾、断网和刷新。CI 在发布前运行，不上传数据库、浏览器存储或测试产物。
+- CI 同时执行 `REDUCED_MOTION=1 npm run e2e`。模拟不支持页面过渡的浏览器、断网重试、关闭动效、跳过和重看，确认操作都可继续。
+- 先运行 `npm run build`，再用 `node scripts/size.mjs` 统计入口和预加载脚本的 gzip 大小，用 `npm run measure:celebration` 复测收工动效。后者只读取本地生产构建，用虚构场次拦截全部请求。Chromium 在电脑和深色手机视口各降速 4 倍，按动画事件从首星亮起量到窗格光圈结束，检查超过 50 毫秒的长任务和布局偏移。
 
 ## 备份和本地恢复
 

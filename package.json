@@ -14,6 +14,7 @@
     "restore": "node scripts/restore.mjs",
     "seed": "node scripts/seed.mjs",
     "e2e": "playwright test",
+    "measure:celebration": "node scripts/measure-celebration.mjs",
     "check": "npm run typecheck && npm run lint && npm test",
     "typecheck": "cf workers types && tsc -b",
     "lint": "oxlint --deny-warnings",
