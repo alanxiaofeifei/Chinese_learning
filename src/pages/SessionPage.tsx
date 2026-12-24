@@ -231,7 +231,7 @@ function Recap({ snap, session, topic }: { snap: Snapshot; session: Session; top
       <h1>{stars.length === 3 ? "三颗星，满分！" : `今晚拿了 ${stars.length} 颗星`}</h1>
       <ul className="star-list">
         {(Object.keys(STARS) as StarKind[]).map((k, i) => (
-          <li key={k} className={stars.includes(k) ? "on" : ""} style={{ animationDelay: `${i * 180}ms` }}>
+          <li key={k} className={stars.includes(k) ? "on" : ""} style={{ animationDelay: `calc(var(--star-gap) * ${i})` }}>
             <span aria-hidden="true">★</span>
             <strong>{STARS[k].name}</strong>
             <span>
