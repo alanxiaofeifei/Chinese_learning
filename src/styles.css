@@ -460,6 +460,7 @@ h1 .zh-ruby rt {
   color: var(--dusk-soft);
 }
 .window-title {
+  text-wrap: balance;
   font-weight: 600;
   line-height: 1.4;
 }
@@ -814,6 +815,7 @@ h1 .zh-ruby rt {
   stroke-width: 2;
 }
 .night-panel {
+  contain: layout;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(16rem, 35%);
   align-items: center;
@@ -876,7 +878,7 @@ h1 .zh-ruby rt {
   will-change: opacity, transform;
 }
 .playing .star-fill {
-  animation: star-in var(--star-time) var(--ease-pop) var(--star-start) backwards;
+  animation: star-in var(--star-time) var(--ease-pop) var(--star-start) both;
 }
 .playing .star-list li:nth-child(2) {
   --star-start: calc(var(--start-delay) + var(--award-gap));
@@ -886,6 +888,7 @@ h1 .zh-ruby rt {
 }
 @keyframes star-in {
   from { opacity: 0; transform: translateY(1rem) rotate(-18deg) scale(0.35); }
+  to { opacity: 1; transform: none; }
 }
 .new-badges {
   display: flex;
@@ -909,10 +912,11 @@ h1 .zh-ruby rt {
   width: 1.25em;
 }
 .playing .new-badges {
-  animation: medal-in var(--star-time) var(--ease-pop) var(--medal-start) backwards;
+  animation: medal-in var(--star-time) var(--ease-pop) var(--medal-start) both;
 }
 @keyframes medal-in {
   from { opacity: 0; transform: translateY(1.3rem) scale(0.84); }
+  to { opacity: 1; transform: none; }
 }
 .night-view {
   display: block;
@@ -920,6 +924,7 @@ h1 .zh-ruby rt {
   color: var(--dusk-ink);
   text-decoration: none;
 }
+.night-caption { display: block; text-wrap: balance; }
 .street {
   display: block;
   position: relative;
@@ -956,13 +961,14 @@ h1 .zh-ruby rt {
   border: 2px solid var(--lamp);
 }
 .playing .tonight-light {
-  animation: window-on var(--star-time) var(--ease-pop) var(--window-start) backwards;
+  animation: window-on var(--star-time) var(--ease-pop) var(--window-start) both;
 }
 .playing .window-pulse {
   animation: window-pulse var(--pulse-time) var(--ease-out) var(--window-start) both;
 }
 @keyframes window-on {
   from { opacity: 0; transform: scale(0.45); }
+  to { opacity: 1; transform: none; }
 }
 @keyframes window-pulse {
   0% { opacity: 0; transform: scale(1); }

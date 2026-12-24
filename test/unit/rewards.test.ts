@@ -61,6 +61,25 @@ describe("闯关", () => {
     expect(recommendTopic(TOPICS, all4)?.boss).toBe(true);
   });
 
+  it("原四层全部通关时保留所有徽章，下一题从五楼开始，两扇新门独立解锁", () => {
+    const old = TOPICS.filter((t) => t.floor <= 4);
+    const sessions = old.map((t) => session(t.id, "2026-12-24", { reviewsCleared: true }));
+    const snap = { sessions, mistakes: [], reviewCount: 0 };
+    const earned = badges(snap, old);
+    const now = badges(snap, TOPICS);
+    expect(now).toHaveLength(16);
+    expect(now).toEqual(expect.arrayContaining(earned));
+    expect(recommendTopic(TOPICS, sessions)?.id).toBe("give-and-take-compliments");
+    for (const floor of [5, 6]) {
+      const more = TOPICS.filter((t) => t.floor === floor && !t.boss).slice(0, 3)
+        .map((t) => session(t.id, "2026-12-25"));
+      expect(bossUnlocked(floor, TOPICS, bestStars([...sessions, ...more.slice(0, 2)]))).toBe(false);
+      const best = bestStars([...sessions, ...more]);
+      expect(bossUnlocked(floor, TOPICS, best)).toBe(true);
+      expect(bossUnlocked(floor === 5 ? 6 : 5, TOPICS, best)).toBe(false);
+    }
+  });
+
   it("全聊过以后推荐星最少的", () => {
     const sessions = TOPICS.map((t) =>
       session(t.id, "2026-12-24", { reviewsCleared: t.id !== "festivals" }),

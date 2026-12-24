@@ -34,7 +34,7 @@ export function TopicPage() {
       <FlagLine topic={topic} lineKey="title" />
       <CheckTopic topic={topic} />
       {stars !== undefined && <Stars count={stars} />}
-      <p className="lead">{topic.scene.zh}</p>
+      <p className="lead"><Zh>{topic.scene.zh}</Zh></p>
       <Gloss line={topic.scene} />
       <FlagLine topic={topic} lineKey="scene" />
       {snap && (
@@ -76,7 +76,7 @@ export function TopicPage() {
       <Upgrades topic={topic} />
 
       <h2>睡前 30 秒</h2>
-      <p className="lead">{topic.homework.zh}</p>
+      <p className="lead"><Zh>{topic.homework.zh}</Zh></p>
       <Gloss line={topic.homework} />
       <FlagLine topic={topic} lineKey="homework" />
     </article>
