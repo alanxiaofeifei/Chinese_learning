@@ -12,7 +12,7 @@ function Chart({ name, note, plot, columns, headings, children }: {
   const title = chartTitles[name];
   return (
     <section className={"chart chart-" + name} aria-labelledby={"chart-" + name}>
-      <h2 id={"chart-" + name}>{title.zh}<Gloss line={title} /></h2>
+      <h2 id={"chart-" + name} tabIndex={-1}>{title.zh}<Gloss line={title} /></h2>
       <p>{note.zh}<Gloss line={note} /></p>
       {plot}
       <details>

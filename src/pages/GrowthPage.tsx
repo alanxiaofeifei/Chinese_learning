@@ -43,7 +43,7 @@ export function GrowthPage({ snap }: { snap: Snapshot }) {
         ))}
       </ul>
 
-      <h2>聊过的每一晚</h2>
+      <h2 id="lesson-history" tabIndex={-1}>聊过的每一晚</h2>
       {finished.length > 0 ? (
         <ul className="history">
           {finished.map((s) => (

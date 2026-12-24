@@ -18,8 +18,15 @@ interface Data {
 
 const DataContext = createContext<Data | null>(null);
 
+function syncDrafts(snap: Snapshot) {
+  cleanDrafts(snap.sessions.find((s) => !s.finishedAt)?.id);
+}
+
 export function DataProvider({ children }: { children: ReactNode }) {
-  const [snap, setSnap] = useState<Snapshot | null>();
+  const [snap, setSnap] = useState(() => {
+    const ready = window.firstStateRequest?.snap;
+    return ready === null || Array.isArray(ready?.sessions) ? ready : undefined;
+  });
   const [error, setError] = useState<string | null>(null);
   const clearError = useCallback(() => setError(null), []);
 
@@ -29,7 +36,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     try {
       const next = await api<Snapshot>("GET", "/state");
       if (revision.current !== version) return;
-      cleanDrafts(next.sessions.find((s) => !s.finishedAt)?.id);
+      syncDrafts(next);
       setSnap(next);
     } catch (e) {
       if (revision.current !== version) return;
@@ -61,8 +68,14 @@ export function DataProvider({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     if (started.current) return;
     started.current = true;
-    loadInitial();
-  }, [loadInitial]);
+    if (snap !== undefined) {
+      delete window.firstStateRequest;
+      if (snap) syncDrafts(snap);
+      return;
+    }
+    // 数据迟到时，先让公开导航完成挂载，再接续原来的请求。
+    queueMicrotask(loadInitial);
+  }, [loadInitial, snap]);
 
   const retry = useCallback(() => {
     setError(null);

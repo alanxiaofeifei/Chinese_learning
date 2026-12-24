@@ -30,6 +30,12 @@ jobs:
       - run: node scripts/size.mjs
       - name: 安装测试浏览器
         run: npx playwright install --only-shell chromium
+      - name: 收工动效在 CPU 降速四倍时没有长任务和布局偏移
+        run: npm run measure:celebration
+      - name: 慢网手机首屏能在三秒内操作
+        run: npm run measure:mobile
+      - name: 千场记录下的首页和首次交互
+        run: npm run measure:home
       - name: 本地模拟库的完整课堂与手机复习
         run: |
           cp .dev.vars.example .dev.vars

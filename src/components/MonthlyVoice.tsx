@@ -21,7 +21,7 @@ export function MonthlyVoice({ snap }: { snap: Snapshot }) {
   const recorded = snap.recordings?.some((r) => r.slot === current);
   return (
     <section className="monthly-voice" aria-labelledby="monthly-title">
-      <h2 id="monthly-title">每月两分钟 · 同一个话题
+      <h2 id="monthly-title" tabIndex={-1}>每月两分钟 · 同一个话题
         <Gloss line={{ en: "Two minutes a month, same prompt", vi: "Mỗi tháng hai phút, cùng một chủ đề" }} />
       </h2>
       <p className="lead"><Zh>{prompt.zh}</Zh></p>

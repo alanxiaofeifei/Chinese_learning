@@ -56,3 +56,50 @@ test("首屏断网后可以重试，不停留在加载提示中", async ({ page 
   expect(attempts).toBe(3);
   expect(navigations).toBe(1);
 });
+
+test("首屏数据先到时，第一次绘制导航就能看到今晚，仍清理过期草稿", async ({ page }) => {
+  const ready = Promise.withResolvers<void>();
+  await page.addInitScript(() => {
+    localStorage.setItem("lesson:learner:old", "{}");
+    const obs = new MutationObserver(() => {
+      if (!document.querySelector("nav")) return;
+      document.documentElement.dataset.firstView = document.querySelector(".tonight h1") ? "tonight" : "loading";
+      obs.disconnect();
+    });
+    obs.observe(document, { childList: true, subtree: true });
+  });
+  await page.route("**/api/state", (r) => r.fulfill({ json: demoState() }));
+  page.on("requestfinished", (req) => {
+    if (req.url().endsWith("/api/state")) ready.resolve();
+  });
+  await page.route("**/src/main.tsx*", async (route) => {
+    await ready.promise;
+    await route.continue();
+  });
+  await page.goto("/");
+  await expect(page.locator(".tonight h1")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-first-view", "tonight");
+  expect(await page.evaluate(() => localStorage.getItem("lesson:learner:old"))).toBeNull();
+  expect(await page.evaluate(() => "firstStateRequest" in window)).toBe(false);
+});
+
+test("首屏数据还没传完，也能先看公开话题，返回后显示本次身份", async ({ page }) => {
+  const allow = Promise.withResolvers<void>();
+  let calls = 0;
+  await page.route("**/api/state", async (route) => {
+    calls++;
+    await allow.promise;
+    await route.fulfill({ json: { ...demoState(), role: "coach" } });
+  });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("status")).toContainText("正在加载");
+  await page.locator('nav a[href="/topics"]').click();
+  await expect(page.locator(".building")).toBeVisible();
+  await expect(page.locator("nav a[href='/updates']")).toHaveCount(0);
+  allow.resolve();
+  await expect(page.locator("nav a[href='/updates']")).toBeVisible();
+  await page.locator('nav a[href="/"]').click();
+  await expect(page.locator(".prep")).toBeVisible();
+  expect(await page.evaluate(() => "firstStateRequest" in window)).toBe(false);
+  expect(calls).toBe(1);
+});

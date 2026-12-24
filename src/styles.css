@@ -66,6 +66,10 @@ main {
   margin: var(--gap-l) auto var(--gap-xl);
 }
 
+main :is(h2, summary)[id] {
+  scroll-margin-top: var(--gap);
+}
+
 h1,
 h2,
 p,
@@ -1313,11 +1317,32 @@ a.button {
   color: var(--soft);
 }
 .updates h2 {
+  text-wrap: balance;
   font-size: 1.35rem;
   margin-top: 0.4rem;
 }
 .updates p {
   margin-bottom: var(--gap);
+}
+.release-notes {
+  margin-bottom: var(--gap);
+  padding-inline: var(--gap);
+  background: var(--page);
+  border-radius: var(--radius);
+}
+.release-notes summary {
+  text-wrap: balance;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--action);
+  padding-block: 0.8rem;
+}
+.release-notes h3 {
+  margin: var(--gap) 0 var(--gap-s);
+  font-size: 1.07rem;
+}
+.release-notes p:last-child {
+  padding-bottom: var(--gap);
 }
 @media (max-width: 40rem) {
   .site-header nav {

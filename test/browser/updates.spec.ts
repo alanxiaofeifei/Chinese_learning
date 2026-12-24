@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { KEY } from "../../src/updates.ts";
 import { changes } from "../../content/changelog.ts";
 import { demoState } from "../demo-state.mjs";
 
@@ -15,4 +16,102 @@ test("教练打开最近更新后记住已读，入口编号跟随最新一条",
   await expect(page.locator(".updates h1")).toBeVisible();
   await expect(page.locator(".updates .fresh")).toHaveCount(0);
   await expect(entry.locator(".fresh")).toHaveCount(0);
+});
+
+test("教练在手机查看本轮总结，再从建议直达月度独白", async ({ page }) => {
+  const snap = { ...demoState(), role: "coach" };
+  expect(new Set(changes.map(({ id }) => id)).size).toBe(changes.length);
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.route("**/api/state", (r) => r.fulfill({ json: snap }));
+  await page.route("**/api/backup-status", (r) => r.fulfill({ json: { monday: "2026-09-07", retained: 1 } }));
+  await page.addInitScript((key) => localStorage.setItem(key, "5.4"), KEY);
+  await page.goto("/updates");
+  const details = page.locator(".release-notes");
+  await expect(page.locator(".updates .fresh")).toHaveCount(changes.findIndex(({ id }) => id === "5.4"));
+  await expect(details).toHaveCount(1);
+  await expect(details.locator("h3").first()).toBeHidden();
+  await details.locator("summary").press("Enter");
+  await expect(details.getByRole("heading", { name: "最值得留下的两分钟" })).toBeVisible();
+  await expect(details).toContainText("满 100 条可以搜索");
+  await expect(details).toContainText("系统浏览器");
+  await expect(details).toContainText("一周小结");
+  await expect(page.getByRole("link", { name: "看本月独白", exact: true })).toHaveAttribute("href", "/growth#monthly-title");
+  await expect(details.getByRole("link", { name: "待改清单" })).toHaveAttribute("href", "/corrections");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await details.getByRole("link", { name: "成长页" }).click();
+  await expect(page.locator(".monthly-voice")).toBeVisible();
+  await expect(page.locator("#monthly-title")).toBeInViewport();
+  await expect(page.locator("#monthly-title")).toBeFocused();
+  await expect(page.locator(".backup-note")).toContainText("1 / 12");
+});
+
+test("手机从更新页底部回到今晚页首，直达小结和备课后能继续用键盘", async ({ page }) => {
+  const snap = { ...demoState(), role: "coach" };
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.route("**/api/state", (r) => r.fulfill({ json: snap }));
+  await page.route("**/api/backup-status", (r) => r.fulfill({ json: { monday: "2026-09-07", retained: 1 } }));
+  await page.goto("/updates");
+  const home = page.getByRole("link", { name: "回到今晚", exact: true });
+  await home.scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(1000);
+  await home.click();
+  await expect(page.locator(".tonight h1")).toBeInViewport();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+
+  const updates = page.locator('nav a[href="/updates"]');
+  await updates.click();
+  await page.getByRole("link", { name: "挑一周看小结" }).click();
+  const week = page.locator("#weekly-summary");
+  await expect(week).toBeInViewport();
+  await expect(week).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".week-note")).toBeVisible();
+
+  // 同步新反馈时，保留自己刚刚滚动到的位置。
+  snap.sessions[0]!.feedback = "换个说法更自然了";
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect(page.locator(".history-feedback").first()).toHaveText("换个说法更自然了");
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+
+  await updates.click();
+  await page.getByRole("link", { name: "查看今晚备课" }).click();
+  await expect(page.locator("#prep")).toBeFocused();
+  await expect(page.locator("#prep-heading")).toBeInViewport();
+});
+
+test("空库里还没出现专项小练，从最近更新进入错句本能看到页首", async ({ page }) => {
+  const snap = { ...demoState(), role: "coach", sessions: [], mistakes: [], reviews: [], relapses: [], reviewCount: 0 };
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.route("**/api/state", (r) => r.fulfill({ json: snap }));
+  await page.goto("/updates");
+  await page.locator('a[href="/mistakes#drill-name"]').click();
+  await expect(page.locator("main h1")).toHaveText("错句本");
+  await expect(page.locator("main h1")).toBeInViewport();
+  await expect(page.locator(".drill")).toHaveCount(0);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+
+test("学员从每月独白的链接登录后，定位到题目并能用键盘到达录音按钮", async ({ page }) => {
+  let loggedIn = false;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/api/state", (r) => r.fulfill(loggedIn
+    ? { json: demoState() }
+    : { status: 401, json: {} }));
+  await page.route("**/api/login", (r) => {
+    loggedIn = true;
+    return r.fulfill({ json: { ok: true } });
+  });
+  await page.goto("/growth#monthly-title");
+  await expect(page.locator(".monthly-voice")).toHaveCount(0);
+  await page.locator(".login input").fill(crypto.randomUUID());
+  await page.locator(".login button").click();
+  await expect(page.locator("#monthly-title")).toBeInViewport();
+  await expect(page.locator("#monthly-title")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".monthly-voice").getByRole("button", { name: /录音 · Record · Thu âm/ })).toBeFocused();
+  await expect(page.locator('nav a[href="/updates"]')).toHaveCount(0);
 });
