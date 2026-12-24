@@ -42,7 +42,7 @@ npm run check
 | [docs/PLAN.md](docs/PLAN.md) | 方向、取舍、技术框架、不做什么 |
 | [docs/METHOD.md](docs/METHOD.md) | 每晚一小时怎么带、怎么纠错、怎么加新话题 |
 | [docs/DEPLOY.md](docs/DEPLOY.md) | 部署到 Cloudflare |
-| [AGENTS.md](AGENTS.md) | 给 AI 开发者的规则：权限、流程、约定 |
+| [AGENTS.md](AGENTS.md) | 给 AI 开发者的规则：目标、权限、流程、约定 |
 
 ## 隐私
 

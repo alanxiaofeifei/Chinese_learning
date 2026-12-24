@@ -1,0 +1,44 @@
+# Codex 命令放行清单：让它能连续开发、自己合并，不用每次停下来问。
+# 只在你信任这个项目文件夹后生效。改完用下面的命令检查：
+#   codex execpolicy check --pretty --rules .codex/rules/default.rules git push
+
+prefix_rule(
+    pattern = ["git", ["add", "commit", "push", "pull", "fetch", "switch", "checkout", "branch", "merge", "revert", "restore", "stash"]],
+    decision = "allow",
+    justification = "日常提交、推送和切分支",
+    match = ["git push -u origin 1.1-release-check", "git commit -m x"],
+    not_match = ["git reset --hard", "git clean -fd"],
+)
+
+prefix_rule(
+    pattern = ["gh", ["pr", "run"]],
+    decision = "allow",
+    justification = "开 PR、看 CI、合并",
+    match = ["gh pr merge 3 --squash --delete-branch", "gh run watch 1"],
+    not_match = ["gh repo delete", "gh secret set X"],
+)
+
+prefix_rule(
+    pattern = ["npm", ["ci", "test"]],
+    decision = "allow",
+    justification = "按锁文件安装依赖、跑测试",
+)
+
+prefix_rule(
+    pattern = ["npm", "run", ["check", "build", "dev", "seed", "e2e"]],
+    decision = "allow",
+    justification = "本地检查、运行和演示数据",
+    match = ["npm run check"],
+)
+
+prefix_rule(
+    pattern = ["git", "push", ["--force", "-f"]],
+    decision = "forbidden",
+    justification = "不改写已经推送的历史；要撤回就用 git revert。只能拦住最常见的写法，其他写法靠 AGENTS.md 约束",
+)
+
+prefix_rule(
+    pattern = ["npm", "run", "deploy"],
+    decision = "forbidden",
+    justification = "合并到 main 后 CI 会自动发布，本机不用手动发布",
+)
