@@ -27,6 +27,12 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npx cf deploy --dry-run
+      - name: 安装测试浏览器
+        run: npx playwright install --with-deps chromium
+      - name: 本地模拟库的完整课堂与手机复习
+        run: |
+          cp .dev.vars.example .dev.vars
+          npm run e2e
 
   deploy:
     needs: check

@@ -1,0 +1,78 @@
+import { expect, test, type Page } from "@playwright/test";
+import type { Snapshot } from "../../shared/types.ts";
+import { isDue } from "../../shared/review.ts";
+
+async function login(page: Page, role: "coach" | "learner") {
+  await page.goto("/");
+  await page.locator("#passcode").fill(role + "-local");
+  await page.locator(".login button").click();
+  await expect(page.locator(".tonight")).toBeVisible();
+}
+
+const read = async (p: Page): Promise<Snapshot> => (await p.request.get("/api/state")).json();
+
+async function review(p: Page) {
+  const before = await read(p);
+  await p.getByRole("button", { name: "看答案" }).click();
+  await expect(p.locator(".review-better")).toBeVisible();
+  await p.locator(".ratings .good").click();
+  await expect.poll(async () => (await read(p)).reviewCount).toBe(before.reviewCount + 1);
+  await expect(p.locator(".ratings")).not.toBeVisible();
+}
+
+test("手机学员复习、不能修改记录，教练走完四步，学员读到回顾", async ({ page, browser, baseURL }) => {
+  test.setTimeout(60_000);
+  await login(page, "coach");
+  const phone = await browser.newPage({ baseURL, viewport: { width: 390, height: 844 }, colorScheme: "dark" });
+  await login(phone, "learner");
+  await expect(phone.locator(".quick-note, a[href='/updates']")).toHaveCount(0);
+  await phone.locator("nav a[href='/mistakes']").click();
+  await expect(phone.locator(".mistake-actions")).toHaveCount(0);
+  await review(phone);
+  const state = await read(phone);
+  expect(state.reviews[0]?.ratedBy).toBe("learner");
+  expect(state.mistakes.filter((m) => isDue(m.dueOn, state.today))).toHaveLength(2);
+  const id = state.mistakes[0]!.id;
+  const denied = await Promise.all([
+    phone.request.post("/api/sessions", { data: { topicId: "how-was-today" } }),
+    phone.request.post("/api/mistakes", { data: { said: "示例" } }),
+    phone.request.delete("/api/mistakes/" + id),
+    phone.request.put("/api/mistakes/" + id, { data: { note: "不应保存" } }),
+  ]);
+  for (const res of denied) expect(res.status()).toBe(403);
+  await page.locator(".tonight-topic .primary").click();
+  await expect(page.locator(".live")).toBeVisible();
+  const url = page.url();
+  await phone.goto(url);
+  await phone.locator(".steps button").nth(1).click();
+  await expect(phone.locator(".phrase-checks input").first()).toBeDisabled();
+  await expect(phone.locator(".notes")).toHaveCount(0);
+  const active = (await read(phone)).sessions.find((s) => !s.finishedAt)!;
+  const path = "/api/sessions/" + active.id;
+  expect((await phone.request.patch(path, { data: { phrasesUsed: [] } })).status()).toBe(403);
+  expect((await phone.request.post(path + "/finish", { data: {} })).status()).toBe(403);
+  expect((await phone.request.delete(path)).status()).toBe(403);
+
+  await review(page);
+  await review(page);
+  await expect(page.locator(".live-main > .empty")).toBeVisible();
+  await page.locator(".steps button").nth(1).click();
+  await page.getByText("下一个问题", { exact: true }).click();
+  for (const box of (await page.locator(".phrase-checks input").all()).slice(0, 3)) await box.check();
+  await page.locator(".notes").getByLabel("原话", { exact: true }).fill("我看电影在家。");
+  await page.locator(".notes").getByLabel("地道说法", { exact: true }).fill("我在家看电影。");
+  await page.locator(".notes button[type='submit']").click();
+  await expect(page.locator(".notes h2")).toContainText("今晚 1 句");
+  await page.locator(".steps button").nth(2).click();
+  await expect(page.locator(".live-main .mistakes .said")).toContainText("我看电影在家。");
+  await page.locator(".steps button").last().click();
+  await page.getByText("偶尔要猜", { exact: true }).click();
+  await page.locator("#feedback").fill("例子讲得真清楚。下次注意：先说地点。");
+  await page.getByText("收工，看星星", { exact: true }).click();
+  await expect(page.locator(".star-list li.on")).toHaveCount(3);
+  await phone.reload();
+  await expect(phone.locator(".recap")).toContainText("先说地点");
+  await expect(phone.locator(".recap")).toContainText("偶尔要猜");
+  await expect(phone.locator(".recap textarea, .recap .mistake-actions")).toHaveCount(0);
+  await phone.close();
+});

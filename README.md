@@ -33,6 +33,12 @@ npm run dev
 npm run check
 ```
 
+## 本地演示和浏览器测试
+
+- `npm run seed` 在本地 D1 中加入三个月的编造数据，包含忙周、空周、两种身份的复习和复发。再次运行会保留现有演示记录。拒绝远程变量、目标 ID 和额外命令行参数。
+- `npx playwright install chromium` 后运行 `npm run e2e`。使用仓库示例里的本地口令，测试数据库在 `.cloudflare/browser`，每次运行都会重新填充，与开发库 `.cloudflare/state` 分开。也可用 `CHROMIUM_PATH` 指定本地 Chromium。
+- 浏览器用例包括手机学员复习和权限、教练完整四步、回顾、断网和刷新。CI 在发布前运行，不上传数据库、浏览器存储或测试产物。
+
 ## 文档
 
 | 文档 | 内容 |
