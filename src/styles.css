@@ -1665,3 +1665,49 @@ dialog .danger {
 .learner-recap {
   animation: earned var(--swap) var(--ease-out);
 }
+
+/* 成长概览 */
+.overview {
+  margin-block: var(--gap);
+  background: var(--surface);
+  padding: var(--gap) clamp(1rem, 3vw, 2rem);
+  border-radius: var(--radius);
+}
+.overview .totals {
+  margin-top: 0;
+}
+.totals > div {
+  display: flex;
+  flex-direction: column;
+}
+.totals dd {
+  order: -1;
+}
+.totals .gloss, .overview p .gloss {
+  font-size: 0.85rem;
+}
+.summary-counts, .excluded {
+  margin-top: var(--gap);
+  border-top: 1px solid var(--line);
+  padding-top: var(--gap);
+}
+.summary-counts strong {
+  color: var(--good);
+}
+.stats-rules {
+  margin-top: var(--gap-s);
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+.stats-rules summary {
+  cursor: pointer;
+  color: var(--action);
+}
+
+.by-type td, .by-type th {
+  padding: var(--gap-s) var(--gap-s) var(--gap-s) 0;
+  overflow-wrap: anywhere;
+}
+.by-type .gloss {
+  font-size: 0.8125rem;
+}

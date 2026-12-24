@@ -39,6 +39,7 @@ npm run check
 - `npx playwright install chromium` 后运行 `npm run e2e`。使用仓库示例里的本地口令，测试数据库在 `.cloudflare/browser`，每次运行都会重新填充，与开发库 `.cloudflare/state` 分开。也可用 `CHROMIUM_PATH` 指定本地 Chromium。
 - 浏览器用例包括手机学员复习和权限、教练完整四步、回顾、断网和刷新。CI 在发布前运行，不上传数据库、浏览器存储或测试产物。
 - CI 同时执行 `REDUCED_MOTION=1 npm run e2e`。模拟不支持页面过渡的浏览器、断网重试、关闭动效、跳过和重看，确认操作都可继续。
+- 运行 `npm run build` 后可用 `npm run measure:home` 测量本地生产包在 1000 场、5000 句、30000 次复习时的首页加载与首次操作响应。程序只提供虚构的快照，网络限速另测。
 - 先运行 `npm run build`，再用 `node scripts/size.mjs` 统计入口和预加载脚本的 gzip 大小，用 `npm run measure:celebration` 复测收工动效。后者只读取本地生产构建，用虚构场次拦截全部请求。Chromium 在电脑和深色手机视口各降速 4 倍，按动画事件从首星亮起量到窗格光圈结束，检查超过 50 毫秒的长任务和布局偏移。
 
 ## 备份和本地恢复
@@ -55,6 +56,7 @@ npm run check
 | [docs/ROADMAP.md](docs/ROADMAP.md) | 分阶段的开发路线和验收标准 |
 | [docs/PLAN.md](docs/PLAN.md) | 方向、取舍、技术框架、不做什么 |
 | [docs/METHOD.md](docs/METHOD.md) | 每晚一小时怎么带、怎么纠错、怎么加新话题 |
+| [docs/MOTION.md](docs/MOTION.md) | 九项动效截图、收工录屏与降速验收 |
 | [docs/DEPLOY.md](docs/DEPLOY.md) | 部署到 Cloudflare |
 | [AGENTS.md](AGENTS.md) | 给 AI 开发者的规则：目标、权限、流程、约定 |
 
