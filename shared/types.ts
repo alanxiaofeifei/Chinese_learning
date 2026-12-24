@@ -1,0 +1,48 @@
+export type Role = "coach" | "learner";
+
+export const MISTAKE_KINDS = {
+  order: "语序",
+  measure: "量词",
+  complement: "补语",
+  aspect: "了着过",
+  function: "虚词",
+  word: "用词",
+  tone: "发音声调",
+  natural: "不地道",
+} as const;
+export type MistakeKind = keyof typeof MISTAKE_KINDS;
+
+export type Rating = "again" | "hint" | "good";
+
+export interface Session {
+  id: string;
+  topicId: string;
+  heldOn: string;
+  startedAt: string;
+  finishedAt: string | null;
+  phrasesUsed: string[];
+  reviewsCleared: boolean;
+  feedback: string;
+}
+
+export interface Mistake {
+  id: string;
+  sessionId: string | null;
+  said: string;
+  better: string;
+  kind: MistakeKind;
+  note: string;
+  box: number;
+  /** 下次复习日期；null 表示已掌握。 */
+  dueOn: string | null;
+  createdOn: string;
+}
+
+/** 前端一次拿到的全部学习数据。两个人用，数据量小，不分页。 */
+export interface Snapshot {
+  role: Role;
+  today: string;
+  sessions: Session[];
+  mistakes: Mistake[];
+  reviewCount: number;
+}

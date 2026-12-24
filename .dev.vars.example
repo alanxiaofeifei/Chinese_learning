@@ -1,0 +1,4 @@
+# 复制成 .dev.vars 供本地开发使用。.dev.vars 不会进 git。
+COACH_PASSCODE=coach-local
+LEARNER_PASSCODE=learner-local
+SESSION_SECRET=local-only-change-me

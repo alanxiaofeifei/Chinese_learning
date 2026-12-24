@@ -1,0 +1,93 @@
+import { Link, NavLink, Route, Routes } from "react-router";
+import { api } from "./api.ts";
+import { useData } from "./data.tsx";
+import { type Display, useDisplay } from "./display.tsx";
+import { GrowthPage } from "./pages/GrowthPage.tsx";
+import { LandingPage } from "./pages/LandingPage.tsx";
+import { MistakesPage } from "./pages/MistakesPage.tsx";
+import { SessionPage } from "./pages/SessionPage.tsx";
+import { TonightPage } from "./pages/TonightPage.tsx";
+import { TopicPage } from "./pages/TopicPage.tsx";
+import { TopicsPage } from "./pages/TopicsPage.tsx";
+
+const TOGGLES: { key: keyof Display; label: string; name: string }[] = [
+  { key: "pinyin", label: "拼音", name: "显示拼音" },
+  { key: "en", label: "EN", name: "显示英文" },
+  { key: "vi", label: "VI", name: "显示越南语" },
+];
+
+export function App() {
+  const { snap, error, act, clearError } = useData();
+  const { display, toggle } = useDisplay();
+
+  return (
+    <>
+      <header className="site-header">
+        <Link to="/" className="wordmark">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="10.5" />
+            <path d="M12 5v13" />
+          </svg>
+          六点开聊
+        </Link>
+        <nav aria-label="主导航">
+          {snap && <NavLink to="/">今晚</NavLink>}
+          <NavLink to="/topics">闯关</NavLink>
+          {snap && <NavLink to="/mistakes">错句本</NavLink>}
+          {snap && <NavLink to="/growth">成长</NavLink>}
+        </nav>
+        <div className="toggles">
+          {TOGGLES.map((t) => (
+            <button key={t.key} type="button" aria-pressed={display[t.key]} aria-label={t.name} onClick={() => toggle(t.key)}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+      </header>
+
+      {error && (
+        <div className="error" role="alert">
+          {error}
+          <button type="button" className="link" onClick={clearError}>
+            知道了
+          </button>
+        </div>
+      )}
+
+      <main>
+        <Routes>
+          <Route path="/topics" element={<TopicsPage />} />
+          <Route path="/topics/:id" element={<TopicPage />} />
+          {snap && (
+            <>
+              <Route path="/" element={<TonightPage snap={snap} />} />
+              <Route path="/session/:id" element={<SessionPage snap={snap} />} />
+              <Route path="/mistakes" element={<MistakesPage snap={snap} />} />
+              <Route path="/growth" element={<GrowthPage snap={snap} />} />
+              <Route path="*" element={<NotFound />} />
+            </>
+          )}
+          {snap === null && <Route path="*" element={<LandingPage />} />}
+          {snap === undefined && <Route path="*" element={error ? null : <p className="empty">正在加载…</p>} />}
+        </Routes>
+      </main>
+
+      {snap && (
+        <footer className="site-footer">
+          <span>当前身份：{snap.role === "coach" ? "教练" : "学员"}</span>
+          <button type="button" className="link" onClick={() => void act(() => api("POST", "/logout"))}>
+            退出登录
+          </button>
+        </footer>
+      )}
+    </>
+  );
+}
+
+function NotFound() {
+  return (
+    <p className="empty">
+      没有这个页面。<Link to="/">回到今晚</Link>
+    </p>
+  );
+}

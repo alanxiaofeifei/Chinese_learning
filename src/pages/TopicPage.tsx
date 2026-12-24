@@ -1,0 +1,78 @@
+import { Link, useParams } from "react-router";
+import { TOPICS, topicById } from "../../content/index.ts";
+import { bestStars, bossUnlocked, TOPICS_TO_UNLOCK_BOSS } from "../../shared/rewards.ts";
+import { StartButton } from "../components/StartButton.tsx";
+import { Stars } from "../components/Stars.tsx";
+import { PhraseText, Upgrades } from "../components/TopicParts.tsx";
+import { Gloss, Zh } from "../components/Zh.tsx";
+import { useData } from "../data.tsx";
+
+export function TopicPage() {
+  const { snap } = useData();
+  const topic = topicById.get(useParams().id ?? "");
+  if (!topic) {
+    return (
+      <p className="empty">
+        没有这个话题。<Link to="/topics">看看全部话题</Link>
+      </p>
+    );
+  }
+  const best = bestStars(snap?.sessions ?? []);
+  const stars = best.get(topic.id);
+  const locked = Boolean(topic.boss) && !bossUnlocked(topic.floor, TOPICS, best);
+  const active = snap?.sessions.find((s) => !s.finishedAt);
+
+  return (
+    <article className="topic">
+      <p className="muted">
+        <Link to="/topics">{topic.floor} 楼</Link> · {topic.boss ? "闯关任务" : topic.kind === "work" ? "工作" : "生活"}
+      </p>
+      <h1>
+        <Zh>{topic.title.zh}</Zh>
+      </h1>
+      <Gloss line={topic.title} />
+      {stars !== undefined && <Stars count={stars} />}
+      <p className="lead">{topic.scene.zh}</p>
+      <Gloss line={topic.scene} />
+      {snap && (
+        <div className="row">
+          {active ? (
+            <Link className="button" to={`/session/${active.id}`}>
+              有一场正在聊，回去继续
+            </Link>
+          ) : locked ? (
+            <span className="muted">聊完本层 {TOPICS_TO_UNLOCK_BOSS} 个话题解锁</span>
+          ) : (
+            <StartButton topicId={topic.id} />
+          )}
+        </div>
+      )}
+
+      <h2>会聊到的问题</h2>
+      <ol className="lines">
+        {topic.openers.map((o) => (
+          <li key={o.zh}>
+            <Zh>{o.zh}</Zh>
+            <Gloss line={o} />
+          </li>
+        ))}
+      </ol>
+
+      <h2>今晚要用上的话</h2>
+      <ul className="lines">
+        {topic.phrases.map((p) => (
+          <li key={p.zh}>
+            <PhraseText phrase={p} />
+          </li>
+        ))}
+      </ul>
+
+      <h2>换个更地道的说法</h2>
+      <Upgrades topic={topic} />
+
+      <h2>睡前 30 秒</h2>
+      <p className="lead">{topic.homework.zh}</p>
+      <Gloss line={topic.homework} />
+    </article>
+  );
+}
