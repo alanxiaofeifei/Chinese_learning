@@ -13,6 +13,7 @@ export function microphoneSupport(): "wechat" | "unsupported" | "ok" {
 export async function capture(seconds: number, signal: AbortSignal, onTick: (seconds: number) => void,
   onDone: (wav: Blob | null) => void) {
   const context = new AudioContext();
+  const lifetime = new AbortController();
   let stream: MediaStream | undefined;
   let recorder: AudioWorkletNode | undefined;
   let timeout = 0;
@@ -23,10 +24,11 @@ export async function capture(seconds: number, signal: AbortSignal, onTick: (sec
   let shown = 0;
 
   function release() {
+    if (closed) return;
     closed = true;
     clearTimeout(timeout);
     clearTimeout(watchdog);
-    document.removeEventListener("visibilitychange", checkVisible);
+    lifetime.abort();
     signal.removeEventListener("abort", release);
     stream?.getTracks().forEach((track) => track.stop());
     recorder?.port.close();
@@ -52,19 +54,33 @@ export async function capture(seconds: number, signal: AbortSignal, onTick: (sec
     if (document.visibilityState === "hidden") complete();
   }
 
+  // 切页动画和按需加载都会推迟组件卸载。只要准备离开当前页，就同步关闭设备。
+  function follow(event: MouseEvent) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>("a[href]");
+    if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
+    if (link.origin !== location.origin || link.pathname !== location.pathname || link.search !== location.search) complete();
+  }
+
   try {
     signal.addEventListener("abort", release, { once: true });
+    const options = { signal: lifetime.signal };
+    document.addEventListener("click", follow, { ...options, capture: true });
+    document.addEventListener("visibilitychange", checkVisible, options);
+    window.addEventListener("popstate", complete, options);
+    window.addEventListener("pagehide", complete, options);
     const ready = context.resume().catch(() => false);
     stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 }, video: false });
-    if (signal.aborted) {
+    // 离开时权限弹窗可能还在。晚到的设备也必须立即释放。
+    if (closed || signal.aborted) {
       stream.getTracks().forEach((track) => track.stop());
       return stop;
     }
     if (document.visibilityState === "hidden" || context.sampleRate < VOICE_RATE || (await ready) === false) throw new Error("录音不可用");
+    if (closed) return stop;
     await context.audioWorklet.addModule(workletUrl);
     if (closed) return stop;
     if (document.visibilityState !== "visible") throw new Error("录音页面已离开");
-    document.addEventListener("visibilitychange", checkVisible);
     const source = context.createMediaStreamSource(stream);
     const lowpass = context.createBiquadFilter();
     lowpass.type = "lowpass";

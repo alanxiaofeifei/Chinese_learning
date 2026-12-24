@@ -257,3 +257,69 @@ test("每月同题录音可并排回听，跨年、隔月仍能选旧录音，�
   await expect(current.locator(".voice-ok")).toContainText("已从存储中删除");
   expect((await page.request.get(url)).status()).toBe(404);
 });
+
+test("切页时立即停麦，即使下一个页面还没下载完", async ({ page }) => {
+  await silentMicrophone(page);
+  const snap = demoState();
+  await page.route("**/api/state", (r) => r.fulfill({ json: snap }));
+  const loading = Promise.withResolvers<void>();
+  const resume = Promise.withResolvers<void>();
+  await page.route((url) => url.pathname.endsWith("/GrowthPage.tsx"), async (route) => {
+    loading.resolve();
+    await resume.promise;
+    await route.continue();
+  });
+  await page.goto("/session/" + snap.sessions[0]!.id);
+  const control = page.getByRole("group", { name: /睡前作业/ });
+  await control.getByRole("button", { name: /录音 · Record/ }).click();
+  await control.getByRole("button", { name: /同意并录音/ }).click();
+  await expect(control.getByRole("timer")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-device", "live");
+  try {
+    await page.locator("nav a[href='/growth']").click();
+    await loading.promise;
+    await expect(page.locator("html")).toHaveAttribute("data-device", "ended");
+    await expect(page.locator(".overview")).toHaveCount(0);
+  } finally {
+    resume.resolve();
+  }
+  await expect(page.locator(".overview")).toBeVisible();
+});
+
+test("离开时还在等授权，晚到的设备会关闭，重新录音再后退也会停麦", async ({ page }) => {
+  await silentMicrophone(page);
+  const snap = demoState();
+  let uploads = 0;
+  await page.route("**/api/state", (r) => r.fulfill({ json: snap }));
+  await page.route("**/api/recordings", (r) => { uploads++; return r.abort(); });
+  await page.goto("/growth");
+  const current = page.locator(".monthly-voice");
+  const start = current.getByRole("button", { name: /录音 · Record/ });
+  await start.click();
+  await page.evaluate(() => {
+    const original = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = async (constraints) => {
+      navigator.mediaDevices.getUserMedia = original;
+      const stream = await original(constraints);
+      await new Promise<void>((resolve) => window.addEventListener("demo-grant", () => resolve(), { once: true }));
+      return stream;
+    };
+  });
+  await current.getByRole("button", { name: /同意并录音/ }).click();
+  const root = page.locator("html");
+  await expect(root).toHaveAttribute("data-device", "live");
+  await expect(current).toContainText("正在打开麦克风");
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event("pagehide"));
+    window.dispatchEvent(new Event("demo-grant"));
+  });
+  await expect(root).toHaveAttribute("data-device", "ended");
+  await expect(current.locator(".voice-preview")).toHaveCount(0);
+  await page.evaluate(() => history.pushState(history.state, "", "#demo"));
+  await start.click();
+  await expect(current.getByRole("timer")).toBeVisible();
+  await expect(root).toHaveAttribute("data-device", "live");
+  await page.evaluate(() => history.back());
+  await expect(root).toHaveAttribute("data-device", "ended");
+  expect(uploads).toBe(0);
+});

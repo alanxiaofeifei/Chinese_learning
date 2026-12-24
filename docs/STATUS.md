@@ -10,6 +10,8 @@
 
 ## 本轮验证
 
+- 5.4 补充修复。[#33](https://github.com/alanxiaofeifei/Chinese_learning/pull/33) 合并后，主分支 WebKit 有一次切页时设备未关闭，发布被挡住。已核对线上仍是 5.3。用新页面下载被阻塞的测试复现，改成点击离开时立即停麦，覆盖后退、隐藏页面和权限延迟。`npm run check` 211 项、Chromium 和 WebKit 录音各 6 项通过。
+
 - 5.4 每周自动备份数据库，最近 12 份轮换，成长页显示周次、份数和逾期提示。同周重跑不会覆盖已有文件。`npm run check` 211 项通过，Chromium 周备份、成长页、整课 6 项通过。手动检查手机深色和电脑浅色，首屏脚本 gzip 106.27 KB。用本机虚构数据核对过完整恢复、同周重试、12 份轮换、读回失败和私有权限不足时保留旧副本。已核对 5.3 线上最近更新和成长页独白。
 - 5.3 [#32](https://github.com/alanxiaofeifei/Chinese_learning/pull/32) 已合并。CI、发布与教练只读登录通过，线上 Chromium 首页可操作，健康检查版本 `8511db2` 与主分支一致。
 
