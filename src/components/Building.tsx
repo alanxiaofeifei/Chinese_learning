@@ -3,6 +3,7 @@ import { FLOORS, TOPICS } from "../../content/index.ts";
 import type { Topic } from "../../content/types.ts";
 import { bestStars, bossUnlocked, TOPICS_TO_UNLOCK_BOSS } from "../../shared/rewards.ts";
 import type { Session } from "../../shared/types.ts";
+import { needsCheck } from "./FlagLine.tsx";
 import { Gloss } from "./Zh.tsx";
 import { Stars } from "./Stars.tsx";
 import { UnlockDoor } from "./UnlockDoor.tsx";
@@ -57,6 +58,9 @@ function Window(props: { topic: Topic; stars: number | undefined; locked: boolea
         {next ? "下一个聊" : topic.boss ? "闯关任务" : topic.kind === "work" ? "工作" : "生活"}
       </span>
       <span className="window-title">{topic.title.zh}</span>
+      {needsCheck(topic, snap) && (
+        <span className="proof-badge">还没校对<span className="sr-only"> · Not proofread · Chưa kiểm tra</span></span>
+      )}
       {stars !== undefined ? (
         <Stars count={stars} />
       ) : (

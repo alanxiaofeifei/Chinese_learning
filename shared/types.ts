@@ -1,3 +1,4 @@
+import type { ContentIssue } from "./proofread.ts";
 import type { Guess } from "./observations.ts";
 
 export type Role = "coach" | "learner";
@@ -71,6 +72,8 @@ export interface Snapshot {
   today: string;
   timeZone: string;
   sessions: Session[];
+  issues?: ContentIssue[];
+  checkedTopics?: string[];
   mistakes: Mistake[];
   /** 单独列出带走的目标句，成长统计只计复习，不计作错误。 */
   takeaways?: Mistake[];

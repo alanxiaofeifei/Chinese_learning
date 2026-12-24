@@ -5,6 +5,7 @@ const l = (zh: string, en: string, vi: string): Line => ({ zh, en, vi });
 /** 1 楼 · 下班进门：把每天都会说的话说顺。 */
 export const floor1: Topic[] = [
   {
+    unreviewed: true,
     id: "how-was-today",
     floor: 1,
     kind: "life",
@@ -49,6 +50,7 @@ export const floor1: Topic[] = [
     homework: l("用“总算”说一件今天终于做完的事。", "Use “总算” to say one thing you finally finished today.", "Dùng “总算” để kể một việc hôm nay cuối cùng cũng làm xong."),
   },
   {
+    unreviewed: true,
     id: "what-to-eat",
     floor: 1,
     kind: "life",
@@ -93,6 +95,7 @@ export const floor1: Topic[] = [
     homework: l("用“先……再……最后……”说清楚一道菜怎么做。", "Explain how to cook one dish using “先…再…最后…”.", "Dùng “先…再…最后…” để nói cách nấu một món."),
   },
   {
+    unreviewed: true,
     id: "at-home",
     floor: 1,
     kind: "life",
@@ -137,6 +140,7 @@ export const floor1: Topic[] = [
     homework: l("说一件孩子最近让你哭笑不得的事。", "Tell one thing your kids did that made you not know whether to laugh or cry.", "Kể một chuyện con bạn làm khiến bạn dở khóc dở cười."),
   },
   {
+    unreviewed: true,
     id: "shift-handover",
     floor: 1,
     kind: "work",
@@ -181,6 +185,7 @@ export const floor1: Topic[] = [
     homework: l("用三句话交接今天的工作：整体、异常、要盯的点。", "Hand over today's work in three sentences: overall, abnormal, what to watch.", "Bàn giao công việc hôm nay bằng ba câu: tổng thể, bất thường, điểm cần theo dõi."),
   },
   {
+    unreviewed: true,
     id: "boss-line-tour",
     floor: 1,
     kind: "work",

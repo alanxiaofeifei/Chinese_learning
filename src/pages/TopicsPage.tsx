@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { TOPICS } from "../../content/index.ts";
 import { PHRASES_FOR_STAR, recommendTopic } from "../../shared/rewards.ts";
 import { Building } from "../components/Building.tsx";
@@ -10,6 +11,7 @@ export function TopicsPage() {
   return (
     <>
       <h1>一层一层往上聊</h1>
+      {snap?.role === "coach" && <Link to="/corrections">待改清单（{snap.issues?.length ?? 0}）</Link>}
       <p className="lead">聊完一个话题，亮一扇窗。聊完得一颗星，用上 {PHRASES_FOR_STAR} 句地道说法得一颗，完成今天的复习再得一颗。</p>
       <Gloss
         line={{

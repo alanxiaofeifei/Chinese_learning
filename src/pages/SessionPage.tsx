@@ -1,4 +1,5 @@
 import { LearnerProgress } from "../components/LearnerProgress.tsx";
+import { FlagLine } from "../components/FlagLine.tsx";
 import { LessonTitle } from "../components/LessonTitle.tsx";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
@@ -63,6 +64,7 @@ function Live({ snap, session, topic }: { snap: Snapshot; session: Session; topi
       <div className="live-main">
         <div className="live-head">
           <LessonTitle topic={topic} />
+          <FlagLine topic={topic} lineKey="title" />
           <Elapsed since={session.startedAt} />
         </div>
         <nav className="steps" aria-label="今晚的步骤">
@@ -138,6 +140,7 @@ function Talk({ topic, coach, index, setIndex, phrases }: {
               className={i === index ? direction : undefined}>
               <p className="opener-text"><Zh>{line.zh}</Zh></p>
               <Gloss line={line} />
+              <FlagLine topic={topic} lineKey={"opener-" + i} />
             </div>
           ))}
         </div>
@@ -153,8 +156,8 @@ function Talk({ topic, coach, index, setIndex, phrases }: {
           <details>
             <summary>冷场了，追问一句</summary>
             <ul>
-              {topic.followUps.map((f) => (
-                <li key={f}>{f}</li>
+              {topic.followUps.map((f, i) => (
+                <li key={f}>{f} <FlagLine topic={topic} lineKey={"follow-" + i} /></li>
               ))}
             </ul>
           </details>
@@ -177,7 +180,7 @@ function Talk({ topic, coach, index, setIndex, phrases }: {
           </div>
         </div>
         <ul className="phrase-checks">
-          {topic.phrases.map((p) => (
+          {topic.phrases.map((p, i) => (
             <li key={p.zh}>
               <label className={used.includes(p.zh) ? "used" : ""}>
                 <input type="checkbox" checked={used.includes(p.zh)} disabled={!coach} onChange={(e) => void change(p.zh, e.target.checked)} />
@@ -185,6 +188,7 @@ function Talk({ topic, coach, index, setIndex, phrases }: {
                   <PhraseText phrase={p} />
                 </span>
               </label>
+              <FlagLine topic={topic} lineKey={"phrase-" + i} />
             </li>
           ))}
         </ul>
@@ -226,6 +230,7 @@ function Finish({ session, topic, coach, feedback, setFeedback, saving, guess, s
         <Zh>{topic.homework.zh}</Zh>
       </p>
       <Gloss line={topic.homework} />
+      <FlagLine topic={topic} lineKey="homework" />
       {coach ? (
         <>
           <GuessField value={guess} onChange={setGuess} />
@@ -266,7 +271,10 @@ function Recap({ snap, session, topic, autoPlay }: {
           <h2>今晚带走的句子<Gloss line={{ en: "Phrases to keep", vi: "Những câu để ôn lại" }} /></h2>
           <ul>
             {topic.phrases.filter((p) => session.takeaways!.includes(p.zh)).map((p) => (
-              <li key={p.zh}><PhraseText phrase={p} /></li>
+              <li key={p.zh}>
+                <PhraseText phrase={p} />
+                <FlagLine topic={topic} lineKey={"phrase-" + topic.phrases.indexOf(p)} />
+              </li>
             ))}
           </ul>
         </section>
@@ -282,6 +290,7 @@ function Recap({ snap, session, topic, autoPlay }: {
         <Zh>{topic.homework.zh}</Zh>
       </p>
       <Gloss line={topic.homework} />
+      <FlagLine topic={topic} lineKey="homework" />
       {mistakes.length > 0 && (
         <>
           <h2>这一场的错句</h2>

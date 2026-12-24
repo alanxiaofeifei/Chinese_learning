@@ -5,6 +5,7 @@ const l = (zh: string, en: string, vi: string): Line => ({ zh, en, vi });
 /** 4 楼 · 像个本地人：听懂弦外之音，把故事讲好听。 */
 export const floor4: Topic[] = [
   {
+    unreviewed: true,
     id: "festivals",
     floor: 4,
     kind: "life",
@@ -49,6 +50,7 @@ export const floor4: Topic[] = [
     homework: l("给中国同事录一条拜年语音，至少两句吉祥话。", "Record a New Year greeting for a Chinese colleague with at least two lucky phrases.", "Ghi một lời chúc Tết cho đồng nghiệp Trung Quốc, ít nhất hai câu may mắn."),
   },
   {
+    unreviewed: true,
     id: "polite-words",
     floor: 4,
     kind: "life",
@@ -93,6 +95,7 @@ export const floor4: Topic[] = [
     homework: l("录两句话：别人夸你，你客气地回，再夸回去。", "Record two lines: accept a compliment modestly, then return one.", "Ghi hai câu: khiêm tốn đáp lời khen, rồi khen lại."),
   },
   {
+    unreviewed: true,
     id: "embarrassing-story",
     floor: 4,
     kind: "life",
@@ -137,6 +140,7 @@ export const floor4: Topic[] = [
     homework: l("把今晚的故事再讲一遍，压到一分钟。", "Retell tonight's story in one minute.", "Kể lại câu chuyện tối nay trong một phút."),
   },
   {
+    unreviewed: true,
     id: "write-to-client",
     floor: 4,
     kind: "work",
@@ -181,6 +185,7 @@ export const floor4: Topic[] = [
     homework: l("写一条三句话的客户消息，拍照发过来。", "Write a three-sentence client message and send a photo of it.", "Viết một tin nhắn ba câu cho khách, chụp ảnh gửi qua."),
   },
   {
+    unreviewed: true,
     id: "boss-client-dinner",
     floor: 4,
     kind: "work",

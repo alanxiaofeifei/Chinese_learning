@@ -1,8 +1,9 @@
+import { MarkLine, needsCheck } from "../components/FlagLine.tsx";
 import { PrepCard } from "../components/PrepCard.tsx";
 import { LearnerProgress } from "../components/LearnerProgress.tsx";
 import { LessonTitle } from "../components/LessonTitle.tsx";
 import { Link } from "react-router";
-import { TOPICS, topicById } from "../../content/index.ts";
+import { TOPICS, topicById } from "../previews.ts";
 import { reviewQueue } from "../../shared/review.ts";
 import { recommendTopic, WEEKLY_GOAL, weekProgress } from "../../shared/rewards.ts";
 import type { Snapshot } from "../../shared/types.ts";
@@ -25,9 +26,14 @@ export function TonightPage({ snap }: { snap: Snapshot }) {
       {topic && (
         <section className="tonight-topic">
           <p className="muted">{active ? "正在聊" : `${doneToday ? "今晚聊完了，下次聊" : "今晚聊"} · ${topic.floor} 楼 · ${topic.kind === "work" ? "工作" : "生活"}`}</p>
+          {needsCheck(topic, snap) && (
+            <span className="home-unchecked">还没校对 · <span lang="en">Not proofread</span> · <span lang="vi">Chưa kiểm tra</span></span>
+          )}
           <LessonTitle topic={topic} />
           <Gloss line={topic.title} />
+          <MarkLine topicId={topic.id} lineKey="title" line={topic.title} />
           <p className="lead">{topic.scene.zh}</p>
+          <MarkLine topicId={topic.id} lineKey="scene" line={topic.scene} />
           {snap.role === "learner" && active && <LearnerProgress count={active.phrasesUsed.length} />}
           {snap.role === "learner" && !active && last && doneToday && (
             <Link className="learner-recap" to={`/session/${last.id}`}>

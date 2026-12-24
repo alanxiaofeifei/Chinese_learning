@@ -1,3 +1,4 @@
+import { CheckTopic, FlagLine } from "../components/FlagLine.tsx";
 import { LessonTitle } from "../components/LessonTitle.tsx";
 import { Link, useParams } from "react-router";
 import { TOPICS, topicById } from "../../content/index.ts";
@@ -30,9 +31,12 @@ export function TopicPage() {
       </p>
       <LessonTitle topic={topic} />
       <Gloss line={topic.title} />
+      <FlagLine topic={topic} lineKey="title" />
+      <CheckTopic topic={topic} />
       {stars !== undefined && <Stars count={stars} />}
       <p className="lead">{topic.scene.zh}</p>
       <Gloss line={topic.scene} />
+      <FlagLine topic={topic} lineKey="scene" />
       {snap && (
         <div className="row">
           {active ? (
@@ -49,19 +53,21 @@ export function TopicPage() {
 
       <h2>会聊到的问题</h2>
       <ol className="lines">
-        {topic.openers.map((o) => (
+        {topic.openers.map((o, i) => (
           <li key={o.zh}>
             <Zh>{o.zh}</Zh>
             <Gloss line={o} />
+            <FlagLine topic={topic} lineKey={"opener-" + i} />
           </li>
         ))}
       </ol>
 
       <h2>今晚要用上的话</h2>
       <ul className="lines">
-        {topic.phrases.map((p) => (
+        {topic.phrases.map((p, i) => (
           <li key={p.zh}>
             <PhraseText phrase={p} />
+            <FlagLine topic={topic} lineKey={"phrase-" + i} />
           </li>
         ))}
       </ul>
@@ -72,6 +78,7 @@ export function TopicPage() {
       <h2>睡前 30 秒</h2>
       <p className="lead">{topic.homework.zh}</p>
       <Gloss line={topic.homework} />
+      <FlagLine topic={topic} lineKey="homework" />
     </article>
   );
 }

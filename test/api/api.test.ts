@@ -34,7 +34,7 @@ let learner: string;
 
 beforeEach(async () => {
   await applyD1Migrations(env.DB, env.TEST_MIGRATIONS);
-  await env.DB.batch(["reviews", "mistakes", "sessions"].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
+  await env.DB.batch(["content_issues", "topic_checks", "reviews", "mistakes", "sessions"].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
   coach ??= await login("coach-test");
   learner ??= await login("learner-test");
 });
@@ -350,5 +350,58 @@ describe("错句和复习", () => {
     expect((await state(coach)).mistakes[0]).toMatchObject({ better: "我在公司吃的饭。", kind: "aspect" });
     expect((await call("DELETE", `/mistakes/${id}`, undefined, coach)).status).toBe(200);
     expect((await state(coach)).mistakes).toHaveLength(0);
+  });
+});
+
+describe("话题校对", () => {
+  it("私人改法也能报错，待改表只记位置，删句后清单和导出都找不到文本", async () => {
+    const { id } = await (await call("POST", "/mistakes", mistake, coach)).json<{ id: string }>();
+    const path = "/mistakes/" + id;
+    expect((await call("POST", path + "/issues", { part: "vi" }, learner)).status).toBe(400);
+    expect((await call("POST", path + "/issues", { part: "pinyin" }, learner)).status).toBe(200);
+    expect((await call("POST", path + "/issues", { part: "pinyin" }, coach)).status).toBe(200);
+    const issues = (await state(coach)).issues!;
+    expect(issues).toHaveLength(1);
+    expect(issues[0]).toMatchObject({ topicId: "@note", lineKey: id, part: "pinyin" });
+    expect(JSON.stringify(issues)).not.toContain(mistake.better);
+    await call("DELETE", path, undefined, coach);
+    expect((await state(learner)).issues).toEqual([]);
+    expect((await call("POST", path + "/issues", { part: "zh" }, learner)).status).toBe(404);
+    const file = await (await call("GET", "/export", undefined, coach)).text();
+    expect(file).not.toContain(mistake.said);
+    expect(file).not.toContain(mistake.better);
+  });
+
+  it("只接受登录者对真实内容的标记，同一位置同一语言去重，只有教练能确认", async () => {
+    const path = "/topics/" + topic.id;
+    const issue = { lineKey: "phrase-0", part: "vi" };
+    expect((await call("POST", path + "/issues", issue)).status).toBe(401);
+    for (const invalid of [{ part: "bad" }, { lineKey: "phrase-50" }, { lineKey: "constructor" }, { lineKey: "from-0" }]) {
+      expect((await call("POST", path + "/issues", { ...issue, ...invalid }, learner)).status).toBe(400);
+    }
+    expect((await call("POST", path + "/issues", { lineKey: "follow-0", part: "zh" }, learner)).status).toBe(400);
+    expect((await call("POST", path + "/proofread", {}, coach)).status).toBe(409);
+    expect((await call("POST", path + "/issues", issue, learner)).status).toBe(200);
+    expect((await call("POST", path + "/issues", issue, coach)).status).toBe(200);
+    expect((await call("POST", path + "/issues", { ...issue, part: "pinyin" }, coach)).status).toBe(200);
+    const { id } = await (await call("POST", "/sessions", { topicId: topic.id }, coach)).json<{ id: string }>();
+    expect((await call("POST", "/sessions/" + id + "/finish", {}, coach)).status).toBe(200);
+    expect((await call("POST", path + "/proofread", {}, coach)).status).toBe(409);
+    const issues = (await state(coach)).issues!;
+    expect(issues).toHaveLength(2);
+    expect(issues).toContainEqual(expect.objectContaining({ ...issue, topicId: topic.id, markedBy: "learner" }));
+    for (const row of issues) {
+      const url = "/issues/" + row.id + "/resolve";
+      expect((await call("POST", url, {}, learner)).status).toBe(403);
+      expect((await call("POST", url, {}, coach)).status).toBe(200);
+      expect((await call("POST", url, {}, coach)).status).toBe(409);
+    }
+    expect((await state(coach)).issues).toEqual([]);
+    expect((await call("POST", path + "/proofread", {}, learner)).status).toBe(403);
+    expect((await call("POST", path + "/proofread", {}, coach)).status).toBe(200);
+    expect((await state(learner)).checkedTopics).toEqual([topic.id]);
+    await call("POST", path + "/issues", issue, learner);
+    expect((await state(learner)).checkedTopics).toEqual([]);
+    expect((await state(coach)).issues).toHaveLength(1);
   });
 });

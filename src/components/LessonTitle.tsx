@@ -12,7 +12,7 @@ interface Position {
 let previous: Position | undefined;
 
 /** 只记录位置，不在过渡里逐帧改标题宽高，长标题按新页面的行宽排版。 */
-export function LessonTitle({ topic }: { topic: Topic }) {
+export function LessonTitle({ topic }: { topic: Pick<Topic, "id" | "title"> }) {
   const title = useRef<HTMLHeadingElement>(null);
 
   useLayoutEffect(() => {

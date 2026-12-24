@@ -3,6 +3,7 @@ import { INTERVALS, isDue, MASTERED } from "../../shared/review.ts";
 import { MISTAKE_KINDS, type Mistake } from "../../shared/types.ts";
 import { api } from "../api.ts";
 import { useData } from "../data.tsx";
+import { FlagMistake } from "./FlagLine.tsx";
 import { MistakeForm } from "./MistakeForm.tsx";
 import { Gloss, Zh } from "./Zh.tsx";
 
@@ -30,6 +31,7 @@ export function MistakeCard({ mistake: m }: { mistake: Mistake }) {
         <span className="sr-only">地道说法：</span>
         <Zh>{m.better}</Zh>
       </p>
+      <FlagMistake mistake={m} />
       {m.note && <p className="note">{m.note}</p>}
       {relapse && (
         <div className="muted">

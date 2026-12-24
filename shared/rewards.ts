@@ -38,13 +38,15 @@ export function bestStars(sessions: Session[]): Map<string, number> {
   return best;
 }
 
-export function bossUnlocked(floor: number, topics: Topic[], best: Map<string, number>): boolean {
+type MapTopic = Pick<Topic, "floor" | "boss" | "id">;
+
+export function bossUnlocked(floor: number, topics: MapTopic[], best: Map<string, number>): boolean {
   const done = topics.filter((t) => t.floor === floor && !t.boss && best.has(t.id)).length;
   return done >= TOPICS_TO_UNLOCK_BOSS;
 }
 
 /** 推荐今晚聊什么：按楼层顺序第一个没聊过、且已解锁的；全聊过就挑星最少的。 */
-export function recommendTopic(topics: Topic[], sessions: Session[]): Topic | undefined {
+export function recommendTopic<T extends MapTopic>(topics: T[], sessions: Session[]): T | undefined {
   const best = bestStars(sessions);
   const open = topics.filter((t) => !t.boss || bossUnlocked(t.floor, topics, best));
   return (

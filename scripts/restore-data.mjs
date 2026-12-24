@@ -9,13 +9,19 @@ export function dump(db) {
 // 旧 JSON 仍可恢复。只补当时还没有的字段，缺原有字段或多出未知数据仍会拒绝。
 function upgrade(input) {
   if (input?.format === "chinese-learning-v1" && input.tables) {
-    return {
+    input = {
       ...input, format: "chinese-learning-v2",
       tables: {
         ...input.tables,
         sessions: input.tables.sessions?.map((s) => ({ takeaways: null, ...s })),
         mistakes: input.tables.mistakes?.map((m) => ({ target_topic_id: null, ...m })),
       },
+    };
+  }
+  if (input?.format === "chinese-learning-v2" && input.tables) {
+    return {
+      ...input, format: "chinese-learning-v3",
+      tables: { content_issues: [], topic_checks: [], ...input.tables },
     };
   }
   return input;

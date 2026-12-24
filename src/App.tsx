@@ -6,12 +6,13 @@ import { useData } from "./data.tsx";
 import { type Display, useDisplay } from "./display.tsx";
 import { lazyPage } from "./lazyPage.tsx";
 import { LandingPage } from "./pages/LandingPage.tsx";
-import { MistakesPage } from "./pages/MistakesPage.tsx";
-import { SessionPage } from "./pages/SessionPage.tsx";
 import { TonightPage } from "./pages/TonightPage.tsx";
-import { TopicPage } from "./pages/TopicPage.tsx";
-import { TopicsPage } from "./pages/TopicsPage.tsx";
 
+const CorrectionsPage = lazyPage(() => import("./pages/CorrectionsPage.tsx").then((m) => m.CorrectionsPage));
+const TopicsPage = lazyPage(() => import("./pages/TopicsPage.tsx").then((m) => m.TopicsPage));
+const TopicPage = lazyPage(() => import("./pages/TopicPage.tsx").then((m) => m.TopicPage));
+const SessionPage = lazyPage(() => import("./pages/SessionPage.tsx").then((m) => m.SessionPage));
+const MistakesPage = lazyPage(() => import("./pages/MistakesPage.tsx").then((m) => m.MistakesPage));
 const UpdatesPage = lazyPage(() => import("./pages/UpdatesPage.tsx").then((m) => m.UpdatesPage));
 const GrowthPage = lazyPage(() => import("./pages/GrowthPage.tsx").then((m) => m.GrowthPage));
 
@@ -43,6 +44,9 @@ export function App() {
           <NavLink to="/topics">闯关</NavLink>
           {snap && <NavLink to="/mistakes">错句本</NavLink>}
           {snap && <NavLink to="/growth">成长</NavLink>}
+          {snap?.role === "coach" && !!snap.issues?.length && (
+            <NavLink to="/corrections">待改 {snap.issues.length}</NavLink>
+          )}
           {snap?.role === "coach" && (
             <NavLink to="/updates">最近更新{seen !== import.meta.env.LATEST_CHANGE && <span className="fresh">新</span>}</NavLink>
           )}
@@ -65,26 +69,29 @@ export function App() {
         </div>
       )}
 
-      <ViewTransition key={pathname} enter="page" exit="page" update="none">
-        <main>
-          <Routes>
-            <Route path="/topics" element={<TopicsPage />} />
-            <Route path="/topics/:id" element={<TopicPage />} />
-            {snap && (
-              <>
-                <Route path="/" element={<TonightPage snap={snap} />} />
-                <Route path="/session/:id" element={<SessionPage snap={snap} />} />
-                <Route path="/mistakes" element={<MistakesPage snap={snap} />} />
-                <Route path="/growth" element={<Suspense fallback={fallback}><GrowthPage snap={snap} /></Suspense>} />
-                {snap.role === "coach" && <Route path="/updates" element={<Suspense fallback={fallback}><UpdatesPage seen={seen} markSeen={markSeen} /></Suspense>} />}
-                <Route path="*" element={<NotFound />} />
-              </>
-            )}
-            {snap === null && <Route path="*" element={<LandingPage />} />}
-            {snap === undefined && <Route path="*" element={error ? null : <p className="empty">正在加载…</p>} />}
-          </Routes>
-        </main>
-      </ViewTransition>
+      <Suspense fallback={fallback}>
+        <ViewTransition key={pathname} enter="page" exit="page" update="none">
+          <main>
+            <Routes>
+              <Route path="/topics" element={<TopicsPage />} />
+              <Route path="/topics/:id" element={<TopicPage />} />
+              {snap && (
+                <>
+                  <Route path="/" element={<TonightPage snap={snap} />} />
+                  <Route path="/session/:id" element={<SessionPage snap={snap} />} />
+                  <Route path="/mistakes" element={<MistakesPage snap={snap} />} />
+                  <Route path="/growth" element={<GrowthPage snap={snap} />} />
+                  {snap.role === "coach" && <Route path="/corrections" element={<CorrectionsPage snap={snap} />} />}
+                  {snap.role === "coach" && <Route path="/updates" element={<UpdatesPage seen={seen} markSeen={markSeen} />} />}
+                  <Route path="*" element={<NotFound />} />
+                </>
+              )}
+              {snap === null && <Route path="*" element={<LandingPage />} />}
+              {snap === undefined && <Route path="*" element={error ? null : <p className="empty">正在加载…</p>} />}
+            </Routes>
+          </main>
+        </ViewTransition>
+      </Suspense>
 
       {snap && (
         <footer className="site-footer">

@@ -463,8 +463,14 @@ h1 .zh-ruby rt {
   font-weight: 600;
   line-height: 1.4;
 }
+/* 给未来的星星留一行。校对标记和长标题同时出现时，亮灯不会把下方的门推开。 */
+.window:not(.lit, .boss)::after {
+  content: "";
+  min-height: 1lh;
+}
 .window .stars,
 .window-lock {
+  min-height: 1.65rem;
   margin-top: auto;
 }
 .window.lit {
@@ -1968,4 +1974,82 @@ dialog .danger {
   display: block;
   font-size: 1rem;
   font-weight: 500;
+}
+
+.home-unchecked {
+  font-size: 0.8125rem;
+  color: var(--soft);
+}
+.flag-line {
+  font-size: 0.8125rem;
+  vertical-align: middle;
+  gap: 0.3rem;
+  padding: 0.25rem 0.4rem;
+  min-height: 2rem;
+  border-color: transparent;
+  background: none;
+  color: var(--soft);
+}
+.flag-line.marked, .unchecked {
+  color: var(--wrong);
+  font-weight: 600;
+}
+.flag-line:hover:not(:disabled) {
+  color: var(--action);
+  border-color: currentColor;
+}
+.flag-dialog {
+  width: min(31rem, 100% - 2rem);
+  overflow-wrap: anywhere;
+}
+.flag-dialog p[lang] {
+  font-size: 0.9375rem;
+  color: var(--soft);
+}
+.flag-options {
+  display: grid;
+  gap: var(--gap-s);
+  margin-block: var(--gap);
+}
+.flag-options button {
+  display: block;
+  font-size: 0.9375rem;
+}
+.proof-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap);
+  margin-block: var(--gap);
+  font-size: 0.875rem;
+}
+.proof-status .gloss {
+  font-weight: 400;
+  font-size: 0.8125rem;
+}
+.window .proof-badge {
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+.phrase-checks > li:has(> .flag-line) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+}
+.corrections li {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: var(--gap);
+  margin-top: var(--gap);
+  overflow-wrap: anywhere;
+}
+.corrections li p {
+  white-space: pre-wrap;
+}
+.corrections h2 { margin-top: 0; }
+@media (max-width: 35rem) {
+  .phrase-checks > li:has(> .flag-line) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .phrase-checks > li > .flag-line { justify-self: end; }
 }
