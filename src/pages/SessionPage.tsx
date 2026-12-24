@@ -9,6 +9,7 @@ import { PHRASES_FOR_STAR } from "../../shared/rewards.ts";
 import type { Session, Snapshot } from "../../shared/types.ts";
 import { api } from "../api.ts";
 import { Celebration } from "../components/Celebration.tsx";
+import { Retell } from "../components/Retell.tsx";
 import { Takeaways } from "../components/Takeaways.tsx";
 import { GuessField, GuessResult } from "../components/GuessField.tsx";
 import { MistakeCard } from "../components/MistakeCard.tsx";
@@ -94,6 +95,7 @@ function Live({ snap, session, topic }: { snap: Snapshot; session: Session; topi
             ) : (
               <p className="empty">今晚还没记下错句。</p>
             )}
+            <Retell />
           </section>
         )}
         {step === "finish" && <Finish session={session} topic={topic} coach={coach} feedback={feedback}

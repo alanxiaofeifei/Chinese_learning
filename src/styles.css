@@ -2114,3 +2114,23 @@ dialog .danger {
 .note-filters > .gloss { flex-basis: 100%; }
 .hidden-notes, .more-notes, .search-count { margin-top: var(--gap); }
 .hidden-notes > button { flex-direction: column; align-items: flex-start; text-align: left; }
+
+.retell {
+  margin-top: var(--gap-l);
+  padding: var(--gap);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.retell summary { cursor: pointer; color: var(--action); font-weight: 600; min-height: 44px; }
+.rounds { display: flex; gap: var(--gap-s); margin: var(--gap) 0; }
+.rounds li {
+  flex: 1;
+  text-align: center;
+  color: var(--soft);
+  border-bottom: 3px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.rounds [aria-current] { color: var(--action); border-color: currentColor; font-weight: 700; }
+.retell .clock { display: block; font-size: 2.75rem; margin-top: var(--gap-s); line-height: 1.2; }
+.retell-end { color: var(--good); margin-top: var(--gap-s); }
