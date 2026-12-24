@@ -3,6 +3,20 @@ import { lineParts, sourceLine } from "../../shared/proofread.ts";
 import { FLOORS, TOPICS } from "../../content/index.ts";
 
 describe("话题内容", () => {
+  it("六层共三十个话题，十八个生活、十二个工作", () => {
+    expect(FLOORS.map((f) => f.floor)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(TOPICS).toHaveLength(30);
+    expect(TOPICS.filter((t) => t.kind === "life")).toHaveLength(18);
+    expect(TOPICS.filter((t) => t.kind === "work")).toHaveLength(12);
+    for (const { floor, name } of FLOORS) {
+      expect(TOPICS.filter((t) => t.floor === floor)).toHaveLength(5);
+      expect(name.zh && name.en && name.vi).toBeTruthy();
+    }
+    for (const n of [5, 6]) {
+      expect(TOPICS.filter((t) => t.floor === n).map((t) => t.kind)).toEqual(["life", "life", "life", "work", "work"]);
+    }
+  });
+
   it("id 不重复", () => {
     expect(new Set(TOPICS.map((t) => t.id)).size).toBe(TOPICS.length);
   });
@@ -30,7 +44,12 @@ describe("话题内容", () => {
     for (const line of lines) {
       expect(line.zh.trim() && line.en.trim() && line.vi.trim(), line.zh).toBeTruthy();
     }
-    for (const u of topic.upgrades) expect(u.from).not.toBe(u.to);
+    expect(topic.id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+    for (const follow of topic.followUps) expect(follow.trim()).toBeTruthy();
+    for (const u of topic.upgrades) {
+      expect(u.from).not.toBe(u.to);
+      expect(u.from.trim() && u.to.trim() && u.why.en.trim() && u.why.vi.trim()).toBeTruthy();
+    }
   });
 });
 

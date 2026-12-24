@@ -1,0 +1,38 @@
+import { expect, test } from "@playwright/test";
+import { TOPICS } from "../../content/index.ts";
+import { demoState } from "../demo-state.mjs";
+
+test("六层地图与两场新任务都能预习，课后亮起六楼第五扇窗", async ({ page }) => {
+  const sample = demoState();
+  const topics = TOPICS.filter((t) => t.floor >= 5);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.route("**/api/state", (r) => r.fulfill({ json: sample }));
+  await page.goto("/topics");
+  await expect(page.locator(".floor")).toHaveCount(6);
+  await expect(page.locator(".window")).toHaveCount(30);
+  await expect(page.locator(".floor").first()).toContainText("聊得深");
+  await expect(page.locator(".floor").nth(1)).toContainText("会来事儿");
+  await expect(page.locator(".window.boss.lit")).toHaveCount(6);
+  const boss = topics.at(-1)!;
+  await page.locator(".floor").first().locator(".window.boss").click();
+  await expect(page.locator(".proof-status")).toContainText("还没校对");
+  await expect(page.locator(".topic")).toContainText(boss.title.vi);
+  await expect(page.locator(".topic")).toContainText(boss.scene.en);
+  await expect(page.locator(".topic")).toContainText("出貨時間");
+  await expect(page.locator(".topic ul.lines li")).toHaveCount(6);
+  await expect(page.locator(".topic ruby").first()).toBeVisible();
+  await expect(page.locator(".topic .lead .zh-ruby")).toHaveCount(2);
+  await page.getByRole("button", { name: "显示拼音" }).click();
+  await expect(page.locator(".topic ruby")).toHaveCount(0);
+  await expect(page.locator(".topic .lead")).toHaveText([boss.scene.zh, boss.homework.zh]);
+  await expect(page.locator(".topic .primary")).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  const session = sample.sessions.find((s) => s.topicId === boss.id)!;
+  await page.goto("/session/" + session.id);
+  await expect(page.locator(".night-view")).toContainText(boss.title.zh);
+  await expect(page.locator(".night-view .lit-window")).toHaveCount(30);
+  const [street, target] = await Promise.all([".street", ".target-window"].map((c) => page.locator(c).boundingBox()));
+  expect((target!.x - street!.x) / street!.width).toBeCloseTo((79 + 4 * 41) / 350, 2);
+  expect((target!.y - street!.y) / street!.height).toBeCloseTo((218 - 6 * 29) / 238, 2);
+});

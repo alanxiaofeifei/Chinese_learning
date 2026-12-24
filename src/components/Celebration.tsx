@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { memo, useCallback, useLayoutEffect, useRef, useState } from "react";
 import { TOPICS } from "../../content/index.ts";
 import { badgeName, starNames, starRules } from "../../content/rewardCopy.ts";
 import type { Topic } from "../../content/types.ts";
@@ -39,7 +39,7 @@ export function Celebration({ snap, topic, session, autoPlay }: Props) {
   const [playing, setPlaying] = useState(() => autoPlay && !matchMedia("(prefers-reduced-motion: reduce)").matches);
   const panel = useRef<HTMLElement>(null);
   const stars = starsFor(session);
-  const awards = badgesFrom(snap, session, TOPICS);
+  const finish = useCallback(() => setPlaying(false), []);
   useLayoutEffect(() => {
     if (autoPlay && panel.current) {
       // 手机在屏幕下方点收工，优先把庆祝面板完整移到视口内。
@@ -47,10 +47,9 @@ export function Celebration({ snap, topic, session, autoPlay }: Props) {
       window.scrollTo(0, rect.bottom + window.scrollY < window.innerHeight ? 0 : rect.top + window.scrollY - 12);
     }
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const finish = () => setPlaying(false);
     reduced.addEventListener("change", finish);
     return () => reduced.removeEventListener("change", finish);
-  }, [autoPlay]);
+  }, [autoPlay, finish]);
 
   return (
     <section ref={panel} className={"celebration" + (playing ? " playing" : "")} aria-labelledby="night-result">
@@ -69,6 +68,18 @@ export function Celebration({ snap, topic, session, autoPlay }: Props) {
           </span>
         </button>
       </div>
+      <Achievements snap={snap} topic={topic} session={session} complete={finish} />
+    </section>
+  );
+}
+
+// 跳过、重看与自然结束只切换外层动画，避免重新计算徽章和重画整个六层楼。
+const Achievements = memo(function Achievements({ snap, topic, session, complete }:
+  Omit<Props, "autoPlay"> & { complete: () => void }) {
+  const stars = starsFor(session);
+  const awards = badgesFrom(snap, session, TOPICS);
+  return (
+    <>
       <div className="night-panel">
         <div className="night-achievements">
           <ul className="star-list" aria-label={`今晚获得 ${stars.length} 颗星`}>
@@ -93,7 +104,7 @@ export function Celebration({ snap, topic, session, autoPlay }: Props) {
             </div>
           )}
         </div>
-        <EveningBuilding session={session} topic={topic} sessions={snap.sessions} complete={() => setPlaying(false)} />
+        <EveningBuilding session={session} topic={topic} sessions={snap.sessions} complete={complete} />
       </div>
       <details className="star-guide">
         <summary>这三颗星怎么算 · Stars · Cách tính sao</summary>
@@ -104,6 +115,6 @@ export function Celebration({ snap, topic, session, autoPlay }: Props) {
           </div>
         ))}
       </details>
-    </section>
+    </>
   );
-}
+});

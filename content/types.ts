@@ -19,7 +19,7 @@ export interface Upgrade {
 
 export interface Topic {
   id: string;
-  floor: 1 | 2 | 3 | 4;
+  floor: 1 | 2 | 3 | 4 | 5 | 6;
   kind: "life" | "work";
   /** 每层最后一个：角色扮演闯关任务。 */
   boss?: true;
