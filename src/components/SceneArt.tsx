@@ -1,6 +1,8 @@
 import { lazy as lazyImport, type ReactNode, Suspense, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Topic } from "../../content/types.ts";
+import { clipForTopic } from "../../content/clips.ts";
+import { FilmButton } from "./FilmButton.tsx";
 import { Icon } from "./Icon.tsx";
 import { Overlay } from "./Overlay.tsx";
 import { Gloss, Zh } from "./Zh.tsx";
@@ -41,6 +43,7 @@ export function SimpleScene({ topic }: { topic: Subject }) {
 
 export function ScenePicture({ topic, lazy = false }: { topic: Subject; lazy?: boolean }) {
   const [open, setOpen] = useState(false);
+  const clip = clipForTopic(topic.id);
   return (
     <div className="scene-picture">
       <button type="button" className="scene-open" id="picture-talk" aria-haspopup="dialog"
@@ -49,6 +52,7 @@ export function ScenePicture({ topic, lazy = false }: { topic: Subject; lazy?: b
         <SceneArt id={topic.id} lazy={lazy} />
         <span><Icon name="expand" />看图说话</span>
       </button>
+      {clip && <FilmButton clip={clip} />}
       {open && createPortal(
         <Overlay className="scene-dialog" label={[topic.title.zh, topic.title.en, topic.title.vi].join(" · ")} onClose={() => setOpen(false)}>
           <Suspense fallback={<SimpleScene topic={topic} />}>

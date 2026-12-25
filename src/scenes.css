@@ -396,3 +396,62 @@ picture:has(.scene-art) { display: contents; }
   .site-header .fresh { padding-inline: 0.16rem; }
   .site-header nav:has(> :only-child) { margin-left: 0; }
 }
+
+/* 影片是额外的聊天素材，保留原来的开聊和看图入口。 */
+.scene-picture {
+  position: relative;
+  container-type: inline-size;
+}
+.film-open {
+  position: absolute;
+  bottom: 0.8rem;
+  left: 0.8rem;
+  padding: 0.4rem 0.8rem;
+  min-height: 2.5rem;
+  gap: 0.3rem;
+  background: var(--lamp);
+  color: var(--lamp-ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+  border: 1px solid #ffeac0;
+  border-radius: 2rem;
+  box-shadow: 0 1px 6px #26170350;
+}
+.film-open:focus-visible { outline-color: #fff; box-shadow: 0 0 0 3px var(--dusk); }
+.film-open .icon, .film-library .icon { fill: currentColor; width: 1.05rem; height: 1.05rem; }
+.film-open span { font-size: 0.8125rem; font-weight: 500; }
+@container (max-width: 18rem) {
+  .film-open span { display: none; }
+  .scene-open > span:last-child, .film-open { padding-inline: 0.65rem; font-size: 0.85rem; bottom: 0.55rem; }
+  .film-open { left: 0.55rem; }
+  .scene-open > span:last-child { right: 0.55rem; }
+}
+@container (max-width: 14.5rem) {
+  .scene-open > span:last-child .icon, .film-open .icon { display: none; }
+}
+.map-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+.map-title a { margin-left: auto; }
+.film-library {
+  padding: 0.35rem 0.8rem;
+  background: var(--paper);
+  color: var(--sunset);
+  border-color: transparent;
+  font-size: 0.925rem;
+  font-weight: 600;
+  line-height: 1.35;
+  scroll-margin-top: 1rem;
+}
+.film-library .gloss { font-size: 0.8125rem; font-weight: 400; }
+.film-library .gloss > span { display: inline; }
+.film-library .gloss span + span::before { content: " · "; }
+@media (max-width: 25rem) {
+  .map-title { gap: 0.35rem 0.6rem; }
+  .map-title h1 { font-size: 1.45rem; }
+  .film-library { padding-inline: 0.45rem; }
+  .film-library .icon { display: none; }
+}
