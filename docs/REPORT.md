@@ -4,15 +4,17 @@
 
 [打开网站](https://chinese.alanzhu.dev) · [教练查看最近更新](https://chinese.alanzhu.dev/updates) · [验收和合并记录](STATUS.md)
 
-阶段 1 到 5 的 29 个编号项已上线。**第一次用，最值得留下的是两分钟的声音。** 学员到[成长页的每月两分钟](https://chinese.alanzhu.dev/growth#monthly-title)回答同一个问题，先试听、再决定是否保存。下个月可以回到这里轮流播放两段录音，听听哪里更顺了。错过的月份不能补录。
+阶段 1 到 5 的 29 个编号项、收尾和课后补做的 3 项改进都已上线。**下次带课，先试带一分钟。** 正式开聊后，跟着当前这一步的提示走就行。想换个话题时，再挑一张图或一段短片。
 
 ## 课后加上的三种用法
 
-1. 第一次带课先在[今晚页试带 1 分钟](https://chinese.alanzhu.dev/#coach-practice)。用演示内容走过热身、开聊、纠错、收工，退出后接通视频、共享屏幕，正式开聊。课堂会指出下一步。
-2. 每个话题都有一幅插图。点图进入练习，再点数字换题。试试[把自己想成门口的猫](https://chinese.alanzhu.dev/topics/how-was-today#picture-talk)。30 幅图共 90 个问题，可以自由答，需要时再看示例。
-3. 在[短片接话](https://chinese.alanzhu.dev/topics#short-films)里选《谁的眼镜》。视频会停下来让两个人猜，再点“看后半段”。看完各接一句。也可点“用文字练”。9 段来自[公有领域默片](FILMS.md)，在 20 个相关话题里可以直接打开。示例对白按今天的生活重新写，不录音，不评分。
+1. 用教练身份登录，点[今晚页的“试带 1 分钟”](https://chinese.alanzhu.dev/#coach-practice)。用示例体验热身、开聊、纠错、收工。退出后接通视频、共享屏幕，再点“开聊”。如果上次还没收工，点“继续”。
+2. 每个话题都有一幅插图。点图进入练习，再点数字换题。试试[下班回家的图](https://chinese.alanzhu.dev/topics/how-was-today#picture-talk)，点橘猫身上的 3，问“你等了她一天，想说什么？”30 幅图共 90 个问题，可以自由答，需要时再看示例。
+3. 在[短片接话](https://chinese.alanzhu.dev/topics#short-films)里选《谁的眼镜》，点播放。画面停下时，先猜他戴上眼镜能不能看清，再点“看后半段”。看完你演朋友，她演戴错眼镜的人，一人接一句。也可点“用文字练”。9 段来自[公有领域默片](FILMS.md)，在 20 个相关话题里可以直接打开。示例对白按今天的生活重新写，不录音，不评分。
 
-这些入口保留原有课程、反馈、错句、录音和进度。先挑一种试试就好，聊天顺时可以全程不打开。还要请学员对照课堂语境核对译文，用平时的手机和共享屏幕确认画面大小。
+这些入口保留原有课程、反馈、错句、录音和进度。聊天顺畅时可以全程不打开。还要请学员对照课堂语境核对译文，用平时的手机和共享屏幕确认画面大小。
+
+如果本月还没录过，学员可以到[成长页的每月两分钟](https://chinese.alanzhu.dev/growth#monthly-title)回答同一个问题，先试听、再决定是否保存。下个月轮流播放两段录音，听听哪里更顺了。错过的月份不能补录。
 
 ## 一堂课里能用到什么
 
@@ -38,7 +40,20 @@
 
 阶段 1 至 5 的 29 个编号项共合并 31 个 PR，合并前的 CI 全部通过。主分支在发布前拦住两次回归。[4.2 的标记窗口焦点](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51655921039)和 [5.4 的切页停麦](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51671425566)分别修好后，随 [#25](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51657208569) 和 [#34](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51673010346) 通过检查并发布，期间线上保留上一版。
 
-### 在教练和学员两端走一遍
+### 课后改进的验收
+
+[教练试带和插图 #37](https://github.com/alanxiaofeifei/Chinese_learning/pull/37)、[看图说话 #38](https://github.com/alanxiaofeifei/Chinese_learning/pull/38) 和 [短片接话 #39](https://github.com/alanxiaofeifei/Chinese_learning/pull/39) 分别通过检查、合并、发布并核对线上版本。这三项沿用原来的记录、复习和计分方式。和第一次收尾的 `22d0307` 对照，数据接口、表结构、话题编号和目标句没有变化。
+
+- 试带中的示例和临时反馈只在打开的窗口里。用本地演示数据从登录开始，全程只用键盘试带、选片、猜后续、复习 15 句、点图后回到第 2 题、记错句、反馈、收工。核对三颗星后展开了四张图的数据表。
+- 用空库和演示库各点开“最近更新”的 34 个入口，核对目标位置和焦点。另用 Linux 的读屏接口核对 19 个视图、592 个按钮和链接，都有名称。图上的三个数字能读出对应的问题。
+- 九段短片各有 MP4 和 WebM。逐段模拟整段下载和分段播放，核对停帧、续播和对白。合并前的一次 [WebKit 检查](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51807525549) 在整段下载时没找到播放器。现整段返回时用本机临时地址播放。退出会取消未完成的请求、释放临时地址。
+- 用 `22d0307` 和 `be57736` 两个提交分别构建网站。在同一个本地浏览器中，用虚构课例在旧版填好草稿，切换到新版刷新。用教练、学员身份各模拟手机和电脑，共 4 种组合，保留题号和显示设置。教练试带、看图和看短片后，原反馈、听感和带走句仍在，没有发出写请求。
+- 在短片版重走 344 个状态，含 328 次 axe-core 无障碍扫描和 16 次学员权限检查，留存 132 份本地无障碍快照。另查 42 个窄屏和放大文字的视图。没有页面溢出、脚本报错或检查违规。
+- [短片版合并前](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51809678661)和[主分支](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51810450849)都通过 `npm run check` 的 254 项测试。Chromium 普通和减少动效模式、WebKit 各通过 63 项。主分支模拟慢网，访客、学员和教练分别在 1253、1367 和 1307 毫秒完成首次点击。入口脚本 gzip 110.52 KB，低于 130 KB 的上限。
+- 线上版本 `be57736`、数据库和教练只读登录正常。分别在电脑和模拟手机上从“最近更新”或直达链接打开了三个入口。96 个插图文件、9 张短片封面和 18 个视频与本地逐字节一致。按原速播放 9 段，暂停点与[取材表](FILMS.md#取材位置)一致。模拟浏览器不支持 WebM 时，线上 9 段 MP4 都能播放、暂停和续播。WebKit 模拟手机另播了眼镜、看表和饭桌三段，复查了重看、手动暂停和换片。
+- 正式网站的 HTML 含 Cloudflare 注入的访问统计脚本。验收浏览器在请求时拦截了它，图片和视频都由本站提供。需要登录的界面只使用本地虚构的课堂数据，媒体验收没有发出写请求。
+
+### 阶段 1 至 5 的首次收尾验收
 
 - [收尾验收 #35](https://github.com/alanxiaofeifei/Chinese_learning/pull/35)用独立本地库验证[空白开局](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/c1ac89db6bac81391374028ba0187abfab8c56da9193690c6ce57c46a5844811/finish/empty.png)和三个月的[演示数据](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/c1ac89db6bac81391374028ba0187abfab8c56da9193690c6ce57c46a5844811/finish/home.png)。两种身份、电脑和手机、浅色和深色共 16 种组合，加 4 种访客视图。共检查 344 个页面状态，328 个做了 axe-core 无障碍扫描，其余 16 次验证学员无法打开教练专属页面。保存并复核了 132 份页面无障碍快照。没有报告脚本异常、页面溢出或无障碍违规。另测 320 像素宽和大字模式共 42 个视图。
 - 在本地从教练登录开始，只用键盘复习 15 句、勾目标句、记错、复述、反馈、选带走句、[收工](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/c1ac89db6bac81391374028ba0187abfab8c56da9193690c6ce57c46a5844811/finish/keyboard.png)，再展开[成长页四张数据表](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/c1ac89db6bac81391374028ba0187abfab8c56da9193690c6ce57c46a5844811/finish/data.png)。评分后焦点到[下一题](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/c1ac89db6bac81391374028ba0187abfab8c56da9193690c6ce57c46a5844811/finish/focus-dark.png)。
@@ -49,7 +64,7 @@
 
 ### 速度和发布
 
-最终版本执行 `npm run check`，183 个应用和接口测试、30 个脚本测试全部通过。Chromium 与 WebKit 各通过 50 项完整浏览器测试。另用这两种浏览器分别复测了 15 项与首屏、更新入口、键盘和切页有关的用例。用 `npm run build` 和 `node scripts/size.mjs` 核对，首屏 JS 压缩后 108.42 KB，低于 130 KB 的上限。用空库和演示库各点开“最近更新”的 31 个入口。能直达备课卡、每月独白、一周小结和错句本中的专项小练。错句未满 30 条时回到错句本页首。
+第一次收尾版本执行 `npm run check`，183 个应用和接口测试、30 个脚本测试全部通过。Chromium 与 WebKit 各通过 50 项完整浏览器测试。另用这两种浏览器分别复测了 15 项与首屏、更新入口、键盘和切页有关的用例。用 `npm run build` 和 `node scripts/size.mjs` 核对，首屏 JS 压缩后 108.42 KB，低于 130 KB 的上限。用空库和演示库各点开“最近更新”的 31 个入口。能直达备课卡、每月独白、一周小结和错句本中的专项小练。错句未满 30 条时回到错句本页首。
 
 模拟慢网的第一轮，学员端点按语言开关用了 3056 毫秒。数据已经传完，应用还会先画一次加载提示。改为并行接收和解析数据，数据先到就直接画出正文，迟到仍可以浏览公开话题。新增用例先复现问题再验证修复，也检查请求次数和过期草稿。中间版本点按最慢用时 4185 毫秒。随后将语言开关移到独立组件，切换时只更新对应文字，省去整页重算备课、复习和图表的开销。
 
@@ -71,7 +86,7 @@
 
 ## 等负责人
 
-- 第一次正式上课，用常用手机的系统浏览器确认麦克风权限、音质、试听、保存、播放、重录、删除。微信里若打不开麦克风，切到系统浏览器。共享屏幕时留意微信或 Teams 里字是否清楚、动画是否顺畅。常用设备上的读屏朗读还待确认。
+- 下次上课时，用常用手机的系统浏览器确认麦克风权限、音质、试听、保存、播放、重录、删除。微信里若打不开麦克风，切到系统浏览器。共享屏幕时，在微信或 Teams 里看看文字和图上的题号是否清楚，暂停画面是否跟得上，动画是否顺畅。常用设备上的读屏朗读还待确认。
 - 请学员看越南语，请熟悉现场的人核对行业说法。不要在截图、反馈或公开仓库中写真实姓名、单位、客户或产品信息。
 - 正式用几晚，记下哪里卡住、哪里多点了一步。线上只做只读验收，整堂课和写入流程都在本机验证。
 - 如果公开仓库长时间没有活动，GitHub 可能暂停定时工作流。成长页提示逾期时按[部署说明](DEPLOY.md#每周自动备份)检查。

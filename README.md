@@ -66,6 +66,7 @@ npm run check
 | [docs/ROADMAP.md](docs/ROADMAP.md) | 分阶段的开发路线和验收标准 |
 | [docs/PLAN.md](docs/PLAN.md) | 方向、取舍、技术框架、不做什么 |
 | [docs/METHOD.md](docs/METHOD.md) | 每晚一小时怎么带、怎么纠错、怎么加新话题 |
+| [docs/FILMS.md](docs/FILMS.md) | 课堂默片的来源、取材位置和暂停点 |
 | [docs/MOTION.md](docs/MOTION.md) | 九项动效截图、收工录屏与降速验收 |
 | [docs/DEPLOY.md](docs/DEPLOY.md) | 部署到 Cloudflare |
 | [AGENTS.md](AGENTS.md) | 给 AI 开发者的规则：目标、权限、流程、约定 |
