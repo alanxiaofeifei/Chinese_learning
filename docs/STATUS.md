@@ -8,6 +8,9 @@
 
 ## 课后反馈
 
+- 5.7 补测重看。WebKit 在跳回片头期间收到暂停，跳转完成后偶尔会自己续播。用《第一次登门》复现并记录了暂停、跳转结束和再次播放的事件顺序。现在播放器记住最后一次暂停，再点才继续。离开页面、切换文字和自动停帧也使用同一规则。
+- 新的触屏测试先在旧代码上复现误续播。修复后，`npm run check` 的 254 项测试全部通过，Chromium 和 WebKit 各通过全部 6 项短片测试。用 320、390、1280 像素视口分别点画面暂停、继续，第二轮仍停在 4.8 秒的提问处。6 个暂停和提问画面无横向溢出，axe-core 未报告违规。首屏脚本仍为 110.52 KB。最新发布见[主分支 CI](https://github.com/alanxiaofeifei/Chinese_learning/actions/workflows/ci.yml?query=branch%3Amain)和[线上版本](https://chinese.alanzhu.dev/api/health)。
+- [上轮验收记录 #40](https://github.com/alanxiaofeifei/Chinese_learning/pull/40) 的[主分支检查及发布](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51812724434)已通过。线上核对版本 `3b8d313`、数据库、只读登录和公开预习。另从线上话题页走完 30 幅图的 90 组三语问答，20 个短片入口对应 9 段。用文字练时不下载视频。用本地示例模拟已经收工的课，教练和学员分别在三种宽度下复查，回顾链接、原反馈和上课天数保持不变。
 - [5.7 看短片接话 #39](https://github.com/alanxiaofeifei/Chinese_learning/pull/39) 已合并上线。[合并前 CI](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51809678661) 和[主分支发布](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51810450849)通过。两轮 Chromium 和一轮 WebKit 各通过 63 项，主分支慢网手机 1.253 至 1.367 秒可操作。线上版本 `be57736`、数据库、教练只读登录和手机公开页正常。
 - 线上逐字节核对 123 份图片和视频。9 段短片按原速播到预设位置暂停，能续播、看示例。模拟不支持 WebM 的浏览器另实播 9 段 MP4，全部通过。另用 WebKit 模拟手机，验证三段的重看和换片。三个网站入口在电脑和模拟手机均能打开。浏览器拦截网页自带的 Cloudflare 统计脚本，未向站点写入测试记录。
 - [课后改进验收](REPORT.md#课后改进的验收)覆盖 344 个界面状态、42 个窄屏和大字视图。用本地示例在旧版填好草稿，再换新版刷新，两种身份在手机和电脑视口下都能接着上课。保留题号、反馈、听感、带走句和显示设置。只用键盘试带、选片、复习 15 句、看图、收工并展开 4 张数据表，空库和演示库各走完 34 个更新入口。
@@ -69,7 +72,7 @@
 
 ## 体积基线
 
-5.7 本地构建通过，按 `node scripts/size.mjs` 相同方式计算 gzip 大小，首屏 JS 为 110.52 KB，CSS 为 11.00 KB，按需拼音词典为 143.35 KB。看图问题另加载 24.46 KB 脚本和 1.30 KB 样式，片库另加载 9.77 KB 脚本和 1.85 KB 样式。点击播放后只下载所选片段的一种格式，单个视频小于 2 MB。
+5.7 本地构建通过，按 `node scripts/size.mjs` 相同方式计算 gzip 大小，首屏 JS 为 110.52 KB，CSS 为 11.00 KB，按需拼音词典为 143.35 KB。看图问题另加载 24.46 KB 脚本和 1.30 KB 样式，片库另加载 9.84 KB 脚本和 1.85 KB 样式。点击播放后只下载所选片段的一种格式，单个视频小于 2 MB。
 
 ## 怎么更新这份文档
 
