@@ -10,7 +10,7 @@ import { demoState } from "../test/demo-state.mjs";
 const root = ".cloudflare/output/v1/workers/default/assets";
 let role;
 const demo = demoState();
-const types = { html: "text/html", css: "text/css", js: "text/javascript", svg: "image/svg+xml" };
+const types = { html: "text/html", css: "text/css", js: "text/javascript", svg: "image/svg+xml", webp: "image/webp" };
 const server = createServer((request, reply) => {
   const { pathname } = new URL(request.url, "http://localhost");
   function serve(status, type, data) {
@@ -23,7 +23,7 @@ const server = createServer((request, reply) => {
     const loggedIn = role !== "访客";
     return serve(loggedIn ? 200 : 401, "application/json", JSON.stringify(loggedIn ? { ...demo, role } : {}));
   }
-  if (pathname === "/" || pathname === "/favicon.svg" || /^\/assets\/[\w.-]+\.(js|css)$/.test(pathname)) {
+  if (pathname === "/" || pathname === "/favicon.svg" || /^\/scenes\/(mobile\/)?[a-z-]+\.webp$/.test(pathname) || /^\/assets\/[\w.-]+\.(js|css)$/.test(pathname)) {
     const file = pathname === "/" ? "index.html" : pathname;
     try {
       return serve(200, types[file.split(".").at(-1)], readFileSync(join(root, file)));

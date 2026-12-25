@@ -8,7 +8,7 @@ export function LessonNotes({ mistakes }: { mistakes: Mistake[] }) {
   const saved = mistakes.find((m) => m.id === receipt.id);
 
   return (
-    <aside className="notes">
+    <aside className="notes" id="notes" tabIndex={-1}>
       <h2>记错句 · 今晚 {mistakes.length} 句</h2>
       <div className="note-slot" role="status" aria-atomic="true">
         {saved ? (
@@ -18,6 +18,7 @@ export function LessonNotes({ mistakes }: { mistakes: Mistake[] }) {
         ) : <p className="muted">先记下来，聊完一起看。</p>}
       </div>
       <MistakeForm onRecord={(id) => setReceipt((last) => ({ id, sequence: last.sequence + 1 }))} />
+      <a href="#lesson">回到上课步骤</a>
     </aside>
   );
 }

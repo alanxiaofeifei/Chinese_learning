@@ -44,7 +44,7 @@ try {
       const { pathname } = new URL(route.request().url());
       if (pathname === "/api/state") return route.fulfill({ contentType: "application/json", body: state });
       if (pathname.startsWith("/api/")) return route.fulfill({ status: 404, json: {} });
-      const path = pathname.startsWith("/assets/") || pathname === "/favicon.svg" ? pathname : "index.html";
+      const path = pathname.startsWith("/assets/") || pathname.startsWith("/scenes/") || pathname === "/favicon.svg" ? pathname : "index.html";
       return route.fulfill({ path: join(root, path) });
     });
     await page.addInitScript(() => {

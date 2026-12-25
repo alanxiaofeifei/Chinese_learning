@@ -46,15 +46,12 @@ export function App() {
     <>
       <header className="site-header">
         <Link to="/" className="wordmark">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="10.5" />
-            <path d="M12 5v13" />
-          </svg>
+          <img src="/favicon.svg" width="36" height="36" alt="" />
           六点开聊
         </Link>
         <nav aria-label="主导航">
           {snap && <NavLink to="/">今晚</NavLink>}
-          <NavLink to="/topics">闯关</NavLink>
+          <NavLink to="/topics" title="选话题，点亮闯关地图">话题</NavLink>
           {snap && <NavLink to="/mistakes">错句本</NavLink>}
           {snap && <NavLink to="/growth">成长</NavLink>}
           {snap?.role === "coach" && !!snap.issues?.length && (

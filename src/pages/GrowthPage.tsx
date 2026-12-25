@@ -1,3 +1,4 @@
+import { SceneArt } from "../components/SceneArt.tsx";
 import { BackupStatus } from "../components/BackupStatus.tsx";
 import { MonthlyVoice } from "../components/MonthlyVoice.tsx";
 import { Link } from "react-router";
@@ -46,8 +47,9 @@ export function GrowthPage({ snap }: { snap: Snapshot }) {
       <h2 id="lesson-history" tabIndex={-1}>聊过的每一晚</h2>
       {finished.length > 0 ? (
         <ul className="history">
-          {finished.map((s) => (
+          {finished.map((s, i) => (
             <li key={s.id}>
+              {i < 3 && topicById.has(s.topicId) && <SceneArt id={s.topicId} small />}
               <span className="muted">{s.heldOn}</span>
               <Link to={`/session/${s.id}`}>{topicById.get(s.topicId)?.title.zh ?? s.topicId}</Link>
               <Stars count={starsFor(s).length} />

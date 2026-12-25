@@ -1,6 +1,7 @@
 import { ExampleAudio } from "../components/ExampleAudio.tsx";
 import { phraseSlot } from "../../shared/voice.ts";
 import { CheckTopic, FlagLine } from "../components/FlagLine.tsx";
+import { ScenePicture } from "../components/SceneArt.tsx";
 import { LessonTitle } from "../components/LessonTitle.tsx";
 import { Link, useParams } from "react-router";
 import { TOPICS, topicById } from "../../content/index.ts";
@@ -28,30 +29,40 @@ export function TopicPage() {
 
   return (
     <article className="topic">
-      <p className="muted">
-        <Link to="/topics">{topic.floor} 楼</Link> · {topic.boss ? "闯关任务" : topic.kind === "work" ? "工作" : "生活"}
-      </p>
-      <LessonTitle topic={topic} />
-      <Gloss line={topic.title} />
-      <FlagLine topic={topic} lineKey="title" />
-      <CheckTopic topic={topic} />
-      {stars !== undefined && <Stars count={stars} />}
-      <p className="lead"><Zh>{topic.scene.zh}</Zh></p>
-      <Gloss line={topic.scene} />
-      <FlagLine topic={topic} lineKey="scene" />
-      {snap && (
-        <div className="row">
-          {active ? (
-            <Link className="button" to={`/session/${active.id}`}>
-              有一场正在聊，回去继续
-            </Link>
-          ) : locked ? (
-            <span className="muted">聊完本层 {TOPICS_TO_UNLOCK_BOSS} 个话题解锁</span>
-          ) : (
-            <StartButton topicId={topic.id} />
+      <div className="topic-banner">
+        <div className="topic-copy">
+          <div className="cover-meta">
+            <Link to={"/topics#floor-" + topic.floor}>{topic.floor} 楼</Link>
+            <span>{topic.boss ? "闯关任务" : topic.kind === "work" ? "工作" : "生活"}</span>
+            {stars !== undefined && <Stars count={stars} />}
+          </div>
+          <div className="cover-line">
+            <LessonTitle topic={topic} />
+            <FlagLine topic={topic} lineKey="title" />
+          </div>
+          <Gloss line={topic.title} />
+          <div className="cover-line">
+            <p className="lead"><Zh>{topic.scene.zh}</Zh></p>
+            <FlagLine topic={topic} lineKey="scene" />
+          </div>
+          <Gloss line={topic.scene} />
+          {snap && (
+            <div className="row">
+              {active ? (
+                <Link className="button" to={`/session/${active.id}`}>
+                  有一场正在聊，回去继续
+                </Link>
+              ) : locked ? (
+                <span className="muted">聊完本层 {TOPICS_TO_UNLOCK_BOSS} 个话题解锁</span>
+              ) : (
+                <StartButton topicId={topic.id} />
+              )}
+            </div>
           )}
         </div>
-      )}
+        <ScenePicture topic={topic} />
+      </div>
+      <CheckTopic topic={topic} />
 
       <h2>会聊到的问题</h2>
       <ol className="lines">

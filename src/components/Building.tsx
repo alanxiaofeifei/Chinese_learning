@@ -4,6 +4,7 @@ import type { Topic } from "../../content/types.ts";
 import { bestStars, bossUnlocked, TOPICS_TO_UNLOCK_BOSS } from "../../shared/rewards.ts";
 import type { Session } from "../../shared/types.ts";
 import { needsCheck } from "./FlagLine.tsx";
+import { SceneArt } from "./SceneArt.tsx";
 import { Gloss } from "./Zh.tsx";
 import { Stars } from "./Stars.tsx";
 import { UnlockDoor } from "./UnlockDoor.tsx";
@@ -18,7 +19,7 @@ export function Building({ sessions, nextId }: { sessions: Session[]; nextId?: s
         const topics = TOPICS.filter((t) => t.floor === floor);
         const lit = topics.filter((t) => best.has(t.id)).length;
         return (
-          <li key={floor} className="floor">
+          <li key={floor} id={"floor-" + floor} tabIndex={-1} className="floor">
             <div className="floor-label">
               <strong>{floor} 楼</strong>
               <span>{name.zh}</span>
@@ -54,6 +55,7 @@ function Window(props: { topic: Topic; stars: number | undefined; locked: boolea
       {snap && topic.boss && !locked && stars === undefined && (
         <UnlockDoor floor={topic.floor} role={snap.role} />
       )}
+      <span className="window-art"><SceneArt id={topic.id} small /></span>
       <span className="window-kind">
         {next ? "下一个聊" : topic.boss ? "闯关任务" : topic.kind === "work" ? "工作" : "生活"}
       </span>

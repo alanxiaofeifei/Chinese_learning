@@ -32,7 +32,7 @@ try {
         return route.fulfill({ json: { ok: true } });
       }
       if (pathname.startsWith("/api/")) return route.fulfill({ status: 404, json: {} });
-      const path = pathname.startsWith("/assets/") || pathname === "/favicon.svg" ? pathname : "index.html";
+      const path = pathname.startsWith("/assets/") || pathname.startsWith("/scenes/") || pathname === "/favicon.svg" ? pathname : "index.html";
       return route.fulfill({ path: join(root, path) });
     });
     await page.goto("http://127.0.0.1/session/demo");

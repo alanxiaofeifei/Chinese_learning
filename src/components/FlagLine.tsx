@@ -79,13 +79,14 @@ export function MarkLine({ topicId, lineKey, line }: { topicId: string; lineKey:
   return (
     <>
       <button type="button" className={"flag-line" + (marked ? " marked" : "")}
+        title={marked ? "已标记 · Reported · Đã báo" : "这句不对 · Report · Báo lỗi"}
         aria-haspopup="dialog" aria-label={(marked ? "已标记 · Reported · Đã báo" : "这句不对 · Report · Báo lỗi") + " · " + line.zh}
         onClick={() => setOpen(true)}>
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill={marked ? "currentColor" : "none"}
           stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
           <path d="M4 18V3Q7 1 10 3T17 3V12Q14 14 10 12T4 12" />
         </svg>
-        {marked ? "已标记" : "这句不对"}
+        <span className="flag-copy">{marked ? "已标记" : "这句不对"}</span>
       </button>
       {open && (
         <dialog ref={dialog} className="flag-dialog" aria-labelledby={title} onCancel={(event) => { event.preventDefault(); closeDialog(); }}>

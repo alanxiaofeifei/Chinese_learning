@@ -73,8 +73,11 @@ export function ReviewDeck() {
         )}
       </div>
       {!current && (
-        <p className="empty" tabIndex={-1} ref={done}>今天的复习完成了，温故星到手。
-          <Gloss line={{ en: "All done for today. Review star earned!", vi: "Đã ôn xong hôm nay và nhận sao ôn tập!" }} />
+        <p className="empty" tabIndex={-1} ref={done}>
+          {snap.reviewCount > 0 ? "今天的复习完成了，温故星到手。" : "没有到期的句子，温故星到手。"}
+          <Gloss line={snap.reviewCount > 0
+            ? { en: "All done for today. Review star earned!", vi: "Đã ôn xong hôm nay và nhận sao ôn tập!" }
+            : { en: "No reviews due. Review star earned!", vi: "Không có câu nào đến hạn ôn. Bạn đã nhận sao ôn tập!" }} />
         </p>
       )}
       {id && (
