@@ -193,3 +193,46 @@ test("视频还在下载可以取消、重新加载或关窗，迟到的响应�
   expect(await page.locator(".film-player video").evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
   expect(writes).toEqual([]);
 });
+
+test.describe("手机触屏重看", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test("重看时立即暂停，回到片头后不会自己续播", async ({ page }) => {
+    const { writes } = await monitor(page, "guest");
+    await page.route(/\/cinema\/gift\.(webm|mp4)$/, (route) =>
+      route.fulfill({ status: 200, path: "public" + new URL(route.request().url()).pathname }));
+    await page.goto("/topics/polite-words");
+    await page.locator(".film-open").tap();
+    const player = page.locator(".film-player");
+    const action = player.locator(".film-action");
+    const video = player.locator("video");
+    await action.tap();
+    await expect(player).toHaveAttribute("data-step", "guess", { timeout: 12000 });
+    await action.tap();
+    await expect(player).toHaveAttribute("data-step", "speak", { timeout: 12000 });
+    await player.locator(".film-options button").first().tap();
+    await expect(player.locator(".film-script")).toBeVisible();
+    await action.tap();
+    await expect(action).toContainText("暂停");
+    await action.tap();
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused && !v.seeking)).toBe(true);
+
+    // WebKit 有时在 seeked 后恢复了跳转前的播放状态，期间用户已经点过暂停。
+    const stopped = await video.evaluate(async (v: HTMLVideoElement) => {
+      try {
+        await v.play();
+      } catch (error) {
+        if (!(error instanceof DOMException && error.name === "AbortError")) throw error;
+      }
+      return v.paused;
+    });
+    expect(stopped).toBe(true);
+    await expect(player).toHaveAttribute("data-step", "watch");
+    await expect(action).not.toContainText("暂停");
+    await action.tap();
+    await expect(action).toContainText("暂停");
+    await expect(player).toHaveAttribute("data-step", "guess", { timeout: 10000 });
+    expect(await video.evaluate((v: HTMLVideoElement) => Math.round(v.currentTime * 100))).toBe(CLIPS.gift.pauseAt * 100);
+    expect(writes).toEqual([]);
+  });
+});

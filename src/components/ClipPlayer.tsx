@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CLIPS, type ClipId } from "../../content/clips.ts";
 import { FILMS } from "../../content/films.ts";
 import type { Line } from "../../content/types.ts";
@@ -30,6 +30,8 @@ export function ClipPlayer({ id }: { id: ClipId }) {
   const { seconds, pauseAt } = CLIPS[id];
   const [step, setStep] = useState<keyof typeof stages>("watch");
   const [playing, setPlaying] = useState(false);
+  // WebKit 有时会在跳回片头后自动续播。即使 play 事件迟到，也要尊重最后一次暂停。
+  const wantsPlay = useRef(false);
   const [waiting, setWaiting] = useState(false);
   const download = useRef<AbortController | null>(null);
   const [position, setPosition] = useState(0);
@@ -40,6 +42,11 @@ export function ClipPlayer({ id }: { id: ClipId }) {
   const media = useRef<HTMLVideoElement>(null);
   const script = useRef<HTMLDivElement>(null);
 
+  const pause = useCallback((video: HTMLVideoElement | null) => {
+    wantsPlay.current = false;
+    video?.pause();
+  }, []);
+
   useEffect(() => {
     const video = media.current;
     const onHide = () => {
@@ -47,22 +54,22 @@ export function ClipPlayer({ id }: { id: ClipId }) {
       download.current?.abort();
       download.current = null;
       setWaiting(false);
-      video?.pause();
+      pause(video);
     };
     document.addEventListener("visibilitychange", onHide);
     return () => {
       document.removeEventListener("visibilitychange", onHide);
       download.current?.abort();
       download.current = null;
+      pause(video);
       if (video) {
         const src = video.getAttribute("src");
-        video.pause();
         video.removeAttribute("src");
         video.load();
         if (src?.startsWith("blob:")) URL.revokeObjectURL(src);
       }
     };
-  }, [text]);
+  }, [text, pause]);
 
   // 手机上点“用文字练”时原视频可能已滚出屏幕，直接把画面说明带回来。
   useLayoutEffect(() => {
@@ -73,7 +80,7 @@ export function ClipPlayer({ id }: { id: ClipId }) {
   }, [show]);
 
   function switchMode(error = false) {
-    media.current?.pause();
+    pause(media.current);
     setWaiting(false);
     setFailed(error);
     setPlaying(false);
@@ -90,8 +97,8 @@ export function ClipPlayer({ id }: { id: ClipId }) {
     let frame: number | undefined;
     const checkTime = () => {
       // 重看时，浏览器可能仍送来上一轮的末帧。等跳转结束，只按当前播放位置判断。
-      if (video.paused || video.seeking || video.currentTime < pauseAt) return;
-      video.pause();
+      if (!wantsPlay.current || video.paused || video.seeking || video.currentTime < pauseAt) return;
+      pause(video);
       const ranges = video.seekable;
       for (let i = 0; i < ranges.length; i++) {
         if (ranges.start(i) <= pauseAt && pauseAt <= ranges.end(i)) {
@@ -112,7 +119,7 @@ export function ClipPlayer({ id }: { id: ClipId }) {
       if (frame !== undefined) video.cancelVideoFrameCallback(frame);
       video.removeEventListener("timeupdate", checkTime);
     };
-  }, [playing, step, pauseAt]);
+  }, [playing, step, pauseAt, pause]);
 
   async function prepare(video: HTMLVideoElement) {
     const ext = video.canPlayType('video/webm; codecs="vp9"') ? ".webm" : ".mp4";
@@ -140,10 +147,14 @@ export function ClipPlayer({ id }: { id: ClipId }) {
   }
 
   function play(video: HTMLVideoElement) {
+    wantsPlay.current = true;
     void video.play().catch((e: unknown) => {
       if (media.current !== video || (e instanceof DOMException && e.name === "AbortError")) return;
       // 部分手机在下载后需要再点一次才能播放。
-      if (e instanceof DOMException && e.name === "NotAllowedError") return;
+      if (e instanceof DOMException && e.name === "NotAllowedError") {
+        if (video.paused) wantsPlay.current = false;
+        return;
+      }
       switchMode(true);
     });
   }
@@ -162,7 +173,7 @@ export function ClipPlayer({ id }: { id: ClipId }) {
     }
     const video = media.current!;
     if (!video.paused) {
-      video.pause();
+      pause(video);
       return;
     }
     if (step === "speak") {
@@ -193,10 +204,19 @@ export function ClipPlayer({ id }: { id: ClipId }) {
             <>
               <video ref={media} muted playsInline preload="none" width={490} height={360} poster={"/cinema/" + id + ".webp"}
                 aria-label={story.title.zh + " · " + story.title.en + " · " + story.title.vi}
-                onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
+                onPlay={(e) => {
+                  if (!wantsPlay.current) e.currentTarget.pause();
+                  setPlaying(!e.currentTarget.paused);
+                }}
+                onPause={() => setPlaying(false)}
                 onError={(e) => { if (e.currentTarget.hasAttribute("src")) switchMode(true); }}
                 onTimeUpdate={(e) => setPosition(Math.floor(e.currentTarget.currentTime))}
-                onEnded={() => { setPlaying(false); setPosition(seconds); setStep("speak"); }} />
+                onEnded={() => {
+                  wantsPlay.current = false;
+                  setPlaying(false);
+                  setPosition(seconds);
+                  setStep("speak");
+                }} />
               {!waiting && !playing && step === "watch" && position === 0 && (
                 <span className="play-symbol" aria-hidden="true"><Icon name="play" /></span>
               )}
