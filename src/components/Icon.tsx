@@ -7,6 +7,7 @@ const paths = {
   close: "M6 6l12 12M18 6 6 18",
   expand: "M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5",
   note: "M13.5 4.5H5a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8M9 15l.7-3.7L19 2l3 3-9.3 9.3Z",
+  pause: "M7 5h3v14H7zM14 5h3v14h-3z",
   play: "M7 4v16l13-8Z",
   repeat: "M3.5 12A8.5 8.5 0 1 0 6 6L3 9m0-5v5h5",
   swap: "M3 7h17l-4-4M21 17H4l4 4",

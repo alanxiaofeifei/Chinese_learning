@@ -12,6 +12,16 @@ customPinyin({
   只回: "zhǐ huí",
   好嘞: "hǎo lei",
 
+  // 默片练习里的动词和口语轻声。
+  自家种的: "zì jiā zhòng de",
+  锯子: "jù zi",
+  一下子: "yí xià zi",
+  冲楼上喊: "chòng lóu shàng hǎn",
+  姑娘: "gū niang",
+  走不开: "zǒu bu kāi",
+  忙不过来: "máng bu guò lái",
+  站不稳: "zhàn bu wěn",
+
   // 看图说话的多音字和轻声。
   只说: "zhǐ shuō",
   只看: "zhǐ kàn",

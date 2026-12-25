@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { FLOORS, TOPICS } from "../../content/index.ts";
 import { PHRASES_FOR_STAR, recommendTopic } from "../../shared/rewards.ts";
 import { Building } from "../components/Building.tsx";
+import { FilmButton } from "../components/FilmButton.tsx";
 import { Gloss } from "../components/Zh.tsx";
 import { useData } from "../data.tsx";
 
@@ -11,8 +12,9 @@ export function TopicsPage() {
   const next = snap && recommendTopic(TOPICS, sessions);
   return (
     <>
-      <div className="live-head">
+      <div className="map-title">
         <h1>看图选话题</h1>
+        <FilmButton />
         {snap?.role === "coach" && <Link to="/corrections">待改清单（{snap.issues?.length ?? 0}）</Link>}
       </div>
       <p className="map-intro">点一张图，先看看聊什么。

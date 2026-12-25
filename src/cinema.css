@@ -1,0 +1,213 @@
+/* 单独下载的片库和播放器。工具栏始终给右上角的关闭按钮留出位置。 */
+.film-dialog { width: min(95vw, 62rem); }
+.studio {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 1.5rem);
+}
+.studio-tools {
+  display: flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+  align-items: center;
+  flex: none;
+  padding: 0.75rem 4.5rem 0.75rem 1.25rem;
+}
+.studio-tools h2 { margin: 0; font-size: 1.4rem; }
+.studio-tools .toggles :focus-visible { outline-color: var(--lamp); }
+.clip-back {
+  color: var(--action);
+  font-weight: 600;
+  padding: 0.4rem 0.75rem;
+  background: var(--page);
+  border-color: transparent;
+}
+.studio-body { overflow: auto; overscroll-behavior: contain; padding: 0.15rem 1.25rem 1rem; }
+.film-source { margin-top: 1rem; font-size: 0.8125rem; color: var(--soft); }
+.film-source .gloss { display: block; font-size: inherit; }
+.film-source .gloss > span { display: inline; margin-right: 0.55rem; }
+.film-source a { display: inline-block; line-height: 1.85; }
+.film-invite { margin-bottom: 1rem; }
+.film-invite .gloss { max-width: none; }
+.film-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+.film-card {
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  justify-content: start;
+  text-align: left;
+  font-size: 1.125rem;
+  font-weight: 650;
+  border-color: var(--line);
+  background: var(--page);
+}
+.film-card:focus-visible { outline-offset: -3px; }
+.film-card > span:last-child { padding: 0.65rem 0.85rem 0.8rem; }
+.film-card .gloss { font-size: 0.875rem; font-weight: 400; }
+.film-still { position: relative; background: var(--dusk); }
+.film-still img { display: block; width: 100%; height: auto; aspect-ratio: 49 / 36; }
+.film-still > span {
+  position: absolute;
+  right: 0.55rem;
+  bottom: 0.55rem;
+  background: #16162ddd;
+  color: #fff;
+  padding: 0.12em 0.55em;
+  border-radius: 0.45rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.film-still .icon { width: 0.95rem; height: 0.95rem; margin-right: 0.3rem; fill: currentColor; }
+.film-player {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(20rem, 1fr);
+  align-items: start;
+  gap: clamp(1rem, 2vw, 1.75rem);
+}
+.film-left { position: sticky; top: 0.2rem; }
+.film-surface {
+  border-radius: var(--radius);
+  position: relative;
+  background: #121634;
+  color: var(--dusk-ink);
+  overflow: hidden;
+}
+.film-surface:has(.film-action:focus-visible) { outline: 3px solid var(--action); outline-offset: 3px; }
+.film-surface video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 49 / 36;
+  object-fit: contain;
+}
+.film-surface progress {
+  display: block;
+  width: 100%;
+  height: 0.3rem;
+  appearance: none;
+  color: var(--lamp);
+  background: #494c6a;
+  border: none;
+}
+.film-surface progress::-webkit-progress-bar { background: #494c6a; }
+.film-surface progress::-webkit-progress-value { background: var(--lamp); }
+.film-surface progress::-moz-progress-bar { background: var(--lamp); }
+.film-action {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  width: 100%;
+  color: var(--lamp);
+  font-weight: 700;
+  background: var(--dusk);
+  padding: 0.7rem;
+  border: none;
+  border-radius: 0;
+}
+video ~ .film-action::before { content: ""; position: absolute; inset: 0; }
+.film-action:focus-visible { outline: 3px solid #fff; outline-offset: -4px; }
+.film-action:hover { background: var(--window); }
+.film-action .icon { flex: none; }
+.film-surface .film-action:enabled:active { transform: none; background: var(--window); }
+.play-symbol {
+  display: grid;
+  place-items: center;
+  width: clamp(3.25rem, 6vw, 4.35rem);
+  aspect-ratio: 1;
+  position: absolute;
+  top: calc(50% - 1.4rem);
+  left: 50%;
+  translate: -50% -50%;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  color: white;
+  background: #11152bbd;
+  pointer-events: none;
+}
+.play-symbol .icon { fill: currentColor; width: 55%; height: 55%; }
+.film-surface:has(.film-action:hover) .play-symbol { background: var(--dusk); }
+.film-action .gloss { color: var(--dusk-ink); font-weight: 400; font-size: 0.85rem; }
+.film-action .gloss span, .film-options .gloss span { display: inline; }
+:is(.film-action, .film-options) .gloss span + span::before { content: " · "; }
+.film-reading { --soft: var(--dusk-soft); padding: 1.25rem; font-size: 1.25rem; }
+.film-reading .gloss { margin-top: 0.5rem; color: var(--dusk-soft); }
+.film-reading p[role] { color: var(--lamp); font-size: 1rem; margin-bottom: 1rem; }
+.film-right h2 { font-size: 1.45rem; }
+.film-right h2 small {
+  display: inline-block;
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-left: 0.7rem;
+  color: var(--soft);
+}
+.film-right h2 .gloss { font-weight: 400; }
+.film-right h2 .gloss span { display: inline; margin-right: 0.55rem; }
+.film-beat { display: flex; align-items: center; gap: 0.65rem; margin: 0.95rem 0 0.4rem; font-size: 0.9rem; color: var(--soft); }
+.film-beat b {
+  flex: none;
+  background: var(--paper);
+  border-radius: 2rem;
+  padding: 0.15rem 0.65rem;
+  color: var(--sunset);
+  font-variant-numeric: tabular-nums;
+}
+.film-beat .gloss, .film-options .gloss { font-size: 0.8125rem; }
+.film-beat .gloss, .film-beat .gloss > span { display: inline; }
+.film-beat .gloss span { margin-left: 0.6rem; }
+.film-beat .gloss { text-wrap: pretty; }
+.film-task { font-size: clamp(1.25rem, 2vw, 1.5rem); text-wrap: pretty; font-weight: 600; }
+.film-task .gloss { margin-top: 0.65rem; font-weight: 400; font-size: 1rem; }
+.film-task .gloss span + span, .film-reading .gloss span + span { margin-top: 0.3rem; }
+.film-options { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.85rem; }
+.film-options button { flex-direction: column; padding: 0.45rem 0.8rem; line-height: 1.45; font-weight: 600; }
+.film-options button[aria-expanded] { color: var(--action); }
+.film-options .gloss { font-weight: 400; }
+.film-script {
+  margin-top: 0.85rem;
+  background: var(--paper);
+  border-radius: var(--radius);
+  padding: 0.85rem;
+  scroll-margin-block: 1rem;
+  font-size: 1.15rem;
+}
+.film-script p { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem; }
+.film-script b { color: var(--sunset); }
+.film-script p + p { margin-top: 0.8rem; }
+@media (max-height: 35rem) {
+  .film-left { position: static; }
+}
+@media (max-width: 48rem) {
+  .film-player { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+  .film-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .film-left { width: min(100%, max(16.75rem, 49svh)); justify-self: center; position: static; }
+  .studio-body { padding-inline: 0.875rem; }
+  .studio-tools { padding-left: 0.875rem; }
+  .film-right h2 { font-size: 1.15rem; }
+  .film-right h2 .gloss { font-size: 0.875rem; }
+  .film-beat { margin-top: 0.5rem; }
+}
+@media (max-width: 33rem) {
+  .film-list { grid-template-columns: minmax(0, 1fr); }
+  .film-card { align-items: center; flex-direction: row; font-size: 1rem; }
+  .film-still { flex: none; width: 36%; }
+  .film-card > span:last-child { padding: 0.45rem 0.6rem; }
+  .film-still > span { right: 0.3rem; bottom: 0.3rem; }
+  .film-card .gloss { font-size: 0.8125rem; }
+  .film-action { padding: 0.55rem 0.35rem; }
+}
+@media (max-width: 23.5rem) {
+  .studio-tools { padding-inline: 0.625rem 4rem; }
+  .studio-tools h2 { font-size: 1.1rem; }
+  .studio-tools .toggles button { padding-inline: 0.42rem; }
+  .clip-back { padding-inline: 0.35rem; font-size: 0.95rem; }
+  .film-options button { padding-inline: 0.55rem; }
+  .film-action { gap: 0.35rem; }
+  .film-right h2 small { font-size: 0.8rem; }
+}

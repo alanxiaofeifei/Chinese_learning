@@ -8,7 +8,8 @@
 
 ## 有什么
 
-- **今晚**：推荐话题、到期复习、本周进度、上次反馈，教练有专属备课卡
+- **今晚**推荐话题，显示到期复习、本周进度、上次反馈。教练有备课卡，还能[试带 1 分钟](https://chinese.alanzhu.dev/#coach-practice)，不创建课堂
+- **看图说话**有 30 幅场景插图和 90 个提问。[短片接话](https://chinese.alanzhu.dev/topics#short-films)有 9 段[公有领域默片](docs/FILMS.md)，停下来猜后续，再轮流配对白
 - **闯关**：六层楼 30 个话题，生活 18 个、工作 12 个。聊完一个亮一扇窗，每层聊完 3 个话题解锁角色扮演
 - **上课**：热身复习 → 开聊 → 纠错 → 收工，随时记错句，纠错后可选三遍复述
 - **错句本**：错句和目标句共用 1、3、7、14、30 天间隔，每天最多 15 句。错句满 30 句开放专项小练，满 100 句开放搜索
@@ -40,7 +41,7 @@ npm run check
 - `npm run seed` 在本地 D1 中加入三个月的编造数据，包含忙周、空周、两种身份的复习和复发。再次运行会保留现有演示记录。拒绝远程变量、目标 ID 和额外命令行参数。
 - `npx playwright install chromium` 后运行 `npm run e2e`。使用仓库示例里的本地口令，测试数据库在 `.cloudflare/browser`，每次运行都会重新填充，与开发库 `.cloudflare/state` 分开。也可用 `CHROMIUM_PATH` 指定本地 Chromium。
 - 运行 WebKit 浏览器测试前，执行 `npx playwright install --with-deps webkit`，再运行 `VOICE_WEBKIT=1 npm run e2e`，加 `-- voice.spec` 可单独验证录音。Chromium 和 WebKit 都用无声设备输入，连接本地 D1 和 R2 覆盖录制、保存、播放、重录和删除。
-- 浏览器用例包括手机学员复习和权限、教练完整四步、回顾、断网和刷新。CI 在发布前运行，不上传数据库、浏览器存储或测试产物。
+- 浏览器用例包括手机学员复习和权限、教练试带、完整四步、看图说话、短片暂停和续播、回顾、断网和刷新。CI 在发布前运行，不上传数据库、浏览器存储或测试产物。
 - CI 在 Chromium 和 WebKit 都会跑整套浏览器测试，包括纯键盘上课。Chromium 还会执行 `REDUCED_MOTION=1 npm run e2e`。模拟不支持页面过渡的浏览器、断网重试、关闭动效、跳过和重看，确认操作都可继续。
 - PR 和主分支 CI 都对生产构建执行下面三项性能脚本，用 Playwright 自带的 Chromium 和虚构数据。任一项超限即失败。复测时让浏览器独占测试环境，避免同时构建或跑另一批测试。也可用 `CHROMIUM_PATH` 指定本机 Chromium 对照。
 - 用 `npm run build` 和 `npm run measure:mobile` 在本地复测手机冷启动。Chromium 模拟 390 × 844 触屏、4 倍 CPU 降速、150 毫秒延迟，下行 1.6 Mbps、上行 750 Kbps。访客、学员、教练分别从打开首页计时到首次点击生效，超过 3 秒报错。
