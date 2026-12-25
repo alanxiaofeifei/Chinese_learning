@@ -1,20 +1,23 @@
-import { useState } from "react";
+import { lazy as lazyImport, type ReactNode, Suspense, useState } from "react";
+import { createPortal } from "react-dom";
 import type { Topic } from "../../content/types.ts";
 import { Icon } from "./Icon.tsx";
 import { Overlay } from "./Overlay.tsx";
-import { Gloss } from "./Zh.tsx";
+import { Gloss, Zh } from "./Zh.tsx";
 
 type Subject = Pick<Topic, "id" | "title" | "scene">;
 
+const PictureTalk = lazyImport(() => import("./PictureTalk.tsx").catch(() => ({ default: SimpleScene })));
+
 /** 缩略图按需加载。首屏图片优先级低于入口和课堂数据。 */
-export function SceneArt({ id, small = false, full = false, lazy = small }: {
-  id: string; small?: boolean; full?: boolean; lazy?: boolean;
+export function SceneArt({ id, small = false, full = false, lazy = small, alt = "", fallback }: {
+  id: string; small?: boolean; full?: boolean; lazy?: boolean; alt?: string; fallback?: ReactNode;
 }) {
   const [failed, setFailed] = useState("");
   const file = "/scenes/" + (small ? "small/" : "") + id + ".webp";
-  if (failed === file) return <span className="art-fallback" aria-hidden="true"><Icon name="talk" /></span>;
+  if (failed === file) return fallback ?? <span className="art-fallback" aria-hidden="true"><Icon name="talk" /></span>;
   const image = (
-    <img className="scene-art" src={file} alt="" width={small ? 324 : 756} height={small ? 216 : 504}
+    <img className="scene-art" src={file} alt={alt} width={small ? 324 : 756} height={small ? 216 : 504}
       loading={lazy ? "lazy" : "eager"} decoding="async" fetchPriority="low" onError={() => setFailed(file)} />
   );
   if (small || full) return image;
@@ -26,21 +29,33 @@ export function SceneArt({ id, small = false, full = false, lazy = small }: {
   );
 }
 
+/** 即使互动题目下载失败，也能放大原图，照着原话题说。 */
+export function SimpleScene({ topic }: { topic: Subject }) {
+  return (
+    <div className="simple-scene">
+      <SceneArt id={topic.id} full />
+      <p><Zh>{topic.scene.zh}</Zh><Gloss line={topic.scene} /></p>
+    </div>
+  );
+}
+
 export function ScenePicture({ topic, lazy = false }: { topic: Subject; lazy?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="scene-picture">
-      <button type="button" className="scene-open" aria-haspopup="dialog"
-        aria-label={"放大场景 · Enlarge scene · Phóng to hình · " + topic.title.zh}
+      <button type="button" className="scene-open" id="picture-talk" aria-haspopup="dialog"
+        aria-label={"看图说话，放大场景 · Talk about the picture · Nhìn tranh và nói · " + topic.title.zh}
         onClick={() => setOpen(true)}>
         <SceneArt id={topic.id} lazy={lazy} />
-        <span><Icon name="expand" /></span>
+        <span><Icon name="expand" />看图说话</span>
       </button>
-      {open && (
+      {open && createPortal(
         <Overlay className="scene-dialog" label={[topic.title.zh, topic.title.en, topic.title.vi].join(" · ")} onClose={() => setOpen(false)}>
-          <SceneArt id={topic.id} full />
-          <p>{topic.scene.zh}<Gloss line={topic.scene} /></p>
-        </Overlay>
+          <Suspense fallback={<SimpleScene topic={topic} />}>
+            <PictureTalk key={topic.id} topic={topic} />
+          </Suspense>
+        </Overlay>,
+        document.body,
       )}
     </div>
   );

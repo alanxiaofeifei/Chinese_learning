@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 
-const css = ["src/styles.css", "src/scenes.css"].map((file) => readFileSync(file, "utf8")).join("\n");
+const css = ["src/styles.css", "src/scenes.css", "src/picture.css"].map((file) => readFileSync(file, "utf8")).join("\n");
 const duration = (key) => Number(css.match(new RegExp("--" + key + ": (\\d+)ms"))?.[1]);
 
 test("点击、内容、页面过渡的时长在共享屏幕预算内", () => {
