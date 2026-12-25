@@ -7,6 +7,19 @@ export function PrepCard({ snap, last }: { snap: Snapshot; last?: Session }) {
   if (snap.role !== "coach") return null;
   const topic = last && topicById.get(last.topicId);
   const plan = preparation(snap, last, topic?.phrases.map((p) => p.zh) ?? []);
+  if (!last && !plan.count && !plan.dueCount) {
+    return (
+      <section id="prep" tabIndex={-1} className="prep first-class" aria-labelledby="prep-heading">
+        <h2 id="prep-heading">第一堂课怎么带</h2>
+        <ol>
+          <li><strong>热身复习</strong>今天没有到期的句子，直接开聊。</li>
+          <li><strong>开聊</strong>照着问，听到目标句就勾上。</li>
+          <li><strong>纠错</strong>先记原话，聊完一起改。</li>
+          <li><strong>收工</strong>写一句反馈，点「收工，看星星」。</li>
+        </ol>
+      </section>
+    );
+  }
   return (
     <section id="prep" tabIndex={-1} className="prep" aria-labelledby="prep-heading">
       <div className="live-head">

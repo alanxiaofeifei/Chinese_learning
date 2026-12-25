@@ -3,8 +3,11 @@ import { ExampleAudio } from "../components/ExampleAudio.tsx";
 import { homeworkSlot, phraseSlot } from "../../shared/voice.ts";
 import { LearnerProgress } from "../components/LearnerProgress.tsx";
 import { FlagLine } from "../components/FlagLine.tsx";
+import { Icon } from "../components/Icon.tsx";
+import { ScenePicture } from "../components/SceneArt.tsx";
+import { reviewQueue } from "../../shared/review.ts";
 import { LessonTitle } from "../components/LessonTitle.tsx";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { topicById } from "../../content/index.ts";
 import type { Topic } from "../../content/types.ts";
@@ -63,32 +66,67 @@ function Live({ snap, session, topic }: { snap: Snapshot; session: Session; topi
   const coach = snap.role === "coach";
   const mistakes = lessonMistakes(snap, session.id);
 
+  const steps = useRef<HTMLElement>(null);
+  const ready = step === "review" && reviewQueue(snap).length === 0;
+
+  function advance(to: typeof step) {
+    update({ step: to });
+    const target = steps.current;
+    target?.querySelector<HTMLButtonElement>(`button[data-step="${to}"]`)?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "nearest" });
+  }
+
   return (
     <div className={`live${coach ? " with-notes" : ""}`}>
       <div className="live-main">
         <div className="live-head">
-          <LessonTitle topic={topic} />
-          <FlagLine topic={topic} lineKey="title" />
+          <div className="cover-line">
+            <LessonTitle topic={topic} />
+            <FlagLine topic={topic} lineKey="title" />
+          </div>
           <Elapsed since={session.startedAt} />
         </div>
-        <nav className="steps" aria-label="今晚的步骤">
-          {STEPS.map((s) => (
-            <button key={s.key} type="button" aria-current={step === s.key ? "step" : undefined} onClick={() => update({ step: s.key })}>
-              {s.name}
-              <small>{s.minutes} 分钟</small>
+        <nav id="lesson" ref={steps} tabIndex={-1} className="steps" aria-label="今晚的步骤">
+          {STEPS.map((s, i) => (
+            <button key={s.key} type="button" data-step={s.key} aria-current={step === s.key ? "step" : undefined} onClick={() => update({ step: s.key })}>
+              <span aria-hidden="true">{i + 1}</span>
+              <span>{s.name}<small>{s.minutes} 分钟</small></span>
             </button>
           ))}
         </nav>
 
-        {!coach && <LearnerProgress count={phrases.used.length} />}
+        {coach ? (
+          <div className="lesson-cue">
+            <Icon name="talk" />
+            <p>{{
+              review: ready ? "先打个招呼，再用下面的问题开场。" : "她先说，你再翻答案，按她说得有多顺来评分。",
+              talk: "照着问，让她多说。听到目标句就勾上，错句留到下一步再讲。",
+              correct: mistakes.length ? "挑最要紧的几句，请她先改，再换个场景说一遍。" : "没有错句也没关系。请她再说一遍今天最得意的一句话。",
+              finish: "留一句反馈就能收工。听感和明天要复习的句子都可以跳过。",
+            }[step]}</p>
+            <a href="#notes">记错句</a>
+          </div>
+        ) : <LearnerProgress count={phrases.used.length} />}
         {step === "review" && <ReviewDeck />}
-        {/* 切到别的步骤再回来，问题停在原来那一个，所以只隐藏不卸载。 */}
-        <div hidden={step !== "talk"}>
-          <Talk topic={topic} coach={coach} index={index} setIndex={(index) => update({ index })} phrases={phrases} />
-        </div>
+        {ready && (
+          <section className="start-talking">
+            <div>
+              <p className="kicker">{coach ? "你可以这样问" : "热身 · Warm-up · Khởi động"}</p>
+              <p className="first-opener"><Zh>{topic.openers[index]!.zh}</Zh></p>
+              {!coach && <Gloss line={topic.openers[index]!} />}
+              <button type="button" className="primary" onClick={() => advance("talk")}>
+                {coach ? "下一步，开聊" : "开聊 · Talk · Trò chuyện"}<Icon name="arrow" />
+              </button>
+            </div>
+            <ScenePicture topic={topic} />
+          </section>
+        )}
+        {step === "talk" && (
+          <Talk topic={topic} coach={coach} index={index} setIndex={(index) => update({ index })} phrases={phrases}
+            next={() => advance("correct")} />
+        )}
         {step === "correct" && (
-          <section>
-            <p className="lead">一句一句念，念顺了再往下。只挑最要紧的三五句讲。</p>
+          <section className="correct">
             {mistakes.length > 0 ? (
               <ul className="mistakes">
                 {mistakes.map((m) => (
@@ -96,9 +134,14 @@ function Live({ snap, session, topic }: { snap: Snapshot; session: Session; topi
                 ))}
               </ul>
             ) : (
-              <p className="empty">今晚还没记下错句。</p>
+              <p className="empty">今晚还没记下错句。
+                <Gloss line={{ en: "No corrections so far tonight.", vi: "Tối nay chưa có câu nào cần sửa." }} />
+              </p>
             )}
             <Retell />
+            <button type="button" className="primary next-step" onClick={() => advance("finish")}>
+              {coach ? "下一步，收工" : "收工 · Wrap up · Kết thúc"}<Icon name="arrow" />
+            </button>
           </section>
         )}
         {step === "finish" && <Finish session={session} topic={topic} coach={coach} feedback={feedback}
@@ -121,7 +164,8 @@ function Elapsed({ since }: { since: string }) {
   return <span className="muted">已聊 {Math.max(0, Math.floor((now - Date.parse(since)) / 60_000))} 分钟</span>;
 }
 
-function Talk({ topic, coach, index, setIndex, phrases }: {
+function Talk({ topic, coach, index, setIndex, phrases, next }: {
+  next: () => void;
   topic: Topic; coach: boolean; index: number; setIndex: (value: number) => void;
   phrases: ReturnType<typeof usePhrases>;
 }) {
@@ -136,26 +180,31 @@ function Talk({ topic, coach, index, setIndex, phrases }: {
   return (
     <>
       <section className="opener">
-        <p className="muted">
-          问题 {index + 1} / {topic.openers.length}
-        </p>
-        <div className="question-stack" aria-live="polite" aria-atomic="true">
-          {topic.openers.map((line, i) => (
-            <div key={line.zh} aria-hidden={i !== index} inert={i !== index}
-              className={i === index ? direction : undefined}>
-              <p className="opener-text"><Zh>{line.zh}</Zh></p>
-              <Gloss line={line} />
-              <FlagLine topic={topic} lineKey={"opener-" + i} />
+        <div className="opener-grid">
+          <div>
+            <p className="muted">
+              问题 {index + 1} / {topic.openers.length}
+            </p>
+            <div className="question-stack" aria-live="polite" aria-atomic="true">
+              {topic.openers.map((line, i) => (
+                <div key={line.zh} aria-hidden={i !== index} inert={i !== index}
+                  className={i === index ? direction : undefined}>
+                  <p className="opener-text"><Zh>{line.zh}</Zh></p>
+                  <Gloss line={line} />
+                  <FlagLine topic={topic} lineKey={"opener-" + i} />
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-        <div className="row">
-          <button type="button" disabled={index === 0} onClick={() => move(-1)}>
-            上一个
-          </button>
-          <button type="button" className="primary" disabled={index === topic.openers.length - 1} onClick={() => move(1)}>
-            下一个问题
-          </button>
+            <div className="row">
+              <button type="button" disabled={index === 0} onClick={() => move(-1)}>
+                <Icon name="previous" />上一个
+              </button>
+              <button type="button" className="primary" disabled={index === topic.openers.length - 1} onClick={() => move(1)}>
+                下一个问题<Icon name="arrow" />
+              </button>
+            </div>
+          </div>
+          <ScenePicture topic={topic} />
         </div>
         {coach && (
           <details>
@@ -167,6 +216,9 @@ function Talk({ topic, coach, index, setIndex, phrases }: {
             </ul>
           </details>
         )}
+        <button type="button" className="next-step" onClick={next}>
+          {coach ? "聊完了，去纠错" : "纠错 · Review · Sửa câu"}<Icon name="arrow" />
+        </button>
       </section>
 
       <section className="target-phrases">
@@ -230,19 +282,11 @@ function Finish({ session, topic, coach, feedback, setFeedback, saving, guess, s
 
   return (
     <section className="finish">
-      <h2>睡前 30 秒，发一条语音
-        <Gloss line={{ en: "Record up to 30 seconds before bed", vi: "Thu âm tối đa 30 giây trước khi ngủ" }} />
-      </h2>
-      <p className="lead">
-        <Zh>{topic.homework.zh}</Zh>
-      </p>
-      <Gloss line={topic.homework} />
-      <FlagLine topic={topic} lineKey="homework" />
       {coach ? (
         <>
+          <label htmlFor="feedback">今晚的反馈 · 一个进步，一个下次要练的地方</label>
+          <textarea id="feedback" rows={3} maxLength={500} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="“总算”用得很自然。下次记得把时间放在动词前面。" />
           <GuessField value={guess} onChange={setGuess} />
-          <label htmlFor="feedback">今晚的反馈：一个进步，一个下次注意的</label>
-          <textarea id="feedback" rows={3} maxLength={500} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="“总算”用得很自然。下次注意：时间放在动词前面。" />
           <Takeaways topic={topic} selected={takeaways} onChange={setTakeaways} />
           <div className="row">
             <button type="button" className="primary" disabled={busy || saving} onClick={finish}>
@@ -254,8 +298,18 @@ function Finish({ session, topic, coach, feedback, setFeedback, saving, guess, s
           </div>
         </>
       ) : (
-        <p className="muted">教练收工以后，这里会出现今晚的星星。</p>
+        <p className="muted">教练收工以后，这里会出现今晚的星星。
+          <Gloss line={{ en: "Your stars will appear when the coach ends the lesson.", vi: "Bạn sẽ thấy sao khi người hướng dẫn kết thúc buổi học." }} />
+        </p>
       )}
+      <h2>睡前 30 秒，发一条语音
+        <Gloss line={{ en: "Record up to 30 seconds before bed", vi: "Thu âm tối đa 30 giây trước khi ngủ" }} />
+      </h2>
+      <p className="lead">
+        <Zh>{topic.homework.zh}</Zh>
+      </p>
+      <Gloss line={topic.homework} />
+      <FlagLine topic={topic} lineKey="homework" />
     </section>
   );
 }

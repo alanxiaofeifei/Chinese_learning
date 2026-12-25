@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { Gloss } from "./Zh.tsx";
+import { Icon } from "./Icon.tsx";
 import { api } from "../api.ts";
 import { useData } from "../data.tsx";
 
@@ -9,7 +11,9 @@ export function StartButton({ topicId }: { topicId: string }) {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   if (!snap) return null;
-  if (snap.role !== "coach") return <span className="muted">等教练开场</span>;
+  if (snap.role !== "coach") return <span className="muted">等教练开场
+    <Gloss line={{ en: "Your coach will start the lesson.", vi: "Chờ người hướng dẫn bắt đầu buổi học." }} />
+  </span>;
 
   async function start() {
     setBusy(true);
@@ -20,7 +24,7 @@ export function StartButton({ topicId }: { topicId: string }) {
 
   return (
     <button type="button" className="primary" disabled={busy} onClick={start}>
-      开聊
+      {busy ? "开场中…" : "开聊"}<Icon name="arrow" />
     </button>
   );
 }

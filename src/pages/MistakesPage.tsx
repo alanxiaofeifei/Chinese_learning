@@ -7,6 +7,7 @@ import type { Snapshot } from "../../shared/types.ts";
 import { Notebook } from "../components/Notebook.tsx";
 import { MistakeForm } from "../components/MistakeForm.tsx";
 import { Drill } from "../components/Drill.tsx";
+import { SceneArt } from "../components/SceneArt.tsx";
 import { ReviewDeck } from "../components/ReviewDeck.tsx";
 
 export function MistakesPage({ snap }: { snap: Snapshot }) {
@@ -16,7 +17,20 @@ export function MistakesPage({ snap }: { snap: Snapshot }) {
 
   return (
     <>
-      <h1>错句本</h1>
+      <div className="notebook-cover">
+        <SceneArt id="notebook" small />
+        <div>
+          <h1>错句本</h1>
+          {snap.mistakes.length === 0 && (
+            <p>上课记下的错句和选中的目标句，都会在这里等你复习。
+              <Gloss line={{
+                en: "Your corrections and selected phrases will appear here for review.",
+                vi: "Các câu đã sửa và câu mẫu đã chọn sẽ xuất hiện ở đây để bạn ôn lại.",
+              }} />
+            </p>
+          )}
+        </div>
+      </div>
       <ReviewDeck />
       <Drill snap={snap} />
 

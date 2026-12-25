@@ -1,13 +1,13 @@
-/* 傍晚的楼：暮色蓝只用在“楼”上，灯的黄色只留给星星、徽章和亮着的窗。 */
+/* 傍晚的楼。暮色蓝、暖白纸面和窗里的灯光。 */
 :root {
   color-scheme: light dark;
-  --page: light-dark(#f2f4fa, #11152a);
+  --page: light-dark(#faf8f3, #11152a);
   --surface: light-dark(#ffffff, #1a2040);
   --ink: light-dark(#1f2540, #e7e9f6);
   --soft: light-dark(#565d7a, #a6acca);
-  --line: light-dark(#d5d9e8, #323a66);
-  --control-line: light-dark(#8088a2, #7781a6);
-  --action: light-dark(#3a47a8, #a9b4ff);
+  --line: light-dark(#dfdeda, #323a66);
+  --control-line: light-dark(#777f96, #7781a6);
+  --action: light-dark(#354699, #a9b4ff);
   --on-action: light-dark(#ffffff, #11152a);
   --good: light-dark(#12694f, #76d3b3);
   --wrong: light-dark(#a33b46, #f2a0a7);
@@ -17,14 +17,13 @@
   --window: #3a4371;
   --lamp: #ffc44d;
   --lamp-ink: #3d2800;
-  --star: light-dark(#956000, #ffc44d);
+  --star: light-dark(#915900, #ffc44d);
 
   /* 共享屏幕下的动效节奏。 */
   --press: 150ms;
   --swap: 250ms;
   --page-time: 300ms;
   --star-time: 380ms;
-  --lamp-gap: 60ms;
   --ease-in: cubic-bezier(0.5, 0, 0.85, 0.5);
   --ease-out: cubic-bezier(0.18, 0.72, 0.28, 1);
   --ease-pop: cubic-bezier(0.2, 1.5, 0.4, 1);
@@ -33,7 +32,9 @@
   --gap: 1rem;
   --gap-l: 2rem;
   --gap-xl: 3.5rem;
-  --radius: 0.5rem;
+  --radius: 0.75rem;
+  --paper: light-dark(#fff3e7, #362739);
+  --sunset: light-dark(#a83b1c, #ffb38c);
 
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
   line-height: 1.65;
@@ -63,7 +64,7 @@ body {
 main {
   flex: 1;
   width: min(100% - 2.5rem, 70rem);
-  margin: var(--gap-l) auto var(--gap-xl);
+  margin: clamp(1rem, 2vw, 1.5rem) auto var(--gap-xl);
 }
 
 main :is(h2, summary)[id] {
@@ -152,6 +153,8 @@ button,
   align-items: center;
   justify-content: center;
 }
+.icon { flex: none; vertical-align: middle; }
+:where(button, a):has(> .icon) { gap: 0.45rem; }
 button:hover:not(:disabled),
 .button:hover {
   border-color: var(--action);
@@ -227,7 +230,7 @@ textarea {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--gap-s) var(--gap-l);
-  padding: 0.75rem max(1.25rem, (100% - 70rem) / 2);
+  padding: 0.65rem max(1.25rem, (100% - 70rem) / 2);
   background: var(--dusk);
   color: var(--dusk-ink);
 }
@@ -243,17 +246,6 @@ textarea {
   font-size: 1.125rem;
   text-decoration: none;
 }
-.wordmark svg {
-  width: 1.5rem;
-}
-.wordmark circle {
-  fill: var(--dusk-ink);
-}
-.wordmark path {
-  stroke: var(--dusk);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-}
 .site-header nav {
   display: flex;
   gap: 0.25rem;
@@ -265,12 +257,16 @@ textarea {
 }
 .site-header nav a.active {
   color: var(--dusk-ink);
-  box-shadow: inset 0 -2px var(--dusk-ink);
+  box-shadow: inset 0 -3px #ffbf6b;
+  font-weight: 700;
 }
 .toggles {
   display: flex;
   gap: 0.25rem;
   margin-left: auto;
+  padding: 0.15rem;
+  border-radius: var(--radius);
+  background: #191f40;
 }
 .toggles button {
   min-height: 2.25rem;
@@ -371,69 +367,45 @@ h1 .zh-ruby rt {
   font-weight: 600;
 }
 
-/* 登录页 */
-.landing {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(14rem, 22rem);
-  gap: var(--gap-xl);
-  align-items: center;
-  min-height: 70svh;
-}
-.landing h1 {
-  font-size: clamp(2.25rem, 1.5rem + 3.6vw, 4rem);
-  line-height: 1.15;
-}
-.login {
-  margin: var(--gap-l) 0 var(--gap);
-  max-width: 26rem;
-}
-.login .row {
-  flex-wrap: nowrap;
-  margin-top: 0.35rem;
-}
-.login button {
-  flex-shrink: 0;
-}
-.dusk {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.9rem;
-  padding: 1.4rem;
-  background: var(--dusk);
-  border-radius: var(--radius) var(--radius) 0 0;
-}
-.dusk i {
-  aspect-ratio: 3 / 4;
-  background: var(--window);
-  border-radius: 3px;
-}
-.dusk i.on::before {
-  content: "";
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  animation: light-up var(--star-time) var(--ease-out) backwards;
-  animation-delay: inherit;
-  background: var(--lamp);
-}
-@keyframes light-up {
-  from {
-    opacity: 0;
-  }
-}
-
 /* 闯关大楼 */
 .building {
-  margin-top: var(--gap-l);
+  margin-top: var(--gap);
   background: var(--dusk);
   color: var(--dusk-ink);
-  border-radius: var(--radius) var(--radius) 0 0;
+  border-radius: 1.25rem;
 }
 .building .gloss {
   color: var(--dusk-soft);
   font-size: 0.8125rem;
 }
+.map-intro { margin-block: var(--gap-s) var(--gap); }
+.map-guide { margin-top: var(--gap); color: var(--soft); font-size: 0.9375rem; }
+.map-guide summary { color: var(--action); cursor: pointer; width: fit-content; }
+.map-guide .gloss, .map-intro .gloss, .map-guide .gloss > span, .map-intro .gloss > span { display: inline; }
+:is(.map-guide, .map-intro) .gloss > span { margin-left: 0.7em; }
+.map-guide p { margin-top: var(--gap-s); }
+.floor-jump {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--gap-s);
+}
+.floor-jump a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background: var(--surface);
+  padding: 0.65rem 0.15rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  text-decoration: none;
+  font-size: 0.925rem;
+}
+.floor-jump strong { color: var(--ink); }
+.floor-jump a:hover { border-color: var(--action); }
+.floor:focus-visible { outline-color: var(--dusk-ink); outline-offset: -4px; }
 .floor {
+  scroll-margin-top: var(--gap);
   display: grid;
   grid-template-columns: 10rem minmax(0, 1fr);
   gap: var(--gap-l);
@@ -457,20 +429,26 @@ h1 .zh-ruby rt {
 }
 .windows {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.5fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.75rem;
 }
 .window {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  min-height: 9rem;
-  padding: 0.75rem;
-  border-radius: 4px;
+  padding: 0.5rem;
+  border-radius: var(--radius);
   background: var(--window);
   color: var(--dusk-ink);
   text-decoration: none;
   outline-offset: 3px;
+}
+.window-art {
+  display: block;
+  margin-bottom: 0.25rem;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
 }
 .window:hover {
   background: #475189;
@@ -536,17 +514,16 @@ h1 .zh-ruby rt {
 /* 今晚 */
 .tonight {
   display: grid;
-  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
-  gap: var(--gap-xl);
-}
-.tonight h1 {
-  font-size: clamp(2rem, 1.4rem + 2.8vw, 3.5rem);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
 }
 .tonight-side {
   display: grid;
-  gap: var(--gap-l);
-  align-content: start;
+  gap: var(--gap);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  align-items: start;
 }
+.tonight-side > * { padding: var(--gap); }
 .tonight-side h2 {
   margin-top: 0;
 }
@@ -558,7 +535,7 @@ h1 .zh-ruby rt {
 .week li {
   flex: 1;
   max-width: 2.5rem;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 1;
   display: grid;
   place-items: center;
   border-radius: 4px;
@@ -611,25 +588,43 @@ h1 .zh-ruby rt {
 }
 .steps {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  margin: var(--gap) 0 var(--gap-l);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin-top: var(--gap);
+  padding: 0.3rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
 .steps button {
-  flex-direction: column;
-  border-width: 0 0 3px;
-  border-radius: 0;
+  border: none;
   background: none;
   color: var(--soft);
-  line-height: 1.4;
+  padding: 0.55rem 0.1rem;
+  gap: 0.65rem;
+  line-height: 1.35;
+}
+.steps button:hover { text-decoration: underline; text-underline-offset: 0.18em; }
+.steps button > span:first-child {
+  border-radius: 50%;
+  width: 1.6rem;
+  height: 1.6rem;
+  line-height: 1.6rem;
+  font-size: 0.9rem;
+  box-shadow: inset 0 0 0 1px;
 }
 .steps [aria-current] {
-  color: var(--ink);
+  color: var(--on-action);
+  background: var(--action);
   font-weight: 700;
-  border-color: var(--action);
+}
+.steps [aria-current] > span:first-child {
+  color: var(--action);
+  background: var(--on-action);
 }
 .steps small {
+  display: block;
   font-weight: 400;
-  color: var(--soft);
 }
 .opener,
 .review-card {
@@ -637,18 +632,11 @@ h1 .zh-ruby rt {
   background: var(--surface);
   border-radius: var(--radius);
 }
-.opener-text,
 .review-said {
   font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.75rem);
   font-weight: 700;
   line-height: 1.4;
   text-wrap: balance;
-}
-.opener .gloss {
-  font-size: 1.125rem;
-}
-.opener details {
-  margin-top: var(--gap);
 }
 .opener summary {
   cursor: pointer;
@@ -708,7 +696,7 @@ h1 .zh-ruby rt {
 }
 .finish label {
   display: block;
-  margin-top: var(--gap-l);
+  font-weight: 600;
 }
 
 /* 复习 */
@@ -1140,27 +1128,13 @@ thead th {
 }
 
 @media (max-width: 60rem) {
-  .live.with-notes,
-  .tonight,
-  .landing {
+  .live.with-notes {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .tonight {
-    gap: var(--gap-l);
-  }
-  .landing {
-    min-height: 0;
-    gap: var(--gap-l);
-  }
-  .dusk {
-    order: -1;
-    grid-template-columns: repeat(8, 1fr);
-    gap: 0.5rem;
-    padding: 0.9rem;
   }
   .notes {
     position: static;
   }
+  .floor-jump { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .floor {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
@@ -1181,29 +1155,38 @@ thead th {
 
 @media (max-width: 40rem) {
   .site-header {
-    row-gap: 0;
+    gap: 0.25rem;
+    padding-bottom: 0.2rem;
   }
   .site-header nav {
     order: 1;
     flex-basis: 100%;
     margin-inline: -0.75rem;
   }
+  .floor-jump a { flex-direction: column; gap: 0; padding-block: 0.4rem; font-size: 0.86rem; }
+  .map-guide .gloss, .map-intro .gloss { display: block; }
+  :is(.map-guide, .map-intro) .gloss > span { margin-left: 0; margin-right: 0.5em; }
   .floor {
     padding: 1rem;
   }
   .windows {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .window {
-    min-height: 7rem;
-  }
   .window.boss {
     grid-column: 1 / -1;
     min-height: 5.5rem;
+    display: grid;
+    align-content: center;
+    grid-template-columns: 37% minmax(0, 1fr);
+    column-gap: 0.7rem;
   }
-  .steps button {
-    padding-inline: 0.25rem;
+  .window.boss .window-art {
+    grid-row: 1 / 5;
+    align-self: center;
+    margin: 0;
   }
+  .steps button > span:first-child { display: none; }
+  .steps button { font-size: clamp(0.82rem, 3.8vw, 1rem); }
   .totals {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1496,7 +1479,7 @@ dialog .danger {
 .question-stack > div {
   grid-area: 1 / 1;
 }
-.question-stack [aria-hidden="true"] {
+.question-stack > [aria-hidden="true"] {
   visibility: hidden;
 }
 .question-stack .forward {
@@ -1779,10 +1762,7 @@ dialog .danger {
   color: var(--action);
 }
 
-/* 备课卡和开聊按钮在同一屏，所有教练提示留在课堂外。 */
-.coach-tonight {
-  row-gap: var(--gap-l);
-}
+/* 教练能在同一屏看到开聊按钮和备课卡。 */
 .prep {
   grid-column: 1 / -1;
   padding: 1.25rem;
@@ -1825,12 +1805,6 @@ dialog .danger {
 @media (max-width: 60rem) {
   .prep-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .coach-tonight .tonight-side {
-    order: 1;
-  }
-  .coach-tonight .quick-note {
-    order: 2;
   }
 }
 @media (max-width: 35rem) {

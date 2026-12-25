@@ -32,6 +32,8 @@ for (const dark of [false, true]) {
       for (const fg of ["ink", "soft", "action", "good", "wrong", "star"]) check(fg, bg);
       check("control-line", bg, 3);
     }
+    for (const bg of ["paper", "surface"]) check("sunset", bg);
+    check("dusk-soft", "#191f40");
     for (const bg of ["dusk", "window", "#475189"]) {
       for (const fg of ["dusk-ink", "dusk-soft"]) check(fg, bg);
     }
