@@ -1,7 +1,7 @@
 import { createContext, type ReactNode, use, useMemo, useState } from "react";
 
 /** 辅助显示开关：拼音、英文、越南语。各自记在自己的浏览器里。 */
-export interface Display {
+interface Display {
   pinyin: boolean;
   en: boolean;
   vi: boolean;

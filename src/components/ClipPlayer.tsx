@@ -11,6 +11,7 @@ const stages = {
   speak: { zh: "轮流接话", en: "Take turns", vi: "Thay nhau nói" },
 };
 const controls = {
+  waiting: { zh: "加载中，点此取消", en: "Loading · Cancel", vi: "Đang tải · Hủy" },
   first: { zh: "播放", en: "Play", vi: "Phát" },
   pause: { zh: "暂停", en: "Pause", vi: "Dừng" },
   resume: { zh: "继续播放", en: "Resume", vi: "Xem tiếp" },
@@ -29,6 +30,8 @@ export function ClipPlayer({ id }: { id: ClipId }) {
   const { seconds, pauseAt } = CLIPS[id];
   const [step, setStep] = useState<keyof typeof stages>("watch");
   const [playing, setPlaying] = useState(false);
+  const [waiting, setWaiting] = useState(false);
+  const download = useRef<AbortController | null>(null);
   const [position, setPosition] = useState(0);
   const [text, setText] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -39,14 +42,24 @@ export function ClipPlayer({ id }: { id: ClipId }) {
 
   useEffect(() => {
     const video = media.current;
-    const onHide = () => { if (document.hidden) video?.pause(); };
+    const onHide = () => {
+      if (!document.hidden) return;
+      download.current?.abort();
+      download.current = null;
+      setWaiting(false);
+      video?.pause();
+    };
     document.addEventListener("visibilitychange", onHide);
     return () => {
       document.removeEventListener("visibilitychange", onHide);
+      download.current?.abort();
+      download.current = null;
       if (video) {
+        const src = video.getAttribute("src");
         video.pause();
         video.removeAttribute("src");
         video.load();
+        if (src?.startsWith("blob:")) URL.revokeObjectURL(src);
       }
     };
   }, [text]);
@@ -61,6 +74,7 @@ export function ClipPlayer({ id }: { id: ClipId }) {
 
   function switchMode(error = false) {
     media.current?.pause();
+    setWaiting(false);
     setFailed(error);
     setPlaying(false);
     setShow(false);
@@ -75,7 +89,8 @@ export function ClipPlayer({ id }: { id: ClipId }) {
     if (!video || !playing || step !== "watch") return;
     let frame: number | undefined;
     const checkTime = () => {
-      if (video.paused || video.currentTime < pauseAt) return;
+      // 重看时，浏览器可能仍送来上一轮的末帧。等跳转结束，只按当前播放位置判断。
+      if (video.paused || video.seeking || video.currentTime < pauseAt) return;
       video.pause();
       const ranges = video.seekable;
       for (let i = 0; i < ranges.length; i++) {
@@ -99,10 +114,50 @@ export function ClipPlayer({ id }: { id: ClipId }) {
     };
   }, [playing, step, pauseAt]);
 
+  async function prepare(video: HTMLVideoElement) {
+    const ext = video.canPlayType('video/webm; codecs="vp9"') ? ".webm" : ".mp4";
+    const url = "/cinema/" + id + ext;
+    const controller = new AbortController();
+    download.current = controller;
+    setWaiting(true);
+    try {
+      // 只在用户点播放后试读开头两字节。可分段就边下边播。
+      // 若服务器发回的是整段，直接用这份数据，避免 WebKit 定位时再次请求出错。
+      const response = await fetch(url, { headers: { Range: "bytes=0-1" }, signal: controller.signal });
+      if (!response.ok) throw new Error("短片不可用");
+      const file = response.status === 206 ? undefined : await response.blob();
+      if (controller.signal.aborted || media.current !== video) return;
+      video.src = file ? URL.createObjectURL(file) : url;
+      play(video);
+    } catch {
+      if (!controller.signal.aborted && media.current === video) switchMode(true);
+    } finally {
+      if (download.current === controller) {
+        download.current = null;
+        setWaiting(false);
+      }
+    }
+  }
+
+  function play(video: HTMLVideoElement) {
+    void video.play().catch((e: unknown) => {
+      if (media.current !== video || (e instanceof DOMException && e.name === "AbortError")) return;
+      // 部分手机在下载后需要再点一次才能播放。
+      if (e instanceof DOMException && e.name === "NotAllowedError") return;
+      switchMode(true);
+    });
+  }
+
   function run() {
     setShow(false);
     if (text) {
       setStep(step === "guess" ? "speak" : "guess");
+      return;
+    }
+    if (download.current) {
+      download.current.abort();
+      download.current = null;
+      setWaiting(false);
       return;
     }
     const video = media.current!;
@@ -115,20 +170,13 @@ export function ClipPlayer({ id }: { id: ClipId }) {
       video.currentTime = 0;
       setStep("watch");
     }
-    // 在用户操作内给视频赋地址并播放。浏览话题和打开片库都不传视频。
-    if (!video.hasAttribute("src")) {
-      const ext = video.canPlayType('video/webm; codecs="vp9"') ? ".webm" : ".mp4";
-      video.src = "/cinema/" + id + ext;
-    }
-    void video.play().catch((e: unknown) => {
-      if (media.current !== video || (e instanceof DOMException && e.name === "AbortError")) return;
-      switchMode(true);
-    });
+    if (video.hasAttribute("src")) play(video);
+    else void prepare(video);
   }
 
   const done = step === "speak";
   const action = text ? (done ? controls.reread : controls.read)
-    : done ? controls.again : playing ? controls.pause
+    : waiting ? controls.waiting : done ? controls.again : playing ? controls.pause
     : step === "guess" && position <= pauseAt ? controls.reveal : position > 0 ? controls.resume : controls.first;
   const line = step === "watch" ? story.before : done ? story.role : story.guess;
 
@@ -149,14 +197,14 @@ export function ClipPlayer({ id }: { id: ClipId }) {
                 onError={(e) => { if (e.currentTarget.hasAttribute("src")) switchMode(true); }}
                 onTimeUpdate={(e) => setPosition(Math.floor(e.currentTarget.currentTime))}
                 onEnded={() => { setPlaying(false); setPosition(seconds); setStep("speak"); }} />
-              {!playing && step === "watch" && position === 0 && (
+              {!waiting && !playing && step === "watch" && position === 0 && (
                 <span className="play-symbol" aria-hidden="true"><Icon name="play" /></span>
               )}
               <progress aria-hidden="true" max={seconds} value={done ? seconds : position} />
             </>
           )}
           <button type="button" className="film-action" onClick={run}>
-            <Icon name={done ? "repeat" : text ? "arrow" : playing ? "pause" : "play"} />
+            <Icon name={done ? "repeat" : text ? "arrow" : playing || waiting ? "pause" : "play"} />
             {action.zh}<Gloss line={action} />
           </button>
         </div>

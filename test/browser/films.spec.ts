@@ -137,7 +137,9 @@ test("短片下载失败自动展示三语图说，网络恢复可回到视频�
 
 test("服务器整段返回视频时，猜想画面停在剧情中间，续播不倒回开头", async ({ page }) => {
   const { writes } = await monitor(page, "guest");
+  const requests: string[] = [];
   await page.route(/\/cinema\/glasses\.(webm|mp4)$/, (route) => {
+    requests.push(route.request().headers().range ?? "整段");
     const path = new URL(route.request().url()).pathname;
     return route.fulfill({ status: 200, path: "public" + path });
   });
@@ -147,6 +149,7 @@ test("服务器整段返回视频时，猜想画面停在剧情中间，续播�
   const action = page.locator(".film-action");
   await action.click();
   await expect(page.locator(".film-player")).toHaveAttribute("data-step", "guess", { timeout: 12000 });
+  await expect(video).toHaveAttribute("src", /^blob:/);
   const stopped = await video.evaluate((v: HTMLVideoElement) => ({ paused: v.paused, time: v.currentTime }));
   expect(stopped.paused).toBe(true);
   expect(stopped.time).toBeGreaterThanOrEqual(CLIPS.glasses.pauseAt - 0.05);
@@ -156,5 +159,37 @@ test("服务器整段返回视频时，猜想画面停在剧情中间，续播�
   await expect(action).toContainText("暂停");
   expect(await video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThanOrEqual(stopped.time - 0.05);
   await expect(page.locator(".film-player")).toHaveAttribute("data-step", "speak", { timeout: 10000 });
+  expect(requests).toEqual(["bytes=0-1"]);
+  expect(writes).toEqual([]);
+});
+
+test("视频还在下载可以取消、重新加载或关窗，迟到的响应不会播放", async ({ page }) => {
+  const { writes } = await monitor(page, "guest");
+  const pending: (() => void)[] = [];
+  await page.route(/\/cinema\/glasses\.(webm|mp4)$/, async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    await new Promise<void>((ready) => { pending.push(ready); });
+    await route.fulfill({ status: 200, path: "public" + path });
+  });
+  await page.goto("/topics/embarrassing-story");
+  const entry = page.locator(".film-open");
+  await entry.press("Enter");
+  const action = page.locator(".film-action");
+  await action.press("Enter");
+  await expect.poll(() => pending.length).toBe(1);
+  await expect(action).toContainText("加载中");
+  await action.press("Enter");
+  await expect(action).toContainText("播放");
+  await action.press("Enter");
+  await expect.poll(() => pending.length).toBe(2);
+  pending[0]!();
+  await expect(action).toContainText("加载中");
+  await page.keyboard.press("Escape");
+  await expect(entry).toBeFocused();
+  pending[1]!();
+  await entry.press("Enter");
+  await expect(action).toContainText("播放");
+  await expect(page.locator(".film-player video")).not.toHaveAttribute("src", /.+/);
+  expect(await page.locator(".film-player video").evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
   expect(writes).toEqual([]);
 });
