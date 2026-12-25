@@ -22,25 +22,30 @@ picture:has(.scene-art) { display: contents; }
   width: 100%;
   overflow: hidden;
   cursor: zoom-in;
+  scroll-margin-top: var(--gap);
   border-radius: inherit;
 }
 .scene-open > span:last-child {
   position: absolute;
   right: 0.8rem;
   bottom: 0.8rem;
-  width: 2.5rem;
-  height: 2.5rem;
-  display: grid;
-  place-items: center;
-  background: #1c2242de;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.85rem;
+  background: #1c2242e8;
   color: #fff;
-  border-radius: 50%;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border: 1px solid #ffffff6b;
+  border-radius: 2rem;
 }
 .scene-open:hover > span:last-child { background: var(--dusk); }
 .scene-picture { border-radius: var(--radius); }
-.scene-dialog { width: min(94vw, 53rem); }
-.scene-dialog p { padding: 1rem 1.5rem; font-size: 1.2rem; }
-.scene-dialog .scene-art { object-fit: contain; max-height: 67dvh; }
+.scene-dialog { width: min(94vw, 69rem); }
+.scene-dialog:has(.simple-scene, .plain) { width: min(94vw, 56rem); }
+.simple-scene p { padding: 1rem 1.5rem; font-size: 1.2rem; }
+.simple-scene .scene-art, .plain .scene-art { object-fit: contain; max-height: 72dvh; }
 .overlay {
   padding: 0;
   border: none;

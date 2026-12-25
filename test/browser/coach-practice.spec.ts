@@ -125,3 +125,99 @@ test("按楼层找到三十幅独立缩略图，放大、关窗后可以继续�
   await expect(page.locator(".topic .lead").first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+test("手机从更新找到橘猫，先自己说，再看示例和译文，关窗后焦点回到图片", async ({ page }) => {
+  const writes = await simulate(page);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/updates");
+  await page.getByRole("link", { name: "找到门口的橘猫" }).click();
+  const open = page.locator("#picture-talk");
+  await expect(open).toBeFocused();
+  await open.press("Enter");
+  const scene = page.locator(".scene-dialog");
+  const spots = scene.locator(".spot");
+  await expect(spots).toHaveCount(3);
+  const prompt = scene.locator(".picture-question");
+  await expect(prompt.locator("ruby").first()).toBeVisible();
+  for (const lang of ["en", "vi"]) await expect(prompt.locator('[lang="' + lang + '"]')).toBeVisible();
+  await spots.last().click();
+  await expect(spots.last()).toHaveAttribute("aria-pressed", "true");
+  const answer = scene.locator(".picture-example");
+  await expect(answer).toHaveCount(0);
+  await scene.getByRole("button", { name: /看个示例/ }).press("Enter");
+  await expect(answer.locator('[lang="vi"]')).toContainText("đói meo");
+  await scene.getByRole("button", { name: /收起示例/ }).click();
+  await expect(answer).toHaveCount(0);
+  await scene.getByRole("button", { name: "显示拼音" }).click();
+  await scene.getByRole("button", { name: "显示越南语 VI" }).click();
+  await expect(prompt.locator("ruby, [lang=vi]")).toHaveCount(0);
+  await expect(prompt.locator("[lang=en]")).toBeVisible();
+  await expect(prompt).toContainText("你来演这只猫");
+  await scene.getByRole("button", { name: /只看图/ }).click();
+  await expect(scene.locator("img")).toBeVisible();
+  await expect(scene.locator(".spot, .picture-question")).toHaveCount(0);
+  await scene.getByRole("button", { name: /回到问题/ }).click();
+  await expect(spots.last()).toHaveAttribute("aria-pressed", "true");
+  await scene.getByRole("button", { name: /看个示例/ }).click();
+  await scene.getByRole("button", { name: /换一题/ }).click();
+  await expect(prompt).toContainText("刚推开门");
+  await expect(answer).toHaveCount(0);
+  await expect(spots.first()).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => scene.evaluate((d) => d.scrollWidth - d.clientWidth)).toBe(0);
+  await page.keyboard.press("Escape");
+  await expect(open).toBeFocused();
+  await expect(page.locator(".topic ruby, .topic [lang=vi]")).toHaveCount(0);
+  expect(writes).toEqual([]);
+});
+
+test("学员在课堂里点图换题，不动开场问题和收工草稿", async ({ page }) => {
+  const writes = await simulate(page, "learner");
+  const key = "lesson:learner:demo";
+  const draft = JSON.stringify({ step: "talk", index: 1, feedback: "本地演示草稿", guess: null, takeaways: [] });
+  await page.addInitScript(([k, v]) => localStorage.setItem(k!, v!), [key, draft]);
+  await page.goto("/session/demo");
+  await expect(page.locator(".opener")).toContainText("问题 2 /");
+  await page.locator(".opener .scene-open").click();
+  const scene = page.locator(".scene-dialog");
+  await scene.locator(".spot").nth(1).press("Enter");
+  await scene.getByRole("button", { name: /看个示例/ }).click();
+  await expect(scene.locator(".picture-example")).toBeVisible();
+  await scene.locator(".spot").last().press("Space");
+  await expect(scene.locator(".picture-example")).toHaveCount(0);
+  await scene.locator(".close-dialog").click();
+  await expect(page.locator(".opener")).toContainText("问题 2 /");
+  expect(await page.evaluate((k) => localStorage.getItem(k), key)).toBe(draft);
+  expect(writes).toEqual([]);
+});
+
+test("访客遇到场景图断网还能看图说、选问题和打开示例", async ({ page }) => {
+  await page.route("**/scenes/**/*.webp", (route) => route.abort());
+  await page.goto("/topics/what-to-eat");
+  await page.locator(".scene-open").click();
+  const scene = page.locator(".scene-dialog");
+  await expect(scene.locator(".picture-caption [lang=vi]")).toBeVisible();
+  await scene.locator(".spot").nth(1).click();
+  await scene.getByRole("button", { name: /看个示例/ }).click();
+  await expect(scene.locator(".picture-example")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".scene-open")).toBeFocused();
+});
+
+test("第一次打开场景才下载问题，网络中断也能继续预习原话题", async ({ page }) => {
+  let requests = 0;
+  await page.route("**/PictureTalk.tsx*", (route) => {
+    requests++;
+    return route.abort();
+  });
+  await page.goto("/topics/at-home");
+  await expect(page.locator(".scene-open")).toBeVisible();
+  expect(requests).toBe(0);
+  await page.locator(".scene-open").click();
+  await expect.poll(() => requests).toBeGreaterThan(0);
+  const scene = page.locator(".scene-dialog");
+  await expect(scene.locator(".simple-scene img")).toBeVisible();
+  await expect(scene.locator(".simple-scene .gloss [lang=vi]")).toBeVisible();
+  await scene.locator(".close-dialog").click();
+  await expect(page.locator(".topic h1")).toBeVisible();
+});
