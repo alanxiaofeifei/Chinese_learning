@@ -20,6 +20,8 @@ const previews: TopicPreview[] = TOPICS.map(({ id, title, floor, kind, boss, unr
 export default defineConfig({
   // 首页只需对比新旧编号，完整更新列表在打开该页时才下载。
   define: {
+    // 入口文件失效时也能直接用 HTML 里的发布号核对 /api/health。
+    "import.meta.env.APP_VERSION": JSON.stringify(process.env.GITHUB_SHA ?? "local"),
     "import.meta.env.LATEST_CHANGE": JSON.stringify(latestChange),
     "import.meta.env.TOPIC_PREVIEWS": JSON.stringify(previews),
     // 按需加载的例句卡只带可用的读音和同话题备选句，不加载整本词典和全套教案。

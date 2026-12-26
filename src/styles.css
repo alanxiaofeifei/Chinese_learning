@@ -1267,18 +1267,25 @@ a.button {
   position: sticky;
   top: 0;
   z-index: 5;
+  padding: 0.65rem;
+  background: var(--surface);
+  border-bottom: 2px solid var(--action);
+}
+#update,
+#update > div {
   display: flex;
   flex-wrap: wrap;
   gap: var(--gap-s);
   align-items: center;
   justify-content: center;
-  padding: 0.65rem;
-  background: var(--surface);
-  border-bottom: 2px solid var(--action);
 }
 #update span {
   font-size: 0.875rem;
   color: var(--soft);
+}
+/* 顶部已有刷新按钮时，保留页内的返回链接，避免同时出现两个刷新入口。 */
+#update:not([hidden]) ~ #root .page-retry:not(:focus) {
+  display: none;
 }
 .site-header nav {
   flex-wrap: wrap;
