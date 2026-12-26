@@ -3,18 +3,50 @@ import { lineParts, sourceLine } from "../../shared/proofread.ts";
 import { FLOORS, TOPICS } from "../../content/index.ts";
 
 describe("话题内容", () => {
-  it("六层共三十个话题，十八个生活、十二个工作", () => {
-    expect(FLOORS.map((f) => f.floor)).toEqual([1, 2, 3, 4, 5, 6]);
-    expect(TOPICS).toHaveLength(30);
-    expect(TOPICS.filter((t) => t.kind === "life")).toHaveLength(18);
-    expect(TOPICS.filter((t) => t.kind === "work")).toHaveLength(12);
+  it("保留前六层三十个话题，新增四层共二十个，每层三节生活、两节工作", () => {
+    const original = TOPICS.filter((t) => t.floor <= 6);
+    expect(FLOORS.slice(0, 6).map((f) => f.floor)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(original).toHaveLength(30);
+    expect(original.filter((t) => t.kind === "life")).toHaveLength(18);
+    expect(original.filter((t) => t.kind === "work")).toHaveLength(12);
+    expect(FLOORS.slice(6).map((f) => f.floor)).toEqual([7, 8, 9, 10]);
+    expect(TOPICS).toHaveLength(50);
+    expect(TOPICS.filter((t) => t.kind === "life")).toHaveLength(30);
+    expect(TOPICS.filter((t) => t.kind === "work")).toHaveLength(20);
     for (const { floor, name } of FLOORS) {
       expect(TOPICS.filter((t) => t.floor === floor)).toHaveLength(5);
       expect(name.zh && name.en && name.vi).toBeTruthy();
     }
-    for (const n of [5, 6]) {
+    for (const n of [5, 6, 7, 8, 9, 10]) {
       expect(TOPICS.filter((t) => t.floor === n).map((t) => t.kind)).toEqual(["life", "life", "life", "work", "work"]);
     }
+  });
+
+  it("新话题有六句目标句和能校对的三语背景，新闻事实可溯源，模拟场景有提示", () => {
+    const more = TOPICS.filter((t) => t.floor >= 7);
+    expect(more).toHaveLength(20);
+    expect(new Set(more.flatMap((t) => t.phrases.map((p) => p.zh))).size).toBe(120);
+    for (const t of more) {
+      expect(t.phrases).toHaveLength(6);
+      expect(t.background?.zh && t.background.en && t.background.vi).toBeTruthy();
+      expect(sourceLine(t, "background")).toEqual(t.background);
+      if (t.source) {
+        expect(new URL(t.source.url).protocol).toBe("https:");
+        const { zh, vi, en } = t.source.name;
+        expect(zh && vi && en).toBeTruthy();
+      }
+      if (t.floor === 10) {
+        if (["news-source", "rainy-delivery"].includes(t.id)) {
+          expect(t.scene.zh).toContain("模拟");
+          expect(t.scene.en).toContain("Imagine");
+          expect(t.scene.vi).toContain("Giả sử");
+        } else {
+          expect(t.source).toBeDefined();
+          for (const text of Object.values(t.background!)) expect(text).toMatch(/202[56]/);
+        }
+      }
+    }
+    expect(sourceLine(TOPICS[0]!, "background")).toBeUndefined();
   });
 
   it("id 不重复", () => {

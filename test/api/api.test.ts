@@ -356,6 +356,26 @@ describe("错句和复习", () => {
 });
 
 describe("话题校对", () => {
+  it("学员能标记新课背景，教练能带走含网络用语的目标句，原课保持原样", async () => {
+    const old = (await (await call("POST", "/sessions", { topicId: topic.id }, coach)).json<{ id: string }>()).id;
+    await call("POST", "/sessions/" + old + "/finish", { feedback: "昨天的课" }, coach);
+    const before = (await state(learner)).sessions[0]!;
+    const topicId = "pin-trade";
+    const issue = { lineKey: "background", part: "vi" };
+    expect((await call("POST", "/topics/" + topic.id + "/issues", issue, learner)).status).toBe(400);
+    expect((await call("POST", "/topics/" + topicId + "/issues", issue, learner)).status).toBe(200);
+    const { id } = await (await call("POST", "/sessions", { topicId }, coach)).json<{ id: string }>();
+    const phrasesUsed = TOPICS.find((t) => t.id === topicId)!.phrases.slice(0, 3).map((p) => p.zh);
+    expect((await call("PATCH", "/sessions/" + id, { phrasesUsed }, coach)).status).toBe(200);
+    expect((await call("POST", "/sessions/" + id + "/finish", { takeaways: phrasesUsed }, coach)).status).toBe(200);
+    const after = await state(learner);
+    expect(after.sessions.find((s) => s.id === old)).toEqual(before);
+    expect(after.issues).toContainEqual(expect.objectContaining({ ...issue, topicId, markedBy: "learner" }));
+    expect(starsFor(after.sessions.find((s) => s.id === id)!)).toContain("natural");
+    expect(after.takeaways?.map((t) => t.better).sort()).toEqual([...phrasesUsed].sort());
+    for (const t of after.takeaways!) expect(t).toMatchObject({ targetTopicId: topicId, dueOn: addDays(after.today, 1) });
+  });
+
   it("私人改法也能报错，待改表只记位置，删句后清单和导出都找不到文本", async () => {
     const { id } = await (await call("POST", "/mistakes", mistake, coach)).json<{ id: string }>();
     const path = "/mistakes/" + id;

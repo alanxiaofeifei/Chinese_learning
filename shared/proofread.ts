@@ -24,7 +24,7 @@ export interface ContentIssue {
 
 /** 与页面和校对清单共用。只接受确实存在的行、语言和拼音。 */
 export function sourceLine(topic: Topic, key: string): Source | undefined {
-  if (key === "title" || key === "scene" || key === "homework") return topic[key];
+  if (key === "title" || key === "scene" || key === "background" || key === "homework") return topic[key];
   const match = /^(opener|follow|phrase|from|to)-(0|[1-9]\d*)$/.exec(key);
   if (!match) return undefined;
   const i = Number(match[2]);

@@ -105,7 +105,7 @@ test("首课提示只给教练看，场景图失败也能开课", async ({ page 
   await expect(page.locator(".try-class, .first-class, .quick-note")).toHaveCount(0);
 });
 
-test("按楼层找到三十幅独立缩略图，放大、关窗后可以继续预习", async ({ page }) => {
+test("按楼层找到五十幅独立缩略图，放大、关窗后可以继续预习", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("/topics");
   const cards = page.locator(".window img");

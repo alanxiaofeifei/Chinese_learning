@@ -10,7 +10,8 @@ import { defineConfig } from "vite";
 
 const previews: TopicPreview[] = TOPICS.map(({ id, title, floor, kind, boss, unreviewed, scene, phrases }) => ({
   // 标题固定，构建时按同一套规则注音。首页不必为几个字下载整本词典。
-  id, title, titlePinyin: annotate(title.zh), floor, kind, boss, unreviewed, scene, phrases: phrases.map(({ zh }) => ({ zh })),
+  id, title, titlePinyin: annotate(title.zh).map((s) => s.reading), floor, kind, boss, unreviewed, scene,
+  phrases: phrases.map(({ zh }) => zh),
 }));
 
 export default defineConfig({

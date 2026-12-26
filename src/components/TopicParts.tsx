@@ -16,6 +16,39 @@ export function PhraseText({ phrase }: { phrase: Phrase }) {
   );
 }
 
+/** 只在点开时读背景，教练能从当前问题直接接着聊。 */
+export function TopicBackground({ topic }: { topic: Topic }) {
+  const { background, source } = topic;
+  if (!background) return null;
+  const news = topic.floor === 10;
+  const label = news
+    ? { zh: "聊新闻，换成今天的事", en: "Try today's news", vi: "Thử kể một tin hôm nay" }
+    : { zh: "聊点文化背景", en: "Cultural context", vi: "Chuyện văn hóa" };
+  return (
+    <details className="topic-background">
+      <summary>{label.zh}<Gloss line={label} /></summary>
+      <div className="background-story">
+        <p><Zh>{background.zh}</Zh><Gloss line={background} /></p>
+        <FlagLine topic={topic} lineKey="background" />
+      </div>
+      {source && (
+        <a href={source.url} target="_blank" rel="noopener noreferrer">
+          {source.name.zh} ↗<Gloss line={source.name} />
+        </a>
+      )}
+      {news && (
+        <p>
+          <Zh>换一条今天看到的消息。谁在什么时候说的？哪句能查到，哪句是你的看法？</Zh>
+          <Gloss line={{
+            en: "Pick a story you saw today. Who said it and when? Which part can you verify, and which is your opinion?",
+            vi: "Chọn một tin bạn thấy hôm nay. Ai nói, vào lúc nào? Phần nào kiểm chứng được, phần nào là ý kiến của bạn?",
+          }} />
+        </p>
+      )}
+    </details>
+  );
+}
+
 export function Upgrades({ topic }: { topic: Topic }) {
   return (
     <ul className="upgrades">

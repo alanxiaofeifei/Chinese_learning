@@ -2,6 +2,8 @@ import { TOPICS } from "../content/index.ts";
 import { addDays, weekStart } from "../shared/date.ts";
 import { firstReview, isDue, nextReview } from "../shared/review.ts";
 
+// 固定为前六层，保留演示库已有的课堂、目标句和重复练习记录。
+const demoTopics = TOPICS.filter((topic) => topic.floor <= 6);
 const examples = [
   ["order", "我吃饭在家。", "我在家吃饭。", "地点放在动作前面。"],
   ["measure", "买了两个衣服。", "买了两件衣服。", "衣服用“件”。"],
@@ -41,7 +43,7 @@ export function demo(today) {
     }
     if (!talk) continue;
     const n = sessions.length;
-    const topic = TOPICS[n % TOPICS.length];
+    const topic = demoTopics[n % demoTopics.length];
     const id = "demo-s" + n;
     sessions.push({ id, topic_id: topic.id, held_on: date, started_at: instant(date, 0),
       finished_at: instant(date, 40 + (n * 7) % 23), phrases_used: JSON.stringify(topic.phrases.slice(0, 1 + n % 5).map((p) => p.zh)),

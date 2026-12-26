@@ -25,7 +25,7 @@ import { MistakeCard } from "../components/MistakeCard.tsx";
 import { LessonNotes } from "../components/LessonNotes.tsx";
 import { RecapEditor } from "../components/RecapEditor.tsx";
 import { ReviewDeck } from "../components/ReviewDeck.tsx";
-import { PhraseText, Upgrades } from "../components/TopicParts.tsx";
+import { PhraseText, TopicBackground, Upgrades } from "../components/TopicParts.tsx";
 import { Gloss, Zh } from "../components/Zh.tsx";
 import { useData } from "../data.tsx";
 import { draftKey, readDraft, STEPS, writeDraft } from "../lessonDraft.ts";
@@ -209,6 +209,7 @@ function Talk({ topic, coach, index, setIndex, phrases, next }: {
           </div>
           <ScenePicture topic={topic} />
         </div>
+        <TopicBackground topic={topic} />
         {coach && (
           <details>
             <summary>冷场了，追问一句</summary>

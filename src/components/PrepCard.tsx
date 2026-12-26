@@ -6,7 +6,7 @@ import { MISTAKE_KINDS, type Session, type Snapshot } from "../../shared/types.t
 export function PrepCard({ snap, last }: { snap: Snapshot; last?: Session }) {
   if (snap.role !== "coach") return null;
   const topic = last && topicById.get(last.topicId);
-  const plan = preparation(snap, last, topic?.phrases.map((p) => p.zh) ?? []);
+  const plan = preparation(snap, last, topic?.phrases ?? []);
   if (!last && !plan.count && !plan.dueCount) {
     return (
       <section id="prep" tabIndex={-1} className="prep first-class" aria-labelledby="prep-heading">

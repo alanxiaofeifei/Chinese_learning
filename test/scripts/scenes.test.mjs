@@ -19,7 +19,7 @@ test("每个话题有独立的手机图、大图和缩略图，检查三档大�
   }
 });
 
-test("三十幅图各有图说和三道不同的题，提问和示例都有中英越三种语言", () => {
+test("五十幅图各有图说和三道不同的题，提问和示例都有中英越三种语言", () => {
   assert.deepEqual(Object.keys(SCENES).sort(), TOPICS.map((topic) => topic.id).sort());
   const questions = new Set();
   for (const [id, { caption, spots }] of Object.entries(SCENES)) {

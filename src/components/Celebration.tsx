@@ -73,7 +73,7 @@ export function Celebration({ snap, topic, session, autoPlay }: Props) {
   );
 }
 
-// 跳过、重看与自然结束只切换外层动画，避免重新计算徽章和重画整个六层楼。
+// 跳过、重看与自然结束只切换外层动画，避免重新计算徽章和重画整栋楼。
 const Achievements = memo(function Achievements({ snap, topic, session, complete }:
   Omit<Props, "autoPlay"> & { complete: () => void }) {
   const stars = starsFor(session);
