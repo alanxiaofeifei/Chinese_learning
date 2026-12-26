@@ -81,6 +81,9 @@
   resize: none;
 }
 .saved-board { margin-top: var(--gap-l); scroll-margin-top: 1rem; }
+@media (max-height: 44rem) {
+  .live-main > .blackboard textarea { max-height: 5.05em; }
+}
 @media (max-width: 38rem) {
   .blackboard { padding-inline: 0.7rem; }
   .board-bar { column-gap: 0.35rem; }

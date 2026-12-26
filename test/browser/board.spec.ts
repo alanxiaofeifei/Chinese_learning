@@ -99,3 +99,20 @@ test("发现另一页先保存时保留两份文字，教练核对前不会覆�
   await expect.poll(() => lesson.board?.revision).toBe(3);
   expect(lesson.board.text).toBe("新句子\n这句也想保留。");
 });
+
+test("小屏写四行板书后，前后换题不滚走黑板", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 670 });
+  const { field } = await classroom(page);
+  await page.locator('[data-step="talk"]').click();
+  await field.fill("我在家吃饭。\n你呢？\n我在公司吃饭。\n你几点下班？");
+  await expect(page.locator(".board-bar")).toContainText("已保存");
+  await expect(page.locator(".question-stack ruby").first()).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const next = page.getByRole("button", { name: "下一个问题" });
+  await expect(next).toBeInViewport({ ratio: 1 });
+  await next.click();
+  await expect(page.locator(".opener")).toContainText("问题 2 /");
+  await page.getByRole("button", { name: "上一个" }).click();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(field).toBeInViewport({ ratio: 1 });
+});

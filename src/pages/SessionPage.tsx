@@ -186,9 +186,15 @@ function Talk({ topic, coach, index, setIndex, phrases, next }: {
       <section className="opener">
         <div className="opener-grid">
           <div>
-            <p className="muted">
-              问题 {index + 1} / {topic.openers.length}
-            </p>
+            <div className="row opener-controls">
+              <p className="muted">问题 {index + 1} / {topic.openers.length}</p>
+              <button type="button" disabled={index === 0} onClick={() => move(-1)}>
+                <Icon name="previous" />上一个
+              </button>
+              <button type="button" className="primary" disabled={index === topic.openers.length - 1} onClick={() => move(1)}>
+                下一个问题<Icon name="arrow" />
+              </button>
+            </div>
             <div className="question-stack" aria-live="polite" aria-atomic="true">
               {topic.openers.map((line, i) => (
                 <div key={line.zh} aria-hidden={i !== index} inert={i !== index}
@@ -198,14 +204,6 @@ function Talk({ topic, coach, index, setIndex, phrases, next }: {
                   <FlagLine topic={topic} lineKey={"opener-" + i} />
                 </div>
               ))}
-            </div>
-            <div className="row">
-              <button type="button" disabled={index === 0} onClick={() => move(-1)}>
-                <Icon name="previous" />上一个
-              </button>
-              <button type="button" className="primary" disabled={index === topic.openers.length - 1} onClick={() => move(1)}>
-                下一个问题<Icon name="arrow" />
-              </button>
             </div>
           </div>
           <ScenePicture topic={topic} />
