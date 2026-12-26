@@ -93,7 +93,7 @@ test("睡前作业先同意，在本机试听、断网重试、保存、播放�
   await expect(control.locator(".voice-preview")).toBeVisible();
   const path = await save(control);
   expect((await request.get(path)).status()).toBe(401);
-  const teacher = await browser.newPage({ baseURL });
+  const teacher = await browser.newPage({ storageState: test.info().project.use.storageState, baseURL });
   await login(teacher, "coach");
   await teacher.goto(page.url());
   await play(teacher.locator(".recap .voice-player audio").first());
@@ -170,7 +170,7 @@ test("教练给原错句和目标句分别录音，学员看答案才可播放�
   await expect(form.getByLabel("说明", { exact: false })).toBeEditable();
   await form.getByRole("button", { name: "取消 Cancel Hủy", exact: true }).click();
   const after = await state();
-  const learner = await browser.newPage({ baseURL, viewport: { width: 375, height: 812 }, colorScheme: "dark" });
+  const learner = await browser.newPage({ storageState: test.info().project.use.storageState, baseURL, viewport: { width: 375, height: 812 }, colorScheme: "dark" });
   await login(learner, "learner");
   const saved = (await (await learner.request.get("/api/state")).json()) as Snapshot;
   expect(saved.recordings).toEqual(after.recordings);
@@ -258,6 +258,27 @@ test("每月同题录音可并排回听，跨年、隔月仍能选旧录音，�
   await current.getByRole("button", { name: /删除录音/ }).click();
   await expect(current.locator(".voice-ok")).toContainText("已从存储中删除");
   expect((await page.request.get(url)).status()).toBe(404);
+});
+
+test("课中点新手指引立即停麦，关闭后仍在同一堂课，未上传录音", async ({ page }) => {
+  await silentMicrophone(page);
+  const snap = demoState();
+  let uploads = 0;
+  await page.route("**/api/state", (r) => r.fulfill({ json: snap }));
+  await page.route("**/api/recordings", (r) => { uploads++; return r.abort(); });
+  const path = "/session/" + snap.sessions[0]!.id;
+  await page.goto(path);
+  const control = page.getByRole("group", { name: /睡前作业/ });
+  await control.getByRole("button", { name: /录音 · Record/ }).click();
+  await control.getByRole("button", { name: /同意并录音/ }).click();
+  await expect(control.getByRole("timer")).toBeVisible();
+  await page.locator(".guide-launch").click();
+  await expect(page.locator(".guide-modal")).toBeVisible();
+  expect(await page.evaluate(() => Reflect.get(window, "testTrackStates"))).toEqual(["ended"]);
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(path);
+  await expect(control).toBeVisible();
+  expect(uploads).toBe(0);
 });
 
 test("切页时立即停麦，即使下一个页面还没下载完", async ({ page }) => {

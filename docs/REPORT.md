@@ -4,7 +4,9 @@
 
 [打开网站](https://chinese.alanzhu.dev) · [教练查看最近更新](https://chinese.alanzhu.dev/updates) · [验收和合并记录](STATUS.md)
 
-**晚上六点半开聊。上课前，先在[试带 1 分钟](https://chinese.alanzhu.dev/#coach-practice)里写两行字。** 第二步有黑板，第四步能预览反馈例句。正式课堂用 Google Meet 共享这一个 Chrome 标签页就能边聊边写。阶段 1 到 5 的 29 个编号项、收尾和 12 项课后改进均已完成。
+**晚上六点半开聊。上课前，先在[试带 1 分钟](https://chinese.alanzhu.dev/#coach-practice)里写两行字。** 第二步有黑板，第四步能预览反馈例句。正式课堂用 Google Meet 共享这一个 Chrome 标签页就能边聊边写。阶段 1 到 5 的 29 个编号项、收尾和 13 项课后改进均已完成。
+
+第一次来可以点[新手指引](https://chinese.alanzhu.dev/#guide)里的“跟着点一遍”，按亮起来的地方操作。学员可以翻一张不计分的复习卡，教练可以在试带里写黑板。找不到按钮就用“查找功能”，输入“黑板”或“hoi ai”都可以。点 × 只关一次，勾选“下次不再提醒”后，顶部黄色按钮仍能重开。三个身份分别记在当前浏览器。
 
 学员登录后，点蓝色的[学习](https://chinese.alanzhu.dev/topics)挑图说话，点绿色的[复习](https://chinese.alanzhu.dev/mistakes)找错句和课堂黑板。开课后，首页最上面可以直接“进入课堂”。右上角开 VI、关 EN，就能保留中文和越南语。按钮、导航和上课步骤也随之切换。
 

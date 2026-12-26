@@ -1,0 +1,145 @@
+import type { Line } from "../../content/types.ts";
+import { type Audience, words as t } from "./lang.ts";
+
+interface Note {
+  name: Line;
+  how: Line;
+  who?: Audience | "member";
+}
+const item = (name: Line, how: Line, who?: Note["who"]) => ({ name, how, who });
+
+const sections = [
+  {
+    title: t("首页与导航", "Getting around", "Trang chủ và điều hướng"),
+    items: [
+      item(t("首页语言", "Sign-in language", "Ngôn ngữ trang đăng nhập"),
+        t("右上角选中文、英文或越南语。一次只显示一种，输入的口令不变。", "Choose one language at the top right. Your passcode stays in place.", "Chọn một ngôn ngữ ở góc trên bên phải. Mật khẩu đã gõ vẫn còn."), "guest"),
+      item(t("口令与进来聊", "Passcode and Sign in", "Mật khẩu và Đăng nhập"),
+        t("学员和教练各有口令。先接通视频通话，再进网站。点站名回到这里。", "Use your own learner or coach passcode. Join your video call separately. Tap the site name to return.", "Học viên và người hướng dẫn dùng mật khẩu riêng. Gọi video ở ứng dụng khác. Bấm tên trang để quay lại."), "guest"),
+      item(t("免登录看话题", "Browse without signing in", "Xem trước khi đăng nhập"),
+        t("从口令框下方或顶部的「话题」开始。课堂、复习、成长登录后可用。", "Use the link below the passcode or choose Topics. Sign in for class, Review and Progress.", "Bấm liên kết dưới ô mật khẩu hoặc chọn Chủ đề. Đăng nhập để vào lớp, ôn bài và xem tiến bộ."), "guest"),
+      item(t("今晚与进入课堂", "Tonight and Join lesson", "Tối nay và Vào lớp"),
+        t("点站名或「今晚」回首页。开课后点上方的「进入课堂」。还没开课就点「先预习」。", "Tap the site name or Tonight to return home. Choose Join lesson when class starts, or Preview beforehand.", "Bấm tên trang hoặc Tối nay để về trang chủ. Bấm Vào lớp khi đã bắt đầu, hoặc Xem trước khi chờ."), "learner"),
+      item(t("学习与复习", "Learn and Review", "Học và Ôn tập"),
+        t("今晚页蓝色入口看图学新课，绿色入口练旧句，数字是今天要练的句数。", "On Tonight, blue opens picture lessons. Green opens Review. The number shows how many are due.", "Ở Tối nay, ô xanh dương để học bài mới, ô xanh lá để ôn. Con số là số câu cần ôn hôm nay."), "learner"),
+      item(t("今晚与备课", "Tonight and Prepare", "Tối nay và Soạn bài"),
+        t("点站名回首页。「备课」跳到备课卡，查看到期句、反复出错的说法和上次反馈。", "Tap the site name for home. Prepare jumps to due notes, recurring errors and the last comment.", "Bấm tên trang để về trang chủ. Soạn bài dẫn đến các câu cần ôn, lỗi thường lặp lại và nhận xét lần trước."), "coach"),
+      item(t("拼音、EN、VI", "Pinyin, EN and VI", "Phiên âm, EN và VI"),
+        t("进话题或课堂后，三个开关各自控制拼音、英文和越南语。中文保留，选择记在本机。", "In lessons, each switch controls its own hints. Chinese stays on. Your choices are saved on this device.", "Trong bài học, từng nút bật tắt riêng phiên âm, tiếng Anh hoặc tiếng Việt. Tiếng Trung luôn hiện. Máy sẽ nhớ lựa chọn.")),
+      item(t("新手指引与提醒", "Quick tour and reminders", "Hướng dẫn và nhắc nhở"),
+        t("跟着亮起的区域点。左箭头返回，× 或 Esc 关闭。勾选只关闭本机当前身份的提醒，重新打开后可取消勾选。", "Follow the spotlight. Go back with the arrow. Close with × or Esc. The checkbox is for this role on this device. Reopen to untick it.", "Bấm theo vùng sáng. Mũi tên quay lại, × hoặc Esc để đóng. Ô chọn chỉ áp dụng cho vai trò này trên máy này. Mở lại để bỏ chọn.")),
+      item(t("退出登录", "Sign out", "Đăng xuất"),
+        t("页面底部可查身份和退出。共用设备上用完请退出。", "Check your role and sign out at the bottom, especially on a shared device.", "Xem vai trò và đăng xuất ở cuối trang, nhất là khi dùng chung máy."), "member"),
+    ],
+  },
+  {
+    title: t("学习与话题", "Topics and lessons", "Chủ đề và bài học"),
+    items: [
+      item(t("楼层、窗户和闯关", "Floors, windows and challenges", "Tầng, cửa sổ và thử thách"),
+        t("点楼层找主题，点窗户预习。聊完一课亮一扇窗。每层聊完三个不同的普通话题就能闯关。锁着也能先看。", "Choose a floor, then a window to preview. Finish three different regular lessons on that floor to unlock its challenge. Locked lessons can still be previewed.", "Chọn tầng rồi bấm một cửa sổ để xem trước. Học xong ba bài thường khác nhau cùng tầng để mở thử thách. Vẫn có thể xem trước bài bị khóa.")),
+      item(t("看图说话", "Picture talk", "Nói theo tranh"),
+        t("点图放大，点数字或「换一题」。先自己说，再看示例。「只看图」隐藏问题，「回到问题」恢复。", "Open a picture and tap a number or Next. Speak before revealing the example. Hide the prompts with Picture only and bring them back when ready.", "Mở tranh rồi bấm số hoặc đổi câu hỏi. Tự nói trước khi xem mẫu. Chọn Chỉ xem tranh để ẩn câu hỏi, rồi quay lại khi cần.")),
+      item(t("短片接话", "Film dialogue", "Luyện thoại phim"),
+        t("在话题页选短片，播放后等画面自动停。猜下一句，再看后半段。可暂停、继续、重看或换短片。", "Choose a clip on Topics. When it pauses, guess the next line. Continue to see the ending. Pause, replay or pick another clip.", "Chọn phim ở Chủ đề. Khi phim tự dừng, hãy đoán câu tiếp theo rồi xem đoạn kết. Có thể tạm dừng, xem lại hoặc đổi phim.")),
+      item(t("地道说法与换个听众", "Expressions and audiences", "Cách nói tự nhiên và người nghe"),
+        t("按类别挑一句，先猜用法或下半句，再看例句。换个听众，想想对朋友和同事分别怎么说。用前后箭头换卡。", "Pick a category and a phrase. Guess the usage or ending, then reveal the example. Try saying it to a friend and a colleague. Use the arrows for more cards.", "Chọn loại rồi chọn câu. Đoán cách dùng hoặc vế sau, rồi xem ví dụ. Thử đổi cách nói với bạn bè và đồng nghiệp. Bấm mũi tên để đổi thẻ.")),
+      item(t("目标句、追问和作业", "Phrases, follow-ups and homework", "Câu mẫu, câu hỏi mở rộng và bài tập"),
+        t("预习页往下看开场问题和目标句。自己换个说法，最后用作业题练一遍。", "Scroll down the preview for prompts and phrases. Rephrase one, then try the homework question.", "Cuộn xuống trong bài xem trước để đọc câu hỏi và câu mẫu. Nói lại theo cách của bạn rồi thử câu hỏi bài tập.")),
+      item(t("这句不对", "Report a line", "Báo lỗi một câu"),
+        t("点句子旁的标记，选哪里有问题。关掉可继续练，教练会在待改清单里看到。", "Flag a line and choose what seems wrong. Close to continue. The coach will find it in Reports.", "Bấm nút báo lỗi bên câu và chọn chỗ chưa đúng. Đóng để luyện tiếp. Người hướng dẫn sẽ thấy trong danh sách lỗi."), "member"),
+    ],
+  },
+  {
+    title: t("课堂与黑板", "Class and blackboard", "Lớp học và bảng"),
+    items: [
+      item(t("试带 1 分钟", "1-min practice", "Dạy thử 1 phút"),
+        t("「今晚」进入试带。点四个步骤练热身、写板书、记错句和留反馈，退出就清空练习。", "Use practice on Tonight to try all four steps, the board, corrections and feedback. The demo resets when closed.", "Dạy thử ở Tối nay để thử bốn bước, viết bảng, ghi lỗi và nhận xét. Đóng lại sẽ xóa nội dung thử."), "coach"),
+      item(t("先预习、换话题、开聊与继续", "Preview, switch, start or resume", "Xem trước, đổi bài, bắt đầu hoặc tiếp tục"),
+        t("预习后可在话题页另选一课。接通视频，共享这个标签页，点「开聊」正式开始。中途回来点「继续」。", "Preview or pick a different topic. Start a video call, share this tab and choose Start to open a real lesson. Resume returns to it.", "Xem trước hoặc chọn bài khác. Gọi video, chia sẻ thẻ này rồi bấm Bắt đầu để mở lớp thật. Bấm Tiếp tục để trở lại."), "coach"),
+      item(t("热身复习、开聊、纠错、收工", "Review, talk, correct, wrap up", "Ôn tập, trò chuyện, sửa câu, kết thúc"),
+        t("点步骤来回切换。开聊时用「上一个」「下一个问题」换题，没话说就展开追问。", "Tap any step to move around. Use Previous and Next to change prompts. Open follow-up questions if you run out of things to say.", "Bấm từng bước để chuyển phần. Dùng Câu trước và Câu tiếp theo để đổi câu hỏi. Mở câu hỏi gợi ý khi bí ý."), "member"),
+      item(t("带课提示与勾选目标句", "Tips and phrase ticks", "Gợi ý và đánh dấu câu mẫu"),
+        t("手机点「带课提示」。听到学员自然用上目标句，就勾上它，误勾再点一次。", "Open Tips on your phone. Tick phrases you hear the learner use naturally. Tap again to untick.", "Trên điện thoại, mở Gợi ý. Đánh dấu khi học viên dùng câu mẫu tự nhiên. Bấm lần nữa để bỏ chọn."), "coach"),
+      item(t("课堂黑板与放大", "Blackboard and Expand", "Bảng và Phóng to"),
+        t("上课时看教练写的句子。点「放大」看大字，点 × 返回。收工后从复习页按日期找板书。", "Read the coach’s notes during class. Expand for larger type and close with ×. Find past boards by date under Review.", "Xem câu người hướng dẫn ghi trong lớp. Phóng to để đọc chữ lớn, bấm × để quay lại. Sau buổi học, tìm bảng theo ngày ở Ôn tập."), "member"),
+      item(t("写板书与重试保存", "Write and retry saving", "Ghi bảng và thử lưu lại"),
+        t("直接输入，等提示保存成功。断网后重试保存。如果别的页面也写了内容，先对照再选用哪一份。", "Type on the board and check that it saved. Retry after reconnecting. If another tab made changes, compare before choosing a version.", "Gõ trực tiếp và xem thông báo đã lưu. Thử lưu lại khi có mạng. Nếu thẻ khác cũng sửa, hãy so sánh trước khi chọn bản cần giữ."), "coach"),
+      item(t("记错句与又犯了", "Corrections and repeat mistakes", "Ghi lỗi và lỗi lặp lại"),
+        t("课堂里点「记错句」。填原话、地道说法和类型，再点「记下来」。若出现相近的旧句，确认相同可选「又犯了」。", "Open Note in class. Enter the original, a correction and its type, then save. For the same mistake as an earlier note, mark it as repeated.", "Trong lớp, bấm Ghi lỗi. Nhập câu gốc, cách nói tự nhiên và loại lỗi rồi lưu. Nếu trùng câu cũ, chọn lỗi lặp lại."), "coach"),
+      item(t("三遍复述", "Retell three times", "Kể lại ba lần"),
+        t("纠错后按提示讲三遍，逐次缩短。可暂停、继续、重来或进入下一遍。这里是计时器，不录音。", "Retell the story in three shorter rounds. Pause, resume, restart or go to the next round. The timer doesn’t record you.", "Kể lại câu chuyện ba lần, mỗi lần ngắn hơn. Có thể tạm dừng, tiếp tục, làm lại hoặc sang lượt sau. Đồng hồ không ghi âm."), "member"),
+      item(t("反馈、听感与收工", "Feedback and wrap-up", "Nhận xét và kết thúc"),
+        t("写一个进步和下次要练的地方。听感可跳过，最多挑三句明天复习。确认板书存好，再点「收工，看星星」。", "Write one win and a next step. The fluency rating is optional. Pick up to three phrases for tomorrow. Check the board saved, then finish.", "Ghi một điểm tiến bộ và một điều cần luyện. Đánh giá là tùy chọn. Chọn tối đa ba câu để ôn ngày mai. Kiểm tra bảng đã lưu rồi kết thúc."), "coach"),
+      item(t("星星、跳过和重看", "Stars, Skip and Replay", "Sao, Bỏ qua và Xem lại"),
+        t("收工后看本课星星，点跳过或重看只影响动画。反馈、板书和作业在下面。", "See your stars after class. Skip and Replay affect only the animation. Scroll down for feedback, notes and homework.", "Xem sao sau giờ học. Bỏ qua và Xem lại chỉ thay đổi hoạt ảnh. Cuộn xuống để xem nhận xét, bảng và bài tập."), "member"),
+    ],
+  },
+  {
+    title: t("复习、例句和 AI", "Review, examples and AI", "Ôn tập, ví dụ và AI"),
+    items: [
+      item(t("错句本与看答案", "Review and Show answer", "Ôn tập và Xem đáp án"),
+        t("从顶部「复习」或教练的「错句本」进入。先看原话或译文，自己用中文说一次，再看答案。", "Open Review in the top menu. Read the prompt or translation. Say it in Chinese before checking the answer.", "Vào Ôn tập ở thanh trên cùng. Đọc câu gốc hoặc bản dịch. Tự nói bằng tiếng Trung rồi mới xem đáp án."), "member"),
+      item(t("评分与撤销", "Rate and undo", "Đánh giá và hoàn tác"),
+        t("没想起来就明天再练，提示后说对就过几天再练，脱口而出就升级。误点时立刻撤销刚才的评分。", "Forgot brings it back tomorrow. With help means a few days. Easy moves it up a level. Undo the last rating if you tapped by mistake.", "Quên thì ôn lại ngày mai. Cần gợi ý thì ôn lại sau vài ngày. Nói ngay thì lên bậc. Bấm nhầm có thể hoàn tác ngay."), "member"),
+      item(t("课堂黑板与回顾", "Find a board", "Tìm lại bảng"),
+        t("复习卡下方按日期列出有板书的课。点日期看板书，点「更早的板书」继续找。也可从「成长」进一堂课。", "Below the review cards, select a lesson by date. More shows older boards. You can also open the lesson from Progress.", "Dưới thẻ ôn tập, bấm ngày để xem lại bảng. Xem thêm để tìm buổi cũ hơn. Cũng có thể mở buổi học từ Tiến bộ."), "member"),
+      item(t("练例句与换一句", "Practise with examples", "Luyện câu ví dụ"),
+        t("从板书、反馈或错句打开例句。选一句，先自己说，再看例句。换一句或换个听众继续练。", "Open examples from the board, feedback or a correction. Choose a line, try it and reveal the example. Switch the line or the listener.", "Mở ví dụ từ bảng, nhận xét hoặc câu đã sửa. Chọn một câu, tự nói rồi xem ví dụ. Đổi câu hoặc đổi người nghe để luyện tiếp."), "learner"),
+      item(t("问 AI 与确认发送", "Ask AI and Send", "Hỏi AI và Gửi"),
+        t("在例句旁点「问 AI」。选原句或例句，去掉私人信息，可加一个问题。确认发送才会发给 OpenAI。可再问或关闭继续练。", "Next to an example, select Ask AI. Pick the original or example, remove private details and optionally ask a question. Only Send shares it with OpenAI. Ask again or return to practice.", "Bấm Hỏi AI bên cạnh ví dụ. Chọn câu gốc hoặc ví dụ, bỏ thông tin riêng, thêm câu hỏi nếu muốn. Chỉ khi bấm Gửi mới chuyển cho OpenAI. Hỏi tiếp hoặc quay lại luyện."), "learner"),
+      item(t("五分钟小练", "Five-minute drill", "Luyện năm phút"),
+        t("复习页出现小练时，点开始，先补空再对照改法。可暂停、继续或收起。", "When a drill is available in Review, start it, fill the gaps, then check. Pause, resume or close it anytime.", "Khi có bài luyện ngắn ở Ôn tập, bấm Bắt đầu, điền chỗ trống rồi xem cách sửa. Có thể tạm dừng, tiếp tục hoặc đóng."), "member"),
+      item(t("全部、搜索与筛选", "Browse, search and filter", "Xem, tìm kiếm và lọc"),
+        t("在复习页往下翻，展开到期句，点更多看旧句。记录多了可按类型筛选，搜原话、改法或说明。清空可恢复列表。", "Scroll down in Review, show due notes and load older ones. With more notes you can filter by type or search original wording, corrections and explanations. Clear resets the list.", "Cuộn xuống ở Ôn tập, mở câu đến hạn và xem câu cũ. Khi có nhiều câu, lọc theo loại hoặc tìm câu gốc, cách sửa hay giải thích. Xóa từ tìm để xem lại danh sách."), "member"),
+      item(t("记一句新的、修改和删除", "Add, edit and delete notes", "Thêm, sửa và xóa câu"),
+        t("错句本底部可以新增。错句卡上点修改，再保存或取消。删除会清掉文字，有示范音需先处理录音。", "Add at the bottom of Review. Edit a card, then save or cancel. Deleting clears the text. Remove its model audio first if there is one.", "Thêm câu ở cuối Ôn tập. Sửa trên thẻ rồi lưu hoặc hủy. Xóa sẽ mất nội dung. Nếu có bản thu mẫu, cần xóa bản thu trước."), "coach"),
+    ],
+  },
+  {
+    title: t("录音、作业与成长", "Recording, homework and progress", "Ghi âm, bài tập và tiến bộ"),
+    items: [
+      item(t("睡前作业与示范音", "Voice homework and models", "Bài tập thu âm và giọng mẫu"),
+        t("从「成长」打开上过的课，学员可录 30 秒作业。教练可在目标句和错句旁录示范。有录音就能播放。", "Open a past lesson in Progress. Learners can record 30 seconds of homework. Coaches can record model readings beside phrases and corrections. Press Play to listen.", "Vào Tiến bộ và mở buổi đã học. Học viên có thể thu bài 30 giây. Người hướng dẫn thu mẫu bên câu mẫu và câu đã sửa. Bấm Phát để nghe."), "member"),
+      item(t("录音、同意、停止与试听", "Record, allow, stop and preview", "Ghi âm, đồng ý, dừng và nghe thử"),
+        t("点录音，首次使用要同意并允许麦克风。说完点停止，试听后再保存。取消或放弃试听不会上传。", "Press Record and allow the microphone the first time. Stop, listen to the preview and then save. Cancel or Discard does not upload the audio.", "Bấm Ghi âm, lần đầu cần đồng ý và cho phép micrô. Bấm Dừng, nghe thử rồi mới lưu. Hủy hoặc bỏ bản nháp sẽ không tải lên."), "member"),
+      item(t("保存、重录与删除录音", "Save, redo or delete audio", "Lưu, thu lại hoặc xóa bản ghi"),
+        t("保存后两个人都能听。重新录好并保存才会替换旧录音。只能删自己录的，删除前先确认，往月不能补录。", "Both people can listen after you save. A new take replaces the old one only when saved. You can delete your own recordings after confirmation. Past months cannot be recorded again.", "Lưu xong cả hai người đều nghe được. Bản mới chỉ thay bản cũ khi lưu. Bạn chỉ được xóa bản của mình sau khi xác nhận. Không thu bù tháng trước được."), "member"),
+      item(t("每月两分钟", "Two minutes a month", "Hai phút mỗi tháng"),
+        t("成长页每月用同一题录一遍，选以前的月份，对比两次说法。", "Record the same prompt each month under Progress. Choose a past month and compare the two recordings.", "Mỗi tháng thu cùng một đề ở Tiến bộ. Chọn một tháng trước và so sánh hai bản thu."), "member"),
+      item(t("图表、徽章与聊过的每一晚", "Charts, badges and past lessons", "Biểu đồ, huy hiệu và các buổi đã học"),
+        t("成长页可看图表，点「看表格」读具体数字。徽章旁有条件和进度。下方点日期看回顾、板书和作业。", "In Progress, switch from charts to tables for exact figures. Check each badge’s requirements. Choose a past lesson by date for notes and homework.", "Trong Tiến bộ, mở bảng số liệu để xem con số cụ thể. Xem điều kiện nhận từng huy hiệu. Chọn ngày ở dưới để xem lại bài, bảng và bài tập."), "member"),
+      item(t("一周小结", "Weekly card", "Tổng kết tuần"),
+        t("展开一周小结，选一周。截图前可以换一句，先检查分享画面有没有私人信息。", "Open the weekly card and select a week. Choose a phrase and check for private details before sharing a screenshot.", "Mở tổng kết tuần rồi chọn tuần. Có thể đổi câu và kiểm tra thông tin riêng trước khi chia sẻ ảnh chụp màn hình."), "member"),
+    ],
+  },
+  {
+    title: t("教练管理", "Coach tools", "Công cụ cho người hướng dẫn"),
+    items: [
+      item(t("校对与待改清单", "Proofreading and reports", "Kiểm tra và danh sách lỗi"),
+        t("从话题页进待改。核对话题或修改错句后点「已改好」。复制清单时不带私人错句。聊过且无待改项，才能确认校对。", "Open Reports in Topics. Check the lesson or edit the correction, then mark it resolved. Copy omits personal notes. Confirm a lesson after teaching it and resolving reports.", "Vào danh sách lỗi ở Chủ đề. Kiểm tra bài hoặc sửa câu rồi đánh dấu đã sửa. Sao chép không kèm câu riêng. Xác nhận sau khi đã học và xử lý hết lỗi."), "coach"),
+      item(t("修改记录与误开场次", "Correct a lesson record", "Sửa thông tin buổi học"),
+        t("从成长打开回顾，点「修改这场记录」，核对后保存或取消。只有误开的课才考虑删除，先读清影响，拿不准就保留。", "Open a past lesson in Progress to edit it. Save or cancel. Only consider deleting a lesson opened by mistake. Read what will change and keep it if unsure.", "Từ Tiến bộ, mở buổi cũ để sửa rồi lưu hoặc hủy. Chỉ cân nhắc xóa buổi mở nhầm. Đọc kỹ ảnh hưởng và giữ lại nếu chưa chắc."), "coach"),
+      item(t("下载记录与备份状态", "Export and backup status", "Tải dữ liệu và trạng thái sao lưu"),
+        t("成长页查看备份状态。「下载全部记录」包含双方记录和录音目录，请只存到私人设备。", "Check backup status in Progress. The JSON export includes both people’s records and a list of recordings. Store it on a private device.", "Kiểm tra sao lưu ở Tiến bộ. Tệp JSON chứa dữ liệu của cả hai và danh sách bản thu. Chỉ lưu trên thiết bị riêng."), "coach"),
+      item(t("最近更新与刷新", "Updates and Reload", "Cập nhật và Tải lại"),
+        t("点「最近更新」看功能和入口。顶部提示有新版时，先确认板书保存，再在合适的时候刷新。", "Updates links to new features. When a new version is ready, make sure your board is saved before reloading.", "Mục Cập nhật có liên kết đến tính năng mới. Khi có phiên bản mới, hãy kiểm tra bảng đã lưu rồi tải lại lúc thuận tiện."), "coach"),
+    ],
+  },
+];
+
+function plain(value: string) {
+  return value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("đ", "d").trim();
+}
+
+/** 同时查三种文字。能用中文按钮原文检索，读越南语说明。 */
+export function lookup(role: Audience, value = "") {
+  const query = plain(value);
+  const contains = (line: Line) => Object.values(line).some((s: string) => plain(s).includes(query));
+  return sections.map(({ title, items }) => ({
+    title,
+    items: items.filter(({ who, name, how }) => {
+      if (who && !(who === "member" ? role !== "guest" : who === role)) return false;
+      return !query || contains(title) || contains(name) || contains(how);
+    }),
+  })).filter((section) => section.items.length > 0);
+}

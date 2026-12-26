@@ -8,6 +8,13 @@ export default defineConfig({
   reporter: "line",
   use: {
     baseURL,
+    // 课堂回归使用已手动关掉提醒的回访用户。新访客、自动弹窗与重新启用见 guide.spec.ts。
+    storageState: {
+      cookies: [],
+      origins: [{ origin: baseURL, localStorage: ["guest", "learner", "coach"].map((role) => ({
+        name: "guide:skip:" + role, value: "1",
+      })) }],
+    },
     browserName: process.env.VOICE_WEBKIT ? "webkit" : "chromium",
     reducedMotion: process.env.REDUCED_MOTION ? "reduce" : "no-preference",
     launchOptions: { executablePath: process.env.VOICE_WEBKIT ? process.env.WEBKIT_PATH : process.env.CHROMIUM_PATH },

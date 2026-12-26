@@ -1,0 +1,164 @@
+import type { Line } from "../../content/types.ts";
+import { type Audience, words as t } from "./lang.ts";
+
+const nav = ".site-header nav";
+const topics = "/topics";
+const sample = "/topics/how-was-today";
+const notes = "/mistakes";
+const growth = "/growth";
+
+export interface Step {
+  path: string;
+  target: string;
+  title: Line;
+  detail: Line;
+  /** 只让用户操作站内浏览链接、看图和虚构的试带课堂。 */
+  try?: { label: Line; opens: "page" | "dialog" };
+  demo?: boolean;
+}
+const link = (label: Line) => ({ label, opens: "page" as const });
+const popup = (label: Line) => ({ label, opens: "dialog" as const });
+
+export function tour(role: Audience, entry: string, landing: boolean, protectInput: boolean): Step[] {
+  const steps: Step[] = [];
+  let path = entry;
+  function add(target: string, title: Line, detail: Line, action?: Step["try"]) {
+    steps.push({ path, target, title, detail, try: action });
+  }
+
+  if (landing) {
+    add(".welcome-languages", t("先选界面语言", "Choose your language", "Chọn ngôn ngữ"),
+      t("右上角切换整个首页，一次只显示一种语言。也可以在这个小窗顶部切换。",
+        "This switch changes the whole sign-in page. You can also choose a language at the top of this card.",
+        "Góc trên bên phải đổi ngôn ngữ của cả trang đăng nhập. Bạn cũng có thể đổi ở đầu khung này."));
+    add(".login", t("从这里进入课堂", "Sign in here", "Vào lớp ở đây"),
+      t("先接通视频通话，再输入自己的口令。学员和教练会看到不同的首页。指引不会代你登录。",
+        "Join your video call, then enter your own passcode. Learners and coaches have different home pages. This tour won’t sign you in.",
+        "Vào cuộc gọi video rồi nhập mật khẩu của bạn. Học viên và người hướng dẫn có trang riêng. Phần này sẽ không đăng nhập giúp bạn."));
+    if (protectInput) {
+      add(".browse-link", t("口令还留在原处", "Your input is still here", "Mật khẩu vẫn còn ở đây"),
+        t("下次也可以先点这里，免登录看图练习。这次留在本页，关掉指引就能接着登录。",
+          "This link lets you try a picture lesson as a guest. We’ll stay here so you can finish signing in.",
+          "Liên kết này cho phép luyện nói theo tranh khi chưa đăng nhập. Hãy đóng hướng dẫn để tiếp tục đăng nhập."));
+      return steps;
+    }
+    add(".browse-link", t("先看看学什么", "Try a lesson first", "Xem thử một bài"),
+      t("点亮起来的入口，不用口令就能逛话题、看短片、练口语。", "Tap the highlighted link to explore topics and clips without a passcode.",
+        "Bấm vào vùng sáng để xem chủ đề, xem phim ngắn và luyện nói mà không cần mật khẩu."), link(t("看话题", "Browse topics", "Xem chủ đề")));
+    path = topics;
+  } else {
+    add(nav, t("先认顶部菜单", "Find your way around", "Làm quen với thanh trên cùng"),
+      role === "guest" ? t("点左上角图标回登录页。点「话题」挑图练口语。", "The icon at the top left takes you to sign-in. Topics opens the picture lessons.", "Bấm biểu tượng góc trên bên trái để đăng nhập. Mục Chủ đề giúp bạn chọn tranh luyện nói.")
+        : role === "learner" ? t("「今晚」上课，「话题」学新课，「复习」看板书和错句，「成长」找过去的课。",
+          "Tonight is for class. Topics has new lessons. Review holds notes and corrections. Progress has past lessons.",
+          "Tối nay để vào lớp. Chủ đề để học bài mới. Ôn tập có bảng và câu đã sửa. Tiến bộ lưu các buổi đã học.")
+          : t("「今晚」备课和开聊，「话题」选课，「错句本」复习，「成长」看记录。「最近更新」介绍新功能。",
+            "Prepare on Tonight, pick a lesson in Topics, practise in Review and see past lessons in Progress. Updates explains new features.",
+            "Soạn bài ở Tối nay, chọn bài ở Chủ đề, ôn câu ở Ôn tập, xem lại buổi học ở Tiến bộ. Cập nhật giới thiệu tính năng mới."));
+    add(".site-header .toggles", t("想看哪种提示？", "Choose your hints", "Chọn gợi ý bạn cần"),
+      t("拼音、英文 EN、越南语 VI 可以分别开关。只看越南语译文，就关掉 EN，保留 VI。",
+        "Pinyin, EN and VI work independently. For Vietnamese translations only, turn off EN and leave VI on.",
+        "Phiên âm, EN và VI bật tắt riêng được. Nếu chỉ muốn xem bản dịch tiếng Việt, hãy tắt EN và giữ VI."));
+  }
+
+  if (path === "/" && role === "coach") {
+    add("#prep-heading", t("先看备课卡", "Start with lesson prep", "Xem thẻ soạn bài"),
+      t("上课前看一眼要复习的句子、上次的反馈和今天的开场问题。刚开始用时这里有第一堂课的带法。",
+        "Check what’s due, the last comment and an opening question. New here? Your first lesson has a starter plan.",
+        "Xem câu cần ôn, nhận xét lần trước và câu hỏi mở đầu. Nếu mới dùng, ở đây có gợi ý cho buổi đầu tiên."));
+    add(".cover-actions", t("接通视频，再开聊", "Call first, then start", "Gọi video rồi bắt đầu"),
+      t("「预习」先看内容。「开聊」会正式开课，已有课堂就点「继续」。共享这个标签页，学生也能看见黑板。",
+        "Preview shows the material. Start opens a real lesson. Resume returns to one in progress. Share this tab to show the board.",
+        "Xem trước để đọc bài. Bắt đầu sẽ mở lớp thật. Tiếp tục để vào lớp đang học. Chia sẻ thẻ này để học viên thấy bảng."));
+    add("#coach-practice", t("试一次带课", "Give teaching a try", "Thử hướng dẫn một buổi"),
+      t("点亮起的「试带 1 分钟」。在第 2 步开聊，试着在黑板写一句。试带不会保存，点 × 后继续指引。",
+        "Open the practice lesson. In step 2, Talk, try writing on the board. Nothing is saved. Close with × to continue here.",
+        "Mở phần dạy thử. Ở bước 2, Trò chuyện, hãy thử viết lên bảng. Bài thử không lưu. Bấm × để tiếp tục."), popup(t("去试带", "Try teaching", "Dạy thử")));
+    add(nav + ' a[href="/mistakes"]', t("课后回到错句本", "Review after class", "Ôn tập sau buổi học"),
+      t("学员可以在这里读板书、看例句和复习。你也可以检查错句、补上改法或录一遍示范。",
+        "Learners find boards, examples and corrections here. You can edit a correction or record a model reading.",
+        "Học viên xem lại bảng, câu ví dụ và câu đã sửa ở đây. Bạn có thể sửa câu hoặc thu âm mẫu."));
+  } else if (path === "/" && role === "learner") {
+    add(".join-lesson, .tonight-topic .cover-actions", t("上课点哪里？", "Join or prepare", "Vào lớp ở đâu?"),
+      t("正在上课时，点「进入课堂」。还没开始时，可以先预习今天的问题和目标句。",
+        "When class is live, choose Join lesson. Before that, preview today’s questions and phrases.",
+        "Khi lớp đang học, bấm Vào lớp. Trước giờ học, bạn có thể xem trước câu hỏi và câu mẫu hôm nay."));
+    add('.study-paths a[href="/topics"]', t("蓝色入口学新课", "Blue opens lessons", "Ô xanh dương để học bài"),
+      t("点亮起来的「学习」，去看图挑话题。旁边绿色的「复习」留给下课后。",
+        "Tap the highlighted Learn button to pick a picture. Green opens Review after class.",
+        "Bấm vào ô Học theo tranh đang sáng để chọn chủ đề. Ô xanh lá bên cạnh dùng để ôn sau buổi học."), link(t("去学习", "Learn", "Học bài")));
+    path = topics;
+  }
+
+  if (path === topics) {
+    add(".map-title", t("选图、看短片、学表达", "Pictures, clips and phrases", "Tranh, phim và cách nói"),
+      t("点「短片接话」练下一句，点「地道说法」学口语。下面按楼层分主题，每扇窗都是一课。",
+        "Use clips to practise the next line, or Expressions for everyday phrases. Each floor has a theme. Each window is a lesson.",
+        "Xem phim để tập nói tiếp hoặc mở Cách nói tự nhiên để học khẩu ngữ. Mỗi tầng có một chủ đề, mỗi cửa sổ là một bài."));
+    add('.building a[href="' + sample + '"]', t("点这张图预习", "Open this picture", "Bấm vào tranh để xem bài"),
+      t("先试聊聊今天过得怎么样。预习随时能看，不会开课，也不记分。", "Try talking about your day. Previewing won’t start a class or change a score.",
+        "Thử kể về ngày hôm nay. Xem trước không mở lớp hay tính điểm."), link(t("看这一课", "Preview", "Xem bài")));
+    path = sample;
+  }
+  if (path.startsWith(topics + "/")) {
+    add("#picture-talk", t("让图里的细节开口", "Talk about a detail", "Nói về một chi tiết"),
+      t("点图放大，再点图里的数字。自己先说一句，再看示例。点 × 回来继续。",
+        "Open the picture, tap a number and try a sentence before checking the example. Close with × to continue.",
+        "Mở tranh, bấm vào một số rồi tự nói trước khi xem câu mẫu. Bấm × để tiếp tục."), popup(t("看图说话", "Open picture", "Mở tranh")));
+    if (role !== "guest") {
+      add(nav + ' a[href="/mistakes"]', t("课后点这里", "After class, open Review", "Sau giờ học, vào Ôn tập"),
+        t("点顶部的复习入口，试试怎么把一句话说得更自然。", "Tap Review in the top menu and try rephrasing a sentence.",
+          "Bấm Ôn tập ở thanh trên cùng rồi thử nói lại một câu tự nhiên hơn."), link(t("去复习", "Review", "Ôn tập")));
+      path = notes;
+    } else {
+      add(".site-header .wordmark", t("从这里回登录页", "Return to sign-in", "Quay lại trang đăng nhập"),
+        t("点左上角的图标，输入口令后就能回看课堂、复习和收听自己的录音。", "Tap the icon at the top left. After signing in you can review lessons and listen to your recordings.",
+          "Bấm biểu tượng góc trên bên trái. Sau khi đăng nhập, bạn có thể ôn bài và nghe bản thu của mình."), link(t("回到首页", "Home", "Trang chủ")));
+      path = "/";
+    }
+  }
+  if (path === notes) {
+    steps.push({
+      path, target: ".notebook-cover", demo: true,
+      title: t("试一张复习卡", "Try a practice card", "Thử một thẻ ôn tập"),
+      detail: t("试着改小窗里的句子，再翻答案。示例不记分。", "Try the sentence in this box, then check the answer. This example isn’t scored.", "Thử sửa câu trong khung này rồi xem đáp án. Ví dụ này không tính điểm."),
+    });
+    add(".board-history h2, #all-notes", t("找板书、例句和反馈", "Find boards and examples", "Tìm bảng và câu ví dụ"),
+      t("有板书的课按日期列在这里。打开回顾，点一句看例句。学员想问 AI 时，选一句，确认后才发送。",
+        "Lessons with boards appear here by date. Open one to find examples. Learners can ask AI about a line only after confirming.",
+        "Buổi có ghi bảng được xếp theo ngày. Mở lại để xem ví dụ. Học viên chọn một câu để hỏi AI rồi xác nhận thì mới gửi."));
+    if (entry !== notes) {
+      add(nav + ' a[href="/growth"]', t("去看以前的自己", "See your progress", "Xem mình đã tiến bộ ra sao"),
+        t("点「成长」找以前的课、星星和每月录音。", "Open Progress for past lessons, stars and monthly recordings.", "Bấm Tiến bộ để xem buổi học cũ, sao và bản thu hằng tháng."),
+        link(t("看成长", "Progress", "Tiến bộ")));
+      path = growth;
+    }
+  }
+  if (path === growth) {
+    add("#lesson-history", t("按日期回看课堂", "Revisit a lesson", "Xem lại buổi học"),
+      t("在这里选一晚看反馈和作业。往上还有每月录音，可以对比自己前后的发音。",
+        "Choose a date to find feedback and homework. Above this list, compare your monthly recordings.",
+        "Chọn một buổi để xem nhận xét và bài tập. Ở phía trên, hãy so sánh giọng nói qua các tháng."));
+  }
+  if (path.startsWith("/session/")) {
+    add("#lesson, #night-result, main .empty", t("课堂的四个步骤", "Four steps in class", "Bốn bước trong lớp"),
+      t("复习、开聊、纠错、收工。聊到哪一步就点哪一步。已经结束的课，可以重看星星和教练的反馈。",
+        "Review, talk, correct and wrap up. Choose a step as you go. After class, revisit your stars and feedback.",
+        "Ôn tập, trò chuyện, sửa câu và kết thúc. Bấm vào bước đang học. Sau buổi học, xem lại sao và nhận xét."));
+    add(".board-bar, .lesson-cue, .live-head, .recap h2, main .empty", t("课堂黑板", "The blackboard", "Bảng trong lớp"),
+      t("教练写下临时想到的句子，学员自动看到。点「放大」看大字。下课后，在「复习」按日期找板书。",
+        "The coach can jot down a sentence and the learner sees it. Enlarge it for sharing. Find saved boards under Review by date.",
+        "Người hướng dẫn viết câu lên bảng, học viên sẽ thấy ngay. Có thể phóng to. Sau giờ học, tìm bảng theo ngày ở mục Ôn tập."));
+  }
+  if (path === "/updates" || path === "/corrections") {
+    add("main h1", t("跟进改动", "Follow changes", "Theo dõi thay đổi"),
+      t("最近更新里的链接直接带你去试功能。待改清单集中显示标记过的问题，核对完再处理。",
+        "Updates links to each new feature. Reports collects flagged lines for you to check before resolving.",
+        "Cập nhật có liên kết tới tính năng mới. Danh sách báo lỗi tập hợp các câu cần kiểm tra trước khi xử lý."));
+  }
+  add(".guide-launch", t("随时从这里回来", "Come back any time", "Lúc nào cũng có thể xem lại"),
+    t("忘了一个按钮怎么用？点「新手指引」里的「查找功能」。勾选后不再自动弹出，手动打开仍然有效。",
+      "For help with a button, open Quick tour and choose Find a feature. You can still open it after turning reminders off.",
+      "Quên cách dùng nút nào? Mở Hướng dẫn rồi chọn Tìm chức năng. Dù tắt nhắc nhở bạn vẫn mở lại được."));
+  return steps;
+}

@@ -1,0 +1,163 @@
+/* 导航用灯光黄标出可重开的入口。 */
+.site-header .guide-launch {
+  gap: 0.4rem;
+  flex-shrink: 0;
+  border: 0;
+  background: #ffcc79;
+  color: #172048;
+  font-size: 0.92rem;
+  font-weight: 700;
+  padding: 0.27rem 0.8rem;
+  border-radius: 1rem;
+}
+.guide-launch:hover { background: #ffe0a2; }
+.guide-launch > span:first-child {
+  background: #202949;
+  color: #ffdc8d;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  line-height: 1;
+}
+.guide-launch .ui-label > span { line-height: 1.18; }
+.guide-launch .ui-label > span + span { font-size: 0.8rem; font-weight: 600; }
+@media (min-width: 65.01rem) {
+  .site-header:has(.guide-launch) { column-gap: clamp(0.55rem, 1.35vw, 1.6rem); }
+  .site-header nav:has(> :nth-child(5)) a { padding-inline: 0.52rem; }
+}
+@media (max-width: 42rem) {
+  .site-header .guide-launch { padding: 0.25rem 0.53rem; gap: 0.25rem; font-size: 0.875rem; }
+  .guide-launch .ui-label > span + span { font-size: 0.75rem; }
+}
+@media (max-width: 27rem) {
+  .site-header:not(:has(.welcome-languages)) .wordmark span,
+  .site-header:has(.welcome-languages) .wordmark span:lang(vi) {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .site-header:has(.welcome-languages) { column-gap: 0.42rem; }
+}
+@media (max-width: 23.5rem) {
+  .wordmark span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .site-header .guide-launch > span:first-child { display: none; }
+  .site-header .guide-launch { padding-inline: 0.4rem; }
+}
+@media (max-width: 31rem) {
+  .site-header:has(.toggles:not(.welcome-languages)) nav:has(> :only-child) { order: 1; flex-basis: 100%; justify-content: center; }
+}
+
+.guide-modal, .walk-card {
+  --rail: clamp(0.85rem, 4vw, 1.6rem);
+  color: var(--ink);
+  border-radius: 1.4rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  box-shadow: 0 18px 65px #050e325c;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.guide-modal {
+  position: fixed;
+  width: min(100% - 1.5rem, 29rem);
+  max-width: none;
+  max-height: calc(100dvh - 1.5rem);
+  margin: auto;
+}
+.guide-modal::backdrop { background: rgb(6 13 38 / 72%); }
+html:has(.guide-modal[open]) { overflow: hidden; }
+.guide-tools button, .site-header .toggles button { touch-action: manipulation; }
+.guide-tools {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  padding: 0.7rem 0.75rem 0.35rem var(--rail);
+  background: var(--surface);
+}
+.guide-tools [role="group"] {
+  display: flex;
+  background: var(--page);
+  border-radius: 0.85rem;
+  padding: 0.18rem;
+  border: 1px solid var(--line);
+}
+.guide-tools [lang] {
+  border: 0;
+  padding: 0.25rem clamp(0.36rem, 2.1vw, 0.85rem);
+  background: transparent;
+  color: var(--soft);
+  font-size: 0.875rem;
+  line-height: 1.25;
+  min-height: 2.15rem;
+  border-radius: 0.7rem;
+}
+.guide-tools [aria-pressed="true"] { color: var(--on-action); background: var(--action); font-weight: 650; }
+.guide-tools .guide-close { border: 0; border-radius: 50%; padding: 0; width: 2.75rem; flex-shrink: 0; }
+.guide-close:hover { background: var(--page); }
+.guide-close .icon { width: 1.5rem; height: 1.5rem; }
+.guide-art {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  gap: 12%;
+  height: 6.4rem;
+  background: linear-gradient(142deg, #273870, #6556a0 65%, #ce7163);
+  color: #ffdb93;
+  border-radius: 1rem;
+  margin: 0.35rem 0 1.25rem;
+  overflow: hidden;
+}
+.guide-art > svg { position: absolute; width: 103%; }
+.guide-art span {
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: 1rem;
+  color: #283b83;
+  background: #fff;
+  box-shadow: 0 5px 16px #131c5144;
+  transform: rotate(-12deg) translateY(5px);
+}
+.guide-art span:nth-of-type(2) { transform: translateY(-0.4rem) scale(1.25); background: #ffce7a; color: #712e18; }
+.guide-art span:last-child { transform: rotate(12deg) translateY(5px); color: #16604e; background: #96efd4; }
+.guide-art .icon { width: 1.65rem; height: 1.65rem; }
+.guide-notice, .guide-welcome { padding-inline: var(--rail); }
+.guide-art + p { font-size: 0.93rem; font-weight: 700; color: var(--sunset); }
+.guide-modal h2, .walk-card h2 { font-size: clamp(1.28rem, 1rem + 1.6vw, 1.58rem); margin: 0.35rem 0 0.6rem; line-height: 1.25; text-wrap: balance; }
+.guide-modal h2:focus { outline: none; }
+.guide-welcome h2 + p { line-height: 1.6; color: var(--soft); }
+.guide-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.25rem; }
+.guide-actions button { flex: 1 0 auto; min-height: 3rem; padding: 0.55rem 0.8rem; max-width: 100%; }
+.guide-reminder { padding: 0.4rem var(--rail) 0.65rem; font-size: 0.91rem; color: var(--soft); }
+.guide-reminder label { display: inline-flex; gap: 0.55rem; align-items: center; min-height: 2.75rem; cursor: pointer; }
+.guide-reminder input { width: 1.12rem; height: 1.12rem; margin: 0; flex-shrink: 0; accent-color: var(--action); cursor: pointer; }
+.guide-reminder small { display: block; color: var(--wrong); }
+@media (max-height: 32rem) {
+  .guide-art { display: none; }
+  .guide-actions { margin-top: 0.6rem; }
+}
+/* 小屏避免在第一帧给全屏遮罩和三个图标同时建动画层。 */
+@media (max-width: 42rem) {
+  .guide-modal { box-shadow: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guide-modal[open] { animation: guide-dim var(--press) var(--ease-out); }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 42.01rem) {
+  .guide-modal[open]::backdrop { animation: guide-dim var(--press) ease-out; }
+  .guide-art span { animation: guide-in 430ms var(--ease-pop) both; }
+  .guide-art span:nth-of-type(2) { animation-delay: 85ms; }
+  .guide-art span:last-child { animation-delay: 165ms; }
+}
+@keyframes guide-in { from { opacity: 0; translate: 0 8px; scale: 0.97; } }
+@keyframes guide-dim { from { opacity: 0; } }

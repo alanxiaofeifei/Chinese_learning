@@ -1,0 +1,74 @@
+html:has(.walk) { overflow: hidden; }
+/* 页尾最后一个按钮也能滚动到屏幕上半部。退出时恢复原先的页面长度。 */
+body:has(.walk)::after { content: ""; display: block; height: 80dvh; }
+.walk { position: fixed; inset: 0; z-index: 1000; pointer-events: none; }
+.walk-light {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 0.9rem;
+  box-shadow: 0 0 0 3px #ffcd71, 0 0 21px 5px #ffb3418a, 0 0 0 150vmax rgb(5 9 31 / 78%);
+}
+.walk-light.dimmed {
+  background: rgb(5 9 31 / 78%);
+  box-shadow: 0 0 0 150vmax rgb(5 9 31 / 78%);
+}
+.walk-card {
+  position: absolute;
+  pointer-events: auto;
+  width: min(100% - 24px, 23rem);
+  max-height: min(73dvh, 100dvh - 24px, var(--walk-room, 100dvh));
+  border-radius: 1.15rem;
+  --rail: 1.1rem;
+}
+.walk-card .guide-tools { padding-block: 0.4rem 0.3rem; }
+.walk-card .guide-reminder { padding-block: 0.08rem 0.25rem; }
+.walk-content { padding: 0 var(--rail); }
+.walk-status { display: flex; align-items: center; gap: 1rem; color: var(--sunset); font-weight: 650; font-size: 0.855rem; }
+.walk-status > div { height: 0.27rem; flex: 1; background: var(--line); border-radius: 1rem; overflow: hidden; }
+.walk-status > div span { background: var(--sunset); display: block; height: 100%; border-radius: inherit; }
+.walk-card h2 { font-size: 1.3rem; margin: 0.4rem 0; outline: 0; }
+.walk-instruction p { font-size: 0.975rem; }
+.walk-instruction small { color: var(--soft); }
+.walk-nav { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.85rem; }
+.walk-nav .walk-back { width: 2.75rem; padding: 0; }
+.walk-nav .primary { padding: 0.5rem 0.9rem; max-width: 100%; }
+.walk-nav .link { font-size: 0.9rem; min-height: 2.75rem; }
+.walk-example {
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: var(--paper);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 0.6rem;
+  margin-top: 0.6rem;
+}
+.walk-example div { font-weight: 650; }
+.walk-example button { padding: 0.3rem 0.6rem; font-size: 0.94rem; }
+.walk-example p { font-size: 0.9rem; color: var(--good); }
+@media (max-height: 31rem) {
+  .walk-card { --rail: 0.88rem; max-height: min(70dvh, var(--walk-room, 100dvh)); }
+  .walk-card .guide-tools { padding-block: 0; position: static; }
+  .walk-status { font-size: 0.75rem; }
+  .walk-card h2 { font-size: 1.05rem; }
+  .walk-instruction p { font-size: 0.88rem; }
+  .walk-nav { margin-top: 0.42rem; }
+}
+@media (max-width: 23rem) {
+  .walk-card { --rail: 0.8rem; }
+  .walk-nav .primary { padding-inline: 0.55rem; font-size: 0.91rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .walk-light, .walk-card {
+    transition-property: left, top, width, height;
+    transition-duration: 320ms;
+    transition-timing-function: var(--ease-out);
+  }
+  .walk-status > div span { transition: width 320ms var(--ease-out); }
+  .walk-instruction { animation: guide-in var(--swap) var(--ease-out); }
+}

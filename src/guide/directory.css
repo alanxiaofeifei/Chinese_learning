@@ -1,0 +1,15 @@
+.guide-modal:has(.guide-directory) { width: min(100% - 1.5rem, 36rem); }
+.guide-directory { padding: 0 var(--rail); }
+.guide-directory-head { display: flex; align-items: center; gap: 0.8rem; margin: 0 0 1rem; }
+.guide-directory-head h2 { margin: 0; }
+.guide-directory-head button { padding: 0; width: 2.75rem; }
+.guide-search { display: flex; gap: 0.5rem; }
+.guide-search input { min-width: 0; flex: 1; margin: 0; }
+.guide-results { color: var(--soft); font-size: 0.86rem; margin: 0.65rem 0; }
+.guide-directory details { margin: 0; border-top: 1px solid var(--line); }
+.guide-directory summary { cursor: pointer; padding: 0.82rem 0; font-weight: 650; color: var(--action); }
+.guide-directory dl { display: grid; gap: 1rem; padding: 0.85rem 1rem; border-radius: 1rem; margin: 0 0 1rem; background: var(--page); }
+.guide-directory dt { font-size: 1rem; font-weight: 650; margin-bottom: 0.2rem; }
+.guide-directory dd { color: var(--soft); line-height: 1.6; font-size: 0.95rem; }
+.guide-directory > button { width: 100%; margin-top: 1rem; }
+.guide-directory details + .primary { margin-top: 0.75rem; }

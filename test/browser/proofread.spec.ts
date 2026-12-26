@@ -15,7 +15,7 @@ test("手机学员标记越南语，教练标拼音、复制清单、处理并�
   await expect(page.locator(".topic")).toBeVisible();
   await expect(page.locator(".flag-line")).toHaveCount(0);
   const phone = await browser.newPage({
-    baseURL, viewport: { width: 390, height: 844 }, colorScheme: "dark",
+    baseURL, storageState: test.info().project.use.storageState, viewport: { width: 390, height: 844 }, colorScheme: "dark",
     reducedMotion: test.info().project.use.reducedMotion,
   });
   await login(phone, "learner");
