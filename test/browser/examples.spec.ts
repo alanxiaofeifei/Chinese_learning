@@ -121,3 +121,25 @@ test("多行板书在黑板里滚动，键盘可以直接选到最后一句", as
   await expect(pick).toHaveValue("1");
   expect(writes).toEqual([]);
 });
+
+test("首页显示例句拼音，换一句也不需要下载整本词典或全部教案", async ({ page }) => {
+  const heavy: string[] = [];
+  await page.route(/\/(src\/pinyin\.ts|content\/index\.ts)\b|\/assets\/(pinyin|content)-/, (route) => {
+    heavy.push(route.request().url());
+    return route.abort();
+  });
+  await practice(page);
+  await page.goto("/");
+  const panel = page.locator(".recent-feedback");
+  await panel.scrollIntoViewIfNeeded();
+  const ruby = panel.locator(".sample-body rt");
+  await expect(ruby.first()).toBeVisible();
+  await expect(panel.locator(".sample-body")).toContainText("suàn");
+  await panel.getByRole("button", { name: /换一句/ }).click();
+  await expect(panel.locator(".sample-body")).toContainText("suàn");
+  await page.getByRole("button", { name: "显示拼音" }).click();
+  await expect(ruby).toHaveCount(0);
+  await page.getByRole("button", { name: "显示拼音" }).click();
+  await expect(ruby.first()).toBeVisible();
+  expect(heavy).toEqual([]);
+});

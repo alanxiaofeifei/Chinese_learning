@@ -124,6 +124,30 @@ function variations(text: string): Line[] {
   return [];
 }
 
+/** 构建时走同一套搭配规则，给所有可能出现的例句预先注音。 */
+export function* practiceTexts(topics: readonly Topic[]) {
+  for (const topic of topics) for (const phrase of topic.phrases) yield phrase.zh;
+  for (const [, a, b] of expressions) {
+    yield a.zh;
+    yield b.zh;
+  }
+  for (const where of Object.keys(places)) {
+    for (const what of Object.keys(actions)) {
+      for (const item of variations("在" + where + what)) yield item.zh;
+    }
+  }
+  for (const hour of hours.slice(1)) {
+    for (const when of ["点", "点半"]) {
+      for (const what of Object.keys(times)) {
+        for (const item of variations(hour + when + what)) yield item.zh;
+      }
+    }
+  }
+  for (const goodsName of Object.keys(goods)) {
+    for (const item of variations("两" + goodsName)) yield item.zh;
+  }
+}
+
 function findPair(text: string) {
   const phrase = text.length === 1 ? "“" + text + "”" : text;
   const pair = expressions.find(([cue]) => cue.test(phrase));
@@ -169,7 +193,7 @@ export interface Examples {
 const compact = (text: string) => text.replace(/[\s\p{P}]/gu, "");
 
 /** 先选有针对性的变式。找不到时明确标为同话题或同类，永远不拿原话当示范。 */
-export function practiceFor(sources: Source[], topic?: Topic): Examples | undefined {
+export function practiceFor(sources: Source[], topic?: Pick<Topic, "phrases">): Examples | undefined {
   const source = sources[0];
   if (!source) return;
   const originals = sources.map((s) => compact(s.text)).filter(Boolean);

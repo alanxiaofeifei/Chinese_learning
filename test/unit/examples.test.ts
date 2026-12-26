@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { TOPICS } from "../../content/index.ts";
 import { expressions } from "../../content/reviewExamples.ts";
-import { practiceFor, sentences, sourcesFor, type Practice } from "../../shared/examples.ts";
+import { buildReadings, practicePinyin } from "../../shared/practicePinyin.ts";
+import { practiceTexts, practiceFor, sentences, sourcesFor, type Practice } from "../../shared/examples.ts";
 import { MISTAKE_KINDS, type MistakeKind } from "../../shared/types.ts";
 import { annotate } from "../../src/pinyin.ts";
 
@@ -81,6 +82,16 @@ describe("从教练的改法生成短例句", () => {
     }
     expect(practiceFor([], TOPICS[0])).toBeUndefined();
     expect(sample("  \n")).toBeUndefined();
+  });
+
+  it("所有例句和话题备选的预设拼音逐字等于完整词典，包括多音字和轻声", () => {
+    const texts = new Set(practiceTexts(TOPICS));
+    expect(texts.size).toBeGreaterThan(2000);
+    const table = buildReadings(texts, annotate);
+    expect(Object.keys(table.special).length).toBeLessThan(texts.size);
+    for (const text of texts) {
+      expect(practicePinyin(text, table), text).toEqual(annotate(text));
+    }
   });
 
   it("每组场景例句都有中英越三语和拼音，组内两句不重复", () => {
