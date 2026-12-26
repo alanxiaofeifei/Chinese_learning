@@ -79,9 +79,9 @@ export function Walkthrough({ onClose }: { onClose: () => void }) {
                 <>
                   <label>试写反馈
                     <textarea rows={2} maxLength={300} value={feedback} onChange={(event) => setFeedback(event.target.value)}
-                      placeholder="“总算”用得好。下次把时间放在动作前面。" />
+                      placeholder="下次试试“吃谷”。" />
                   </label>
-                  <p className="muted">试写“我六点下班”。学员复习时还能在例句旁点「问 AI」。试带不调用 AI。</p>
+                  <p className="muted">试写「吃谷」或「我六点下班」，看看学员会看到的例句。学员可以另点「问 AI」。试带不调用 AI。</p>
                   <Examples text={feedback.trim() || "“总算”用得好。"} topicId="how-was-today" />
                 </>
               )}

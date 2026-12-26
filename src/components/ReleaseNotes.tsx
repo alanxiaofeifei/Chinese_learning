@@ -8,7 +8,7 @@ export function ReleaseNotes() {
       <p>头一次带课，可以先在<Link to="/#coach-practice">今晚页试带 1 分钟</Link>。试带不会开课。正式上课接通视频，共享屏幕，再点“开聊”。</p>
       <p>想换个聊法时，打开<Link to="/topics/how-was-today#picture-talk">橘猫图</Link>再点数字，或者选一段<Link to="/topics#short-films">默片</Link>轮流接话。关掉窗口就能接着聊。</p>
       <p>课前先读<Link to="/#prep">今晚的备课卡</Link>，挑一两句常错的说法。十层楼共 50 个话题，生活 30 个，工作 20 个。</p>
-      <p>想猜一句歇后语，去<Link to="/topics#natural-expressions">地道说法</Link>按类别挑。开聊时也可以练本课两张卡。先猜，再看例句，最后换个听众说同一件事。</p>
+      <p>想猜一句歇后语，去<Link to="/topics#natural-expressions">地道说法</Link>按类别挑。开聊时也可以练本课两张卡。先猜，再看例句。黑板上单独写下想练的词，学员回看时就能换个听众再说一遍。</p>
       <p>开聊时勾上自然用到的目标句。遇到以前记过的错句，点“又犯了”。纠错后还有时间，可以把同一件事讲三遍，每次短一点。</p>
       <p>收工前写一句反馈，最多选三句留到明天。<Link to="/mistakes">错句本</Link>每天最多复习 15 句，先自己说，再翻答案听示范。满 30 条错句能做五分钟小练，满 100 条可以搜索。</p>
       <h3>最值得留下的两分钟</h3>
