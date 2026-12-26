@@ -1,7 +1,7 @@
 import { Ui } from "../components/Ui.tsx";
 import { type SubmitEvent, useState } from "react";
 import { Link } from "react-router";
-import { SceneArt } from "../components/SceneArt.tsx";
+import { Intro } from "../intro/Intro.tsx";
 import { Icon } from "../components/Icon.tsx";
 import { TOPICS } from "../previews.ts";
 import { useDisplay } from "../display.tsx";
@@ -49,7 +49,7 @@ export function LandingPage() {
             en={`Browse ${TOPICS.length} topics without signing in`} vi={`Xem ${TOPICS.length} chủ đề không cần đăng nhập`} />
         </Link>
       </div>
-      <div className="welcome-picture"><SceneArt id="conversation" /></div>
+      <Intro lang={language} />
     </section>
   );
 }

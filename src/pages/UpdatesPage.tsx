@@ -4,6 +4,9 @@ import { Link } from "react-router";
 import { changes, latestChange } from "../../content/changelog.ts";
 import { Icon } from "../components/Icon.tsx";
 import { ReleaseNotes } from "../components/ReleaseNotes.tsx";
+import { languages, type Language } from "../display.tsx";
+import { Intro } from "../intro/Intro.tsx";
+import "./preview.css";
 import { KEY } from "../updates.ts";
 
 export function UpdatesPage({ seen, markSeen }: { seen: string | null; markSeen: (id: string) => void }) {
@@ -28,6 +31,7 @@ export function UpdatesPage({ seen, markSeen }: { seen: string | null; markSeen:
             {(firstRead < 0 || i < firstRead) && <span className="fresh">新</span>}
             <h2>{item.title}</h2>
             <p>{item.detail}</p>
+            {item.id === "5.18" && <IntroPreview />}
             {item.id === "5.10" && <BoardGuide />}
             {item.id === "finish-summary" && <ReleaseNotes />}
             <Link to={item.to}><Ui inline zh={item.action} en={item.en} vi={item.vi} /> <span aria-hidden="true">→</span></Link>
@@ -39,6 +43,27 @@ export function UpdatesPage({ seen, markSeen }: { seen: string | null; markSeen:
         ))}
       </ol>
     </article>
+  );
+}
+
+/** 预览的语言只在本页有效，不改变登录页或课堂偏好。 */
+function IntroPreview() {
+  const [open, setOpen] = useState(false);
+  const [language, choose] = useState<Language>("zh");
+  const text = useText();
+  return (
+    <details className="intro-preview" onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary><Ui inline zh="看首页介绍片" en="Watch the intro" vi="Xem video giới thiệu" /></summary>
+      {open && <>
+        <div role="group" aria-label={text("影片语言", "Video language", "Ngôn ngữ video")}>
+          {(Object.keys(languages) as Language[]).map((lang) => (
+            <button type="button" lang={lang} key={lang} aria-pressed={language === lang}
+              onClick={() => choose(lang)}>{languages[lang]}</button>
+          ))}
+        </div>
+        <Intro lang={language} />
+      </>}
+    </details>
   );
 }
 

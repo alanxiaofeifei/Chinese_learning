@@ -28,9 +28,9 @@ export function tour(role: Audience, entry: string, landing: boolean, protectInp
 
   if (landing) {
     add(".welcome-languages", t("先选界面语言", "Choose your language", "Chọn ngôn ngữ"),
-      t("右上角切换整个首页，一次只显示一种语言。也可以在这个小窗顶部切换。",
-        "This switch changes the whole sign-in page. You can also choose a language at the top of this card.",
-        "Góc trên bên phải đổi ngôn ngữ của cả trang đăng nhập. Bạn cũng có thể đổi ở đầu khung này."));
+      t("右上角切换首页语言，介绍片的声音和字幕也跟着换。关掉指引后，点封面就能看。",
+        "This also changes the voice and captions in the intro. Close the tour and tap the cover to watch.",
+        "Đổi ngôn ngữ ở đây để đổi cả giọng đọc và phụ đề. Đóng hướng dẫn rồi bấm ảnh để xem video."));
     add(".login", t("从这里进入课堂", "Sign in here", "Vào lớp ở đây"),
       t("先接通视频通话，再输入自己的口令。学员和教练会看到不同的首页。指引不会代你登录。",
         "Join your video call, then enter your own passcode. Learners and coaches have different home pages. This tour won’t sign you in.",
