@@ -9,6 +9,7 @@ export function Overlay({ label, className, onClose, children }: {
   useLayoutEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
+    dialog.querySelector<HTMLElement>("[data-initial-focus]")?.focus();
     return () => { if (dialog.open) dialog.close(); };
   }, []);
   return (

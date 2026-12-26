@@ -2239,3 +2239,17 @@ dialog .danger {
   padding: 0.25rem 0.5rem;
 }
 .recording-pair .voice-consent { padding: 0; border: 0; }
+
+.board-link { display: inline-block; margin-top: 0.75rem; }
+.board-history ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--gap-s);
+  margin-bottom: var(--gap);
+}
+.board-history a {
+  display: block;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  border-radius: var(--radius);
+}

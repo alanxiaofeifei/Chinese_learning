@@ -57,6 +57,15 @@ test("手机学员复习、不能修改记录，教练走完四步，学员读�
   expect((await phone.request.post(path + "/finish", { data: {} })).status()).toBe(403);
   expect((await phone.request.delete(path)).status()).toBe(403);
 
+  const board = page.locator(".blackboard textarea");
+  const notes = "先说地点，再说动作。\n我在家看电影。";
+  await board.fill(notes);
+  await expect(page.locator(".board-bar")).toContainText("已保存");
+  await expect(phone.locator(".board-reading ruby").first()).toBeVisible();
+  await phone.getByRole("button", { name: "显示拼音" }).click();
+  await expect(phone.locator(".board-reading")).toHaveText(notes);
+  await expect(phone.locator(".blackboard textarea")).toHaveCount(0);
+  await expect(phone.locator(".board-reading")).toHaveAttribute("aria-readonly", "true");
   await review(page);
   await review(page);
   await expect(page.locator(".live-main > .empty")).toBeVisible();
@@ -82,7 +91,10 @@ test("手机学员复习、不能修改记录，教练走完四步，学员读�
   await expect(choices.nth(3)).toBeDisabled();
   await page.reload();
   await expect(page.locator(".takeaways input:checked")).toHaveCount(3);
+  await expect(board).toHaveValue(notes);
   await page.locator("#feedback").fill("例子讲得真清楚。下次注意：先说地点。");
+  const full = notes + "\n换个地方再说一遍。";
+  await board.fill(full);
   await page.getByText("收工，看星星", { exact: true }).click();
   await expect(page.locator(".star-list li.on")).toHaveCount(3);
   await expect(phone.locator(".star-list li.on")).toHaveCount(3);
@@ -96,6 +108,14 @@ test("手机学员复习、不能修改记录，教练走完四步，学员读�
   await expect(phone.locator(".recap")).toContainText("先说地点");
   await expect(phone.locator(".recap")).toContainText("偶尔要猜");
   await expect(phone.locator(".recap textarea, .recap .mistake-actions")).toHaveCount(0);
+  await expect(phone.locator("#board .board-reading")).toHaveText(full);
+  await phone.goto("/");
+  await phone.locator(".board-link").click();
+  await expect(phone.locator("#board")).toBeInViewport();
+  await expect(phone.locator("#board .board-reading")).toHaveText(full);
+  await phone.locator("nav a[href='/mistakes']").click();
+  await phone.locator(".board-history a").first().click();
+  await expect(phone.locator("#board .board-reading")).toHaveText(full);
   await page.getByRole("button", { name: "修改这场记录" }).click();
   await page.locator("#recap-feedback").fill("地点和时间都讲清楚了。");
   await page.getByText("几乎不用猜", { exact: true }).click();
@@ -105,6 +125,7 @@ test("手机学员复习、不能修改记录，教练走完四步，学员读�
   await page.getByRole("button", { name: "修改这场记录" }).click();
   await page.getByRole("button", { name: "删除误开的场次" }).click();
   await expect(page.getByRole("dialog")).toContainText("地道星");
+  await expect(page.getByRole("dialog")).toContainText("课堂板书");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).not.toBeVisible();
   await expect(page.locator(".recap")).toBeVisible();

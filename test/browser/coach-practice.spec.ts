@@ -33,6 +33,7 @@ test("教练在手机试带四步，随时能离开，不开新场，不碰正�
   await expect(trial.getByRole("status")).toContainText("我在家吃饭");
   const next = trial.locator("button.primary");
   await next.click();
+  await trial.locator(".blackboard textarea").fill("试写不入库");
   await trial.getByRole("checkbox").check();
   await expect(trial.getByRole("status")).toContainText("已勾 1 句");
   await next.click();
@@ -52,7 +53,9 @@ test("教练在手机试带四步，随时能离开，不开新场，不碰正�
   await expect(start).toBeFocused();
   expect(await page.evaluate((key) => localStorage.getItem(key), storage)).toBe(draft);
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain("只在试带里");
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain("试写不入库");
   await page.locator(".tonight-topic .primary").click();
+  await expect(page.locator(".blackboard textarea")).toHaveValue("");
   await expect(page.locator("#feedback")).toHaveValue("上次课的示例草稿");
   expect(writes).toEqual([]);
 });

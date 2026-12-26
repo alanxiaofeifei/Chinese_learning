@@ -25,7 +25,16 @@ function upgrade(input) {
     };
   }
   if (input?.format === "chinese-learning-v3" && input.tables) {
-    return { ...input, format: "chinese-learning-v4", tables: { recordings: [], ...input.tables } };
+    input = { ...input, format: "chinese-learning-v4", tables: { recordings: [], ...input.tables } };
+  }
+  if (input?.format === "chinese-learning-v4" && input.tables) {
+    input = {
+      ...input, format: "chinese-learning-v5",
+      tables: {
+        ...input.tables,
+        sessions: input.tables.sessions?.map((s) => ({ board_text: null, board_revision: null, ...s })),
+      },
+    };
   }
   return input;
 }

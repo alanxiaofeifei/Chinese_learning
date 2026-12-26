@@ -14,11 +14,11 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T>(method: string, path: string, body?: unknown): Promise<T> {
+export async function api<T>(method: string, path: string, body?: unknown, options?: Pick<RequestInit, "keepalive" | "signal">): Promise<T> {
   const first = method === "GET" && path === "/state" ? window.firstStateRequest : undefined;
   if (first) delete window.firstStateRequest;
   const res = await (first?.pending ?? fetch(`/api${path}`, {
-    method,
+    method, ...options,
     headers: { "Content-Type": "application/json" },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   })).catch(() => null);

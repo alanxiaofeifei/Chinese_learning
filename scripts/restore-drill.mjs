@@ -13,8 +13,8 @@ export async function restoreDrill(api) {
   const schema = readdirSync("./migrations").filter((n) => n.endsWith(".sql")).sort()
     .map((name) => readFileSync("./migrations/" + name, "utf8")).join("\n");
   const example = schema + `
-INSERT INTO sessions (id,topic_id,held_on,started_at,finished_at,feedback,guess)
-  VALUES ('s','how-was-today','2026-09-01','2026-09-01T11:00:00Z','2026-09-01T11:50:00Z','演示课堂','rare');
+INSERT INTO sessions (id,topic_id,held_on,started_at,finished_at,feedback,guess,board_text,board_revision)
+  VALUES ('s','how-was-today','2026-09-01','2026-09-01T11:00:00Z','2026-09-01T11:50:00Z','演示课堂','rare','总算下班了！',2);
 INSERT INTO mistakes (id,session_id,said,better,kind,created_on,created_at)
   VALUES ('m','s','我吃饭在家。','我在家吃饭。','order','2026-09-01','2026-09-01T11:40:00Z');
 INSERT INTO reviews (id,mistake_id,rating,reviewed_on,rated_by) VALUES ('r','m','good','2026-09-02','learner');

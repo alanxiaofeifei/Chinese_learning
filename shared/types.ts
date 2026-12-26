@@ -17,6 +17,12 @@ export type MistakeKind = keyof typeof MISTAKE_KINDS;
 
 export type Rating = "again" | "hint" | "good";
 
+export const BOARD_LIMIT = 4000;
+export interface Board {
+  text: string;
+  revision: number;
+}
+
 export interface Session {
   id: string;
   topicId: string;
@@ -28,6 +34,9 @@ export interface Session {
   reviewsCleared: boolean;
   feedback: string;
   guess: Guess | null;
+  /** 课堂中带上板书。收工后只标记有无，打开回顾再取正文。 */
+  board?: Board;
+  hasBoard?: boolean;
 }
 
 export interface Mistake {

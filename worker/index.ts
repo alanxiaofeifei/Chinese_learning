@@ -11,7 +11,7 @@ import { undoReview } from "./reviews.ts";
 import { isGuess } from "../shared/observations.ts";
 import { localDate } from "../shared/date.ts";
 import { DAILY_LIMIT, firstReview, isDue, MAX_TAKEAWAYS, nextReview } from "../shared/review.ts";
-import { MISTAKE_KINDS, type MistakeKind, type Rating, type Snapshot } from "../shared/types.ts";
+import { BOARD_LIMIT, type Board, MISTAKE_KINDS, type MistakeKind, type Rating, type Snapshot } from "../shared/types.ts";
 import { type AppEnv, logIn, logOut, requireCoach, requireLogin, roleForPasscode } from "./auth.ts";
 import { findMistake, loadAll } from "./db.ts";
 
@@ -27,7 +27,7 @@ app.get("/health", async (c) => {
   const version = c.env.APP_VERSION;
   try {
     // 同时检查绑定和核心表，绝不取回学习内容。
-    await c.env.DB.prepare("SELECT sessions.id, mistakes.id, reviews.id, recordings.id FROM sessions, mistakes, reviews, recordings LIMIT 0").all();
+    await c.env.DB.prepare("SELECT sessions.id, sessions.board_text, sessions.board_revision, mistakes.id, reviews.id, recordings.id FROM sessions, mistakes, reviews, recordings LIMIT 0").all();
     return c.json({ version, database: true });
   } catch {
     return c.json({ version, database: false }, 503);
@@ -192,9 +192,41 @@ app.post("/sessions", requireCoach, async (c) => {
 
 // 课堂轻量同步。未登录不能看，结束后客户端重新拉取完整回顾。
 app.get("/sessions/:id/live", async (c) => {
-  const row = await c.env.DB.prepare("SELECT phrases_used FROM sessions WHERE id = ? AND finished_at IS NULL")
-    .bind(c.req.param("id")).first<{ phrases_used: string }>();
-  return c.json({ phrasesUsed: row ? JSON.parse(row.phrases_used) as string[] : null });
+  const row = await c.env.DB.prepare("SELECT phrases_used, board_text, board_revision FROM sessions WHERE id = ? AND finished_at IS NULL")
+    .bind(c.req.param("id")).first<{ phrases_used: string; board_text: string | null; board_revision: number | null }>();
+  return c.json({
+    phrasesUsed: row ? JSON.parse(row.phrases_used) as string[] : null,
+    ...(row?.board_revision ? { board: { text: row.board_text ?? "", revision: row.board_revision } } : {}),
+  });
+});
+
+const boardColumns = "coalesce(board_text, '') AS text, coalesce(board_revision, 0) AS revision";
+function readBoard(db: D1Database, id: string) {
+  return db.prepare("SELECT " + boardColumns + " FROM sessions WHERE id = ?").bind(id).first<Board>();
+}
+
+app.get("/sessions/:id/board", async (c) => {
+  const board = await readBoard(c.env.DB, c.req.param("id"));
+  return board ? c.json(board) : c.json({ error: "找不到这场课" }, 404);
+});
+
+app.put("/sessions/:id/board", requireCoach, async (c) => {
+  const { text, revision } = await readBody(c.req);
+  if (typeof text !== "string" || text.length > BOARD_LIMIT || text.includes("\0")) bad("板书格式或长度不对");
+  if (typeof revision !== "number" || !Number.isSafeInteger(revision) || revision < 0) bad("板书版本不对");
+  const value = text.trim() ? text.replace(/\r\n?/g, "\n") : "";
+  const id = c.req.param("id");
+  // 只在当前版本上写。跨标签页乱序不能把新板书覆盖成旧稿。
+  const saved = await c.env.DB.prepare(
+    "UPDATE sessions SET board_text = ?, board_revision = coalesce(board_revision, 0) + 1 " +
+    "WHERE id = ? AND finished_at IS NULL AND coalesce(board_revision, 0) = ? RETURNING " + boardColumns,
+  ).bind(value || null, id, revision).first<Board>();
+  if (saved) return c.json(saved);
+  const latest = await readBoard(c.env.DB, id);
+  if (!latest) return c.json({ error: "找不到这场课" }, 404);
+  // 网络中断后重发已写入的内容，直接回执，不再增加版本。
+  if (latest.text === value && latest.revision > revision) return c.json(latest);
+  return c.json({ error: "板书已变更或课堂已经结束，请核对" }, 409);
 });
 
 app.patch("/sessions/:id", requireCoach, async (c) => {

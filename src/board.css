@@ -1,0 +1,96 @@
+/* 共享标签页里也能读清的粉笔字。底边的两支粉笔只作装饰。 */
+.blackboard {
+  --soft: #c0dfd4;
+  --chalk: #fffdf1;
+  --action: #ffdb89;
+  position: relative;
+  color: var(--chalk);
+  margin-block: 0.8rem 1.25rem;
+  padding: 0.35rem 1rem 0.9rem;
+  border: 1px solid #427c70;
+  border-bottom: 0.38rem solid #be8150;
+  border-radius: var(--radius);
+  background: radial-gradient(ellipse at 60% 0%, #24574c, transparent 95%), #113d37;
+  box-shadow: inset 0 0 0 3px #ffffff0a, 0 2px 0 #74452d;
+}
+.blackboard::after {
+  content: "";
+  position: absolute;
+  right: 3.75rem;
+  bottom: 0;
+  width: 2.25rem;
+  height: 0.3rem;
+  border-radius: 2px;
+  background: #fffef5;
+  box-shadow: 2.5rem 0 #f5ca73;
+}
+.board-bar, .board-bar h2 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.board-bar { margin-bottom: 0.3rem; min-height: 2.75rem; }
+.blackboard .board-bar h2 { font-size: 1rem; margin: 0; color: var(--action); }
+.board-bar .gloss { display: flex; flex-wrap: wrap; column-gap: 0.6rem; }
+.board-bar [role="status"] { font-size: 0.875rem; color: var(--soft); }
+.blackboard button {
+  padding: 0.3rem 0.65rem;
+  color: var(--chalk);
+  background: #ffffff0d;
+  border: 1px solid #a4c9bc;
+  min-height: 2.75rem;
+  font-size: 0.94rem;
+}
+.board-bar button { margin-left: auto; }
+.blackboard button:hover { background: #ffffff20; }
+.blackboard textarea, .board-reading {
+  display: block;
+  margin: 0;
+  padding: 0.1rem 0.3rem;
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  line-height: 1.6;
+  color: var(--chalk);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: auto;
+  scrollbar-color: #9ec8ba transparent;
+}
+.blackboard textarea {
+  border-radius: 0.25rem;
+  border: 0;
+  background: repeating-linear-gradient(transparent 0 calc(1.6em - 1px), #e9fff32b calc(1.6em - 1px) 1.6em) local;
+  caret-color: #ffdc8b;
+  resize: vertical;
+  min-height: 1.95em;
+  field-sizing: content;
+  max-height: min(8em, 48dvh);
+}
+.blackboard textarea::placeholder { font-size: 1.15rem; }
+.live .board-reading { max-height: 11em; }
+.board-warning { padding: 0.65rem 0; font-size: 1rem; }
+.board-warning button { margin: 0.5rem 0.5rem 0 0; }
+.board-compare { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--action); }
+.board-dialog { width: min(96vw, 85rem); background: #123c36; }
+.board-dialog .blackboard { margin: 0; padding: 0.7rem clamp(0.85rem, 3vw, 3rem) 1.5rem; box-shadow: none; }
+.board-dialog .board-bar { margin-right: 3rem; min-height: 3rem; }
+.board-dialog .blackboard :is(textarea, .board-reading) {
+  font-size: clamp(1.8rem, 3.85vw, 3.5rem);
+  height: 70dvh;
+  max-height: none;
+  resize: none;
+}
+.saved-board { margin-top: var(--gap-l); scroll-margin-top: 1rem; }
+@media (max-width: 38rem) {
+  .blackboard { padding-inline: 0.7rem; }
+  .board-bar { column-gap: 0.35rem; }
+  .board-bar [role="status"] { font-size: 0.8rem; }
+  .board-bar:has([role="status"]) button { padding-inline: 0.5rem; }
+  .board-bar:has([role="status"]) h2 .icon { display: none; }
+  .board-bar h2:has(.gloss) { flex: 1; }
+  .board-bar h2 .gloss { flex-basis: 100%; }
+  .blackboard textarea::placeholder { font-size: 1rem; }
+}
+@media (max-width: 21.5rem) {
+  .board-bar [role="status"] { order: 3; flex-basis: 100%; }
+}

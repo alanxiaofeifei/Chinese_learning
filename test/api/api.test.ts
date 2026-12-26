@@ -611,3 +611,66 @@ describe("教练的周备份状态", () => {
     await env.VOICES.delete(WEEKLY_STATUS);
   });
 });
+
+describe("课堂黑板", () => {
+  async function start() {
+    const { id } = await (await call("POST", "/sessions", { topicId: topic.id }, coach)).json<{ id: string }>();
+    return "/sessions/" + id;
+  }
+
+  it("只有教练可写，访客不可读。保留换行和缩进，收工后按需回看", async () => {
+    const base = await start();
+    const path = base + "/board";
+    const input = { text: "下班了！\r\n  我总算到家了。", revision: 0 };
+    const saved = { text: "下班了！\n  我总算到家了。", revision: 1 };
+    expect((await call("GET", path)).status).toBe(401);
+    expect((await call("PUT", path, input)).status).toBe(401);
+    expect((await call("PUT", path, input, learner)).status).toBe(403);
+    expect(await (await call("GET", path, undefined, learner)).json()).toEqual({ text: "", revision: 0 });
+    expect(await (await call("PUT", path, input, coach)).json()).toEqual(saved);
+    expect((await state(coach)).sessions[0]?.board).toEqual(saved);
+    expect((await state(learner)).sessions[0]?.board).toEqual(saved);
+    expect(await (await call("GET", base + "/live", undefined, learner)).json()).toEqual({ phrasesUsed: [], board: saved });
+    expect((await call("POST", base + "/finish", { feedback: "换个场景说一遍。" }, coach)).status).toBe(200);
+    const done = (await state(learner)).sessions[0]!;
+    expect(done.hasBoard).toBe(true);
+    expect(done.board).toBeUndefined();
+    expect((await call("PUT", path, { ...saved, text: "迟到的内容" }, coach)).status).toBe(409);
+    const recap = await call("GET", path, undefined, learner);
+    expect(recap.headers.get("cache-control")).toContain("no-store");
+    expect(await recap.json()).toEqual(saved);
+    expect((await call("PUT", base + "/recap", { feedback: "换个词。", phrasesUsed: [], guess: null }, coach)).status).toBe(200);
+    expect(await (await call("GET", path, undefined, coach)).json()).toEqual(saved);
+    const backup = await (await call("GET", "/export", undefined, coach)).json<{ tables: { sessions: unknown[] } }>();
+    expect(backup.tables.sessions[0]).toMatchObject({ board_text: saved.text, board_revision: 1 });
+    expect(await (await call("GET", await start() + "/board", undefined, coach)).json()).toEqual({ text: "", revision: 0 });
+  });
+
+  it("两页同时编辑仅接受一个版本，断线重试幂等，清空能同步", async () => {
+    const base = await start();
+    const path = base + "/board";
+    const both = await Promise.all(["一杯茶", "两杯水"].map((text) => call("PUT", path, { text, revision: 0 }, coach)));
+    expect(both.map((r) => r.status).sort()).toEqual([200, 409]);
+    const saved = await both.find((r) => r.ok)!.json<{ text: string; revision: number }>();
+    expect(saved.revision).toBe(1);
+    expect(await (await call("PUT", path, { text: saved.text, revision: 0 }, coach)).json()).toEqual(saved);
+    const blank = { text: "", revision: 2 };
+    expect(await (await call("PUT", path, { text: "\n  ", revision: 1 }, coach)).json()).toEqual(blank);
+    expect(await (await call("GET", base + "/live", undefined, learner)).json()).toEqual({ phrasesUsed: [], board: blank });
+    await call("POST", base + "/finish", { feedback: "收工" }, coach);
+    expect((await state(learner)).sessions[0]?.hasBoard).toBeFalsy();
+  });
+
+  it("板书校验长度、版本和类型，错误请求不改变其他字段", async () => {
+    const path = await start() + "/board";
+    const before = await state(learner);
+    for (const data of [
+      { revision: 0 }, { text: null, revision: 0 }, { text: "a\0b", revision: 0 }, { text: "字".repeat(4001), revision: 0 },
+      { text: "饭" }, { text: "饭", revision: "0" }, { text: "饭", revision: -1 }, { text: "饭", revision: 0.5 },
+    ]) expect((await call("PUT", path, data, coach)).status).toBe(400);
+    expect((await call("GET", "/sessions/missing/board", undefined, learner)).status).toBe(404);
+    expect((await call("PUT", "/sessions/missing/board", { text: "饭", revision: 0 }, coach)).status).toBe(404);
+    expect(await state(learner)).toEqual(before);
+    expect((await call("PUT", path, { text: "字".repeat(4000), revision: 0 }, coach)).status).toBe(200);
+  });
+});
