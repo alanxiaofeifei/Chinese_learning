@@ -139,9 +139,12 @@ test("教练按需看板书和复习的演示，收起停止播放，不提问�
   await expect(guide.locator("p")).toContainText("回看课堂黑板");
   await expect(clip).toBeVisible();
   await expect(clip).toHaveAttribute("preload", "none");
-  expect(await clip.evaluate((v: HTMLVideoElement) => v.paused && v.muted && v.controls)).toBe(true);
+  expect(await clip.evaluate((v: HTMLVideoElement) => v.paused && v.muted)).toBe(true);
+  expect(media.every((url) => url.endsWith(".webp"))).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await clip.evaluate((v: HTMLVideoElement) => v.play());
+  await guide.getByRole("button", { name: "播放演示" }).press("Enter");
+  await expect(clip).toHaveAttribute("controls", "");
+  await expect(clip).toBeFocused();
   await expect.poll(() => clip.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0);
   expect(await clip.evaluate((v: HTMLVideoElement) => [Math.round(v.duration), v.videoWidth, v.videoHeight])).toEqual([26, 1280, 940]);
   const element = await clip.elementHandle();
@@ -150,4 +153,29 @@ test("教练按需看板书和复习的演示，收起停止播放，不提问�
   expect(await element.evaluate((v) => (v as HTMLVideoElement).paused)).toBe(true);
   expect(media.some((url) => /blackboard\.(webm|mp4)$/.test(url))).toBe(true);
   expect(other).toEqual([]);
+});
+
+test("演示断网可重试，整段响应能从板书播到学员复习，拖动后能继续", async ({ page }) => {
+  const snapshot = { ...demoState(), role: "coach" };
+  await page.route("**/api/state", (r) => r.fulfill({ json: snapshot }));
+  let downloads = 0;
+  await page.route(/\/guides\/blackboard\.(webm|mp4)$/, (route) => {
+    downloads++;
+    if (downloads === 1) return route.abort();
+    const path = new URL(route.request().url()).pathname;
+    return route.fulfill({ status: 200, path: "public" + path });
+  });
+  await page.goto("/updates");
+  const panel = page.locator(".board-guide");
+  const video = panel.locator("video");
+  await panel.locator("summary").click();
+  await panel.getByRole("button", { name: "播放演示" }).click();
+  await expect(panel.locator("p")).toContainText("回看课堂黑板");
+  await panel.getByRole("button", { name: /播放失败，重试/ }).click();
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(1);
+  await video.evaluate((v: HTMLVideoElement) => { v.pause(); v.currentTime = 14; });
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.seeking && v.paused && v.currentTime >= 14)).toBe(true);
+  await video.evaluate((v: HTMLVideoElement) => v.play());
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(15);
+  expect(downloads).toBe(2);
 });

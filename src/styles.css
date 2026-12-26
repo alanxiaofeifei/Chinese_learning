@@ -1324,12 +1324,35 @@ a.button {
   margin: var(--gap) 0 var(--gap-s);
   font-size: 1.07rem;
 }
-.board-guide video {
+.guide-screen {
+  position: relative;
+  margin-block: var(--gap-s);
+  background: #202747;
+}
+.guide-screen video {
   display: block;
   width: 100%;
   height: auto;
-  margin-block: var(--gap-s);
-  background: #202747;
+}
+.guide-screen button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.guide-screen button span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: #ffce65;
+  color: #202747;
+  padding: 0.65rem 1rem;
+  border-radius: 2rem;
+  font-weight: 650;
 }
 .release-notes p:last-child, .board-guide p:last-child {
   padding-bottom: var(--gap);
