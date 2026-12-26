@@ -4,7 +4,7 @@
 
 [打开网站](https://chinese.alanzhu.dev) · [教练查看最近更新](https://chinese.alanzhu.dev/updates) · [验收和合并记录](STATUS.md)
 
-**下次上课，先在[试带 1 分钟](https://chinese.alanzhu.dev/#coach-practice)里写两行字。** 第二步有黑板，第四步能预览反馈例句。正式课堂用 Google Meet 共享这一个 Chrome 标签页就能边聊边写。阶段 1 到 5 的 29 个编号项和原收尾已验收。下面是按实际使用反馈加上的功能。
+**下次上课，先在[试带 1 分钟](https://chinese.alanzhu.dev/#coach-practice)里写两行字。** 第二步有黑板，第四步能预览反馈例句。正式课堂用 Google Meet 共享这一个 Chrome 标签页就能边聊边写。阶段 1 到 5 的 29 个编号项、收尾和 6 项课后改进都已上线。
 
 ## 一块黑板，课上写、课后练
 
@@ -38,7 +38,7 @@
 
 ## 记录怎么保护
 
-- 和阶段 1 开始前的版本对照，原有 20 个话题的编号与楼层、100 句目标句的原文与翻译都没变。数据库迁移新增 5 个文件，原始结构文件保持不变。
+- 和阶段 1 开始前的版本对照，原有 20 个话题的编号与楼层、100 句目标句的原文与翻译都没变。在原有建表文件之外新增了 6 个迁移文件。最后一次为板书加了两个可空列，没有改写原有课堂。
 - 发布新的数据库结构前，先做私有备份或核对可恢复的时间点。新结构可供上一版继续使用。发布后自动检查版本、数据库和教练只读登录，失败会尝试让流量回到上一版。
 - 每周一凌晨备份到私有 R2，保留最近 12 份。教练在成长页能看周次和份数。删除错句会立即清空在线记录里的文字。D1 时间点恢复最多保留旧文字 7 天，周备份和迁移前的备份可能保留更久。
 - 第一次录音前，会显示中、英、越三种语言的说明，同意后才打开麦克风。试听留在本机，点击保存后才上传。只有登录的两个人能听，只有录音者可以重录或删除。数据库和 JSON 只有录音目录，删除的声音无法靠它们找回。
@@ -47,6 +47,18 @@
 ## 上线前后怎么验证
 
 阶段 1 至 5 的 29 个编号项共合并 31 个 PR，合并前的 CI 全部通过。主分支在发布前拦住两次回归。[4.2 的标记窗口焦点](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51655921039)和 [5.4 的切页停麦](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51671425566)分别修好后，随 [#25](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51657208569) 和 [#34](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51673010346) 通过检查并发布，期间线上保留上一版。
+
+### 黑板和复习的验收
+
+| 功能 | 合并记录 | 正式发布 | 验收重点 |
+| --- | --- | --- | --- |
+| 课堂黑板 | [#42](https://github.com/alanxiaofeifei/Chinese_learning/pull/42) | [`864df83`](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51880406296) | 在同一标签页放大和恢复，切换问题后保留输入。学员只读，收工前等到保存成功。断网后恢复草稿，两页同时写会要求核对。 |
+| 反馈变例句 | [#43](https://github.com/alanxiaofeifei/Chinese_learning/pull/43) | [`f564f18`](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51885546211) | 48 组用法配 96 个新例子，另按时间、地点和量词搭配。2,056 种例句和备选的注音逐字对照词典。只看首页例句无需下载完整词典。 |
+| AI 短建议 | [#44](https://github.com/alanxiaofeifei/Chinese_learning/pull/44) | [`97ff16b`](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51889040499) | 已确认服务端配置和模型可见性。模拟登录学员连续提问 12 次均成功。未确认、教练和访客都不能触发生成。取消不发问，失败不自动重试。 |
+
+- 三次发布均先通过本地 `npm run check`、PR 和主分支 CI。AI 短建议版 278 项本地检查通过，主分支 Chromium 的常规、减少动效两轮和 WebKit 一轮各通过 77 项。390 像素慢网冷启动后，访客、学员和教练分别在 1.220、1.320、1.327 秒内完成首次操作。
+- 用空库和演示库复查 404 个界面状态。388 次 axe-core 自动扫描和 16 次学员权限验证通过。两套数据各点完 37 个更新入口。另从旧版模拟课堂断线升级，电脑和手机都能继续上课，草稿和显示设置保持一致。
+- 线上核对首页、版本、数据库、教练只读登录和公开预习。用线上静态资源搭配虚构课堂，在手机和电脑复查黑板、例句、提问、故障恢复和最新三个更新入口，共 52 个状态。生成流程使用模拟回答，没有代学员发起付费提问。没有用线上学习内容做测试。
 
 ### 课后改进的验收
 
