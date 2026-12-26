@@ -1,20 +1,13 @@
 import { APP_TIMEZONE } from "../timezone.ts";
-import { addDays, localDate } from "../shared/date.ts";
-import { demo } from "./demo.mjs";
+import { localDate } from "../shared/date.ts";
+import { browserDemo, demo } from "./demo.mjs";
 import { localDatabase, localOnly } from "./local-db.mjs";
 
 localOnly(process.argv.slice(2));
 const browser = process.env.E2E_LOCAL === "1";
 const db = localDatabase(browser ? "browser" : "state");
 const today = localDate(new Date(), APP_TIMEZONE);
-const data = demo(today);
-if (browser) {
-  // 端到端课堂固定三张到期卡，其余留给日期边界测试。
-  let count = 0;
-  for (const m of data.mistakes) {
-    if (m.due_on && m.due_on <= today && ++count > 3) m.due_on = addDays(today, 1);
-  }
-}
+const data = browser ? browserDemo(today) : demo(today);
 try {
   db.exec("BEGIN IMMEDIATE");
   if (browser) {

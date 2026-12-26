@@ -64,3 +64,16 @@ export function demo(today) {
   }
   return { sessions, mistakes, reviews, relapses };
 }
+
+// 只供 Playwright 隔离库使用。建库和进入课堂可能分处午夜两侧。
+// 保留三张原本到期的卡，其余今天或明天到期的卡推到后天，整轮测试的队列一致。
+export function browserDemo(today) {
+  const data = demo(today);
+  const ready = new Set(data.mistakes.filter((m) => isDue(m.due_on, today)).slice(0, 3));
+  const tomorrow = addDays(today, 1);
+  const later = addDays(today, 2);
+  for (const m of data.mistakes) {
+    if (!ready.has(m) && isDue(m.due_on, tomorrow)) m.due_on = later;
+  }
+  return data;
+}

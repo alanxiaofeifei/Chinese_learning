@@ -1,6 +1,6 @@
 # 六点半开聊 · 本轮上线总结
 
-2026 年 12 月 26 日（越南时间）
+2026 年 12 月 27 日（越南时间）
 
 [打开网站](https://chinese.alanzhu.dev) · [教练查看最近更新](https://chinese.alanzhu.dev/updates) · [验收和合并记录](STATUS.md)
 
@@ -111,6 +111,8 @@
 [中文封面](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/aeece25d1f112d6d0260ce30ce514464c8a098ec9d9ee4b5ea8daf04347985cc/5.18/zh-cover.png)、[越南语欢迎窗](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/aeece25d1f112d6d0260ce30ce514464c8a098ec9d9ee4b5ea8daf04347985cc/5.18/vi-intro.png)和[教练预览](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/aeece25d1f112d6d0260ce30ce514464c8a098ec9d9ee4b5ea8daf04347985cc/5.18/coach-view.png)展示了三个播放入口。点播放前不会下载影片。三段声音来自负责人提供的 Google AI Studio 对白，英语和越南语中教的“真假难辨”使用中文版的读音。
 
 可以把[中文](https://chinese.alanzhu.dev/guides/welcome-zh.mp4)、[英语](https://chinese.alanzhu.dev/guides/welcome-en.mp4)或[越南语](https://chinese.alanzhu.dev/guides/welcome-vi.mp4)介绍片直接发给学员。独立播放的影片也有字幕。片中对话和课堂记录都是示例，想实际操作可回网站看指引。
+
+用空记录和演示记录分别走完访客、学员和教练指引，逐个打开 45 个「最近更新」入口。三种语言都从弹窗开始用键盘操作，能暂停、选句、切换全屏、关闭并回到口令框。模拟课上换版，手机和电脑的板书草稿、反馈和显示设置都能保留。演练只用虚构课堂。
 
 ### 新的开课时间
 

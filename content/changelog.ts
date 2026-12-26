@@ -1,7 +1,7 @@
 /** 教练的更新记录，按发布倒序。编号保持唯一，同一天可以更新多次。 */
 export const changes = [
   {
-    id: "5.18", date: "2026-12-26", title: "用四十秒看懂怎么上课和复习",
+    id: "5.18", date: "2026-12-27", title: "用四十秒看懂怎么上课和复习",
     detail: "登录页点封面，跟着一张大猫照片，从看图聊天走到黑板、复习和成长。右上角换语言，配音和字幕跟着换。点书本看对白，选一句重听。影片只在点播放后下载。教练在这里就能看，不用退出登录。",
     to: "/topics/ai-photo", action: "聊聊片中的猫", en: "Meet the cat in the video", vi: "Cùng kể về chú mèo trong video",
   },

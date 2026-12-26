@@ -1,6 +1,6 @@
 # 当前状态
 
-更新时间为 2026 年 12 月 26 日（越南时间）。
+更新时间为 2026 年 12 月 27 日（越南时间）。
 
 **阶段 1 至 5 和收尾已完成。课后改进做到 5.18，开课时间为晚上六点半。** [打开网站](https://chinese.alanzhu.dev) · [教练查看最近更新](https://chinese.alanzhu.dev/updates) · [上线总结和验收](REPORT.md)
 
@@ -17,6 +17,10 @@
 - 模拟已打开的页面遇到换版，发现「查找功能」模块加载失败时嵌套两层弹窗，挡住 ×。现只替换弹窗内容。新增回归先重现两层，修复后 Chromium 和 WebKit 各通过一项，分别检查目录及跟随指引失效时可单独关闭。宽 360 和 1180 像素下用构建产物模拟手动换版，语言和不提醒的选择保留，拦截统计脚本不再提示。仍停留在 5.17 的旧标签页若遇到此情况，可按 Esc 关闭再手动刷新。
 - 用空记录和演示记录分别走完学员 13 步、教练 7 步及更新页预览，未提交数据。移动 WebKit 完整播放越南语版，跳到中文和英文的最后一句播放到结尾。Chromium 另用备用 WebM 完整播放三版，每版都收到 21 段字幕。
 - 修复弹窗后本机慢网访客首页在 2.228 秒显示，关弹窗并切换语言共 3.053 秒。收工动画电脑没有长任务，手机出现一次 142 毫秒长任务，均无布局偏移。千场数据首次交互 279 至 289 毫秒。没有放宽检查条件。[介绍片首轮 CI](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51975993396) 三种身份在 1.400 至 1.522 秒完成首次操作，收工动画无长任务和布局偏移。Chromium 常规、减少动效和 WebKit 各通过 121 项。新加的弹窗回归随其余检查一起重跑。[#53](https://github.com/alanxiaofeifei/Chinese_learning/pull/53) · [主分支检查和发布](https://github.com/alanxiaofeifei/Chinese_learning/actions/workflows/ci.yml?query=branch%3Amain) · [线上版本](https://chinese.alanzhu.dev/api/health)
+
+- [介绍片分支最终检查](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51977192137) 中 Chromium 常规、减少动效、WebKit 各通过 122 项，慢网手机首次操作用时 1.452 至 1.633 秒。合并 `3803455` 后，[主分支检查](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51978413504) 在越南午夜前建好减少动效的测试库，跨日才进课堂。隔离库到期卡从 3 张变成 54 张，学员复习一张后剩 53 张，原断言要求剩 2 张。发布按预期停止，已确认当时网站仍正常运行 5.17。
+- [跨日修复和发布验收](https://github.com/alanxiaofeifei/Chinese_learning/pull/54) 只调整 Playwright 隔离库，把其余到期卡留到后天。没有调整线上到期间隔、普通演示库或课堂断言。新增越南午夜、跨年和闰日前后的回归。让隔离库在 12 月 26 日 23:59:59 建库，27 日用减少动效模式走完手机复习、教练四步和课后回顾。学员练完后剩 2 张，教练练完后为 0。修复后本地 `npm run check` 通过 367 项应用与接口测试及 43 项脚本测试。
+- 空记录和演示记录分别核对 45 个「最近更新」入口。另查 112 个课内页面状态和 132 次键盘操作中的控件名称。用 5.17 和 5.18 构建产物模拟手机和电脑两种身份在断网后换版，题号、草稿和显示设置均保留。
 
 ## 跟着点一遍
 
