@@ -8,8 +8,8 @@ import { languages, type Language, useDisplay } from "../display.tsx";
 import { type Audience, labels, preferred, skipKey, skipped, words } from "./lang.ts";
 import "./guide.css";
 
-const Walk = lazy(() => import("./Walk.tsx").catch(() => ({ default: Lost })));
-const Directory = lazy(() => import("./Directory.tsx").catch(() => ({ default: Lost })));
+const Walk = lazy(() => import("./Walk.tsx").catch(() => ({ default: LostWalk })));
+const Directory = lazy(() => import("./Directory.tsx").catch(() => ({ default: Notice })));
 type Panel = "hello" | "walk" | "list";
 
 export interface Controls {
@@ -52,18 +52,19 @@ function Dialog({ children, lang, close }: Pick<Controls, "lang" | "close"> & { 
   );
 }
 
-function Notice({ controls, lost = false }: { controls: Controls; lost?: boolean }) {
+// 目录已有弹窗，加载失败时只替换内容。再开一个弹窗会让外层遮住关闭按钮。
+function Notice({ lang, tools, reminder, loading = false }: Controls & { loading?: boolean }) {
   return (
-    <Dialog {...controls}>
-      {controls.tools}
-      <p className="guide-notice" role="status">{(lost ? labels.unavailable : labels.loading)[controls.lang]}</p>
-      {controls.reminder}
-    </Dialog>
+    <>
+      {tools}
+      <p className="guide-notice" role="status">{(loading ? labels.loading : labels.unavailable)[lang]}</p>
+      {reminder}
+    </>
   );
 }
 
-function Lost(controls: Controls) {
-  return <Notice controls={controls} lost />;
+function LostWalk(controls: Controls) {
+  return <Dialog {...controls}><Notice {...controls} /></Dialog>;
 }
 
 function Welcome({ role, lang, close, show, tools, reminder, watch }: Controls & { watch?: () => void }) {
@@ -166,7 +167,7 @@ export function Guide({ role }: { role: Audience }) {
         <span aria-hidden="true">?</span> <Ui {...labels.title} />
       </button>
       {panel && createPortal(
-        <Suspense fallback={<Notice controls={controls} />}>
+        <Suspense fallback={<Dialog {...controls}><Notice {...controls} loading /></Dialog>}>
           {panel === "hello" ? <Welcome {...controls} watch={locale ? watch : undefined} />
             : panel === "walk" ? <Walk {...controls} />
               : <Dialog {...controls}><Directory {...controls} /></Dialog>}

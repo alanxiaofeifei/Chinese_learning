@@ -279,3 +279,41 @@ test("存储不可用时仍能关闭，键盘可在亮起的链接和弹窗间�
   await expect(page.locator(".building a").first()).toBeVisible();
   expect(writes).toEqual([]);
 });
+
+test("指引脚本失效时只显示一个弹窗，能点叉号、手动刷新并保留语言和提醒选择", async ({ page }) => {
+  const writes = await fixture(page, "guest", 360, 760);
+  let newer = true;
+  const blocked = new Set<string>();
+  await page.route(/\/src\/guide\/(Directory|Walk)\.tsx(?:\?.*)?$/, (route) => {
+    if (!newer) return route.continue();
+    blocked.add(new URL(route.request().url()).pathname);
+    return route.abort();
+  });
+  await page.route("**/api/health", (route) => route.fulfill({ json: { version: "d".repeat(64), database: true } }));
+  await page.goto("/");
+  await home(page).locator("button[lang=vi]").click();
+  await home(page).getByRole("checkbox").check();
+
+  for (const action of ["Tìm chức năng", "Hướng dẫn từng bước"]) {
+    await home(page).getByRole("button", { name: action }).click();
+    await expect(page.locator(".guide-notice")).toContainText("Chưa tải được");
+    await expect(home(page)).toHaveCount(1);
+    await home(page).locator(".guide-close").click();
+    await expect(home(page)).toHaveCount(0);
+    await expect(launch(page)).toBeFocused();
+    if (action === "Tìm chức năng") await launch(page).click();
+  }
+  expect([...blocked]).toEqual(["/src/guide/Directory.tsx", "/src/guide/Walk.tsx"]);
+  // 开发服务器不注入构建后的按需加载事件，模拟浏览器发现版本已换。
+  await page.evaluate(() => window.dispatchEvent(new Event("vite:preloadError", { cancelable: true })));
+  await expect(page.locator("#update-ready")).toBeVisible();
+  newer = false;
+  await Promise.all([page.waitForEvent("load"), page.locator("#update button").click()]);
+  await expect(page.locator(".landing")).toHaveAttribute("lang", "vi");
+  await expect(page.locator("#update")).toBeHidden();
+  await expect(home(page)).toHaveCount(0);
+  await launch(page).click();
+  await home(page).getByRole("button", { name: "Tìm chức năng" }).click();
+  await expect(page.locator(".guide-directory input[type=search]")).toBeEditable();
+  expect(writes).toEqual([]);
+});
