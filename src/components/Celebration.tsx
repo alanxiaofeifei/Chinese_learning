@@ -1,3 +1,4 @@
+import { Ui, useText } from "./Ui.tsx";
 import { memo, useCallback, useLayoutEffect, useRef, useState } from "react";
 import { TOPICS } from "../../content/index.ts";
 import { badgeName, starLabel, starNames, starRules } from "../../content/rewardCopy.ts";
@@ -51,6 +52,7 @@ export function Celebration({ snap, topic, session, autoPlay }: Props) {
     return () => reduced.removeEventListener("change", finish);
   }, [autoPlay, finish]);
 
+  const text = useText();
   return (
     <section ref={panel} className={"celebration" + (playing ? " playing" : "")} aria-labelledby="night-result">
       <div className="night-head">
@@ -60,11 +62,11 @@ export function Celebration({ snap, topic, session, autoPlay }: Props) {
         <button className="celebrate-toggle" type="button" onClick={() => setPlaying(!playing)}>
           <span aria-hidden={!playing}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l10 7L5 19zM19 5v14" /></svg>
-            跳过 <span lang="en">Skip</span> <span lang="vi">Bỏ qua</span>
+            {text("跳过", "Skip", "Bỏ qua")}
           </span>
           <span aria-hidden={playing}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 0 5M4 4v6h6" /></svg>
-            重看 <span lang="en">Replay</span> <span lang="vi">Xem lại</span>
+            {text("重看", "Replay", "Xem lại")}
           </span>
         </button>
       </div>
@@ -107,7 +109,7 @@ const Achievements = memo(function Achievements({ snap, topic, session, complete
         <EveningBuilding session={session} topic={topic} sessions={snap.sessions} complete={complete} />
       </div>
       <details className="star-guide">
-        <summary>这三颗星怎么算 · Stars · Cách tính sao</summary>
+        <summary><Ui inline zh="这三颗星怎么算" en="Stars" vi="Cách tính sao" /></summary>
         {keys.map((kind) => (
           <div key={kind}>
             <strong>{stars.includes(kind) ? "✓ " : ""}{STARS[kind].name}</strong> · {STARS[kind].rule}

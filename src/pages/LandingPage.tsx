@@ -1,3 +1,4 @@
+import { Ui } from "../components/Ui.tsx";
 import { type SubmitEvent, useState } from "react";
 import { Link } from "react-router";
 import { SceneArt } from "../components/SceneArt.tsx";
@@ -35,11 +36,11 @@ export function LandingPage() {
           }}
         />
         <form className="login" onSubmit={logIn}>
-          <label htmlFor="passcode">口令 · Passcode · Mật khẩu</label>
+          <label htmlFor="passcode"><Ui inline zh="口令" en="Passcode" vi="Mật khẩu" /></label>
           <div className="row">
             <input id="passcode" type="password" autoComplete="current-password" value={passcode} onChange={(e) => setPasscode(e.target.value)} required />
             <button type="submit" className="primary" disabled={busy}>
-              {busy ? "登录中…" : "进来聊"}<Icon name="arrow" />
+              {busy ? <Ui zh="登录中…" en="Signing in…" vi="Đang vào…" /> : <Ui zh="进来聊" en="Sign in" vi="Đăng nhập" />}<Icon name="arrow" />
             </button>
           </div>
         </form>

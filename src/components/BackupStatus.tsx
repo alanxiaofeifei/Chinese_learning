@@ -1,3 +1,4 @@
+import { Ui } from "./Ui.tsx";
 import { useEffect, useState } from "react";
 import { overdue, readStatus, RETAIN, type WeeklyStatus } from "../../shared/weekly.ts";
 import { api } from "../api.ts";
@@ -17,7 +18,7 @@ export function BackupStatus({ today }: { today: string }) {
     <p className={late ? "backup-note danger" : "backup-note muted"} role="status">
       {last && <>最近一次周备份 · {last.monday} 这一周，已保留 {last.retained} / {RETAIN} 份。</>}
       {late && <>暂未确认最近一周的备份，请检查
-        <a href="https://github.com/alanxiaofeifei/Chinese_learning/actions/workflows/weekly.yml" referrerPolicy="no-referrer">备份任务</a>。</>}
+        <a href="https://github.com/alanxiaofeifei/Chinese_learning/actions/workflows/weekly.yml" referrerPolicy="no-referrer"><Ui inline zh="备份任务" en="Check backups" vi="Kiểm tra bản sao lưu" /></a>。</>}
     </p>
   );
 }

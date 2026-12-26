@@ -1,3 +1,4 @@
+import { Ui } from "./Ui.tsx";
 import { lazy, Suspense, useState, type ReactNode } from "react";
 import type { Topic } from "../../content/types.ts";
 import type { Readings } from "../../shared/practicePinyin.ts";
@@ -28,14 +29,14 @@ export function PracticeCard(props: Practice) {
     <div className="practice-card">
       {props.board && sources.length > 1 && (
         <label className="practice-pick">
-          <span>选一句板书 · Pick a line · Chọn một câu</span>
+          <span><Ui inline zh="选一句板书" en="Pick a line" vi="Chọn một câu" /></span>
           <select value={selected} onChange={(e) => select(Number(e.target.value))}>
             {sources.map(({ text }, index) => <option key={text} value={index}>{index + 1}. {text}</option>)}
           </select>
         </label>
       )}
       {request ? (
-        <Suspense fallback={<p role="status">正在加载例句… · Loading… · Đang tải ví dụ…</p>}>
+        <Suspense fallback={<p role="status"><Ui zh="正在加载例句…" en="Loading…" vi="Đang tải ví dụ…" /></p>}>
           <ExpressionReview key={request.source.text} request={request} sources={sources}>{fallback}</ExpressionReview>
         </Suspense>
       ) : fallback}

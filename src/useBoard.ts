@@ -115,7 +115,11 @@ export function useBoard(session: Session, coach: boolean) {
 
   return {
     text: draft?.text ?? session.board?.text ?? "",
-    status: other ? "核对板书" : error ? "未能保存" : draft ? "待保存" : session.board ? "已保存" : "自动保存",
+    status: other ? { zh: "核对板书", en: "Compare", vi: "Đối chiếu" }
+      : error ? { zh: "未能保存", en: "Not saved", vi: "Lưu lỗi" }
+      : draft ? { zh: "待保存", en: "Pending", vi: "Chờ lưu" }
+      : session.board ? { zh: "已保存", en: "Saved", vi: "Đã lưu" }
+      : { zh: "自动保存", en: "Autosave", vi: "Tự lưu" },
     discard: () => update(null), failed: error || Boolean(other), closing, setClosing, other, compose, edit, flush, resolve,
   };
 }

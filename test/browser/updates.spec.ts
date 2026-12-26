@@ -36,7 +36,7 @@ test("教练在手机查看本轮总结，再从建议直达月度独白", async
   await expect(details).toContainText("满 100 条可以搜索");
   await expect(details).toContainText("系统浏览器");
   await expect(details).toContainText("一周小结");
-  await expect(page.getByRole("link", { name: "看本月独白", exact: true })).toHaveAttribute("href", "/growth#monthly-title");
+  await expect(page.getByRole("link", { name: "看本月独白 This month’s story Bài nói tháng này", exact: true })).toHaveAttribute("href", "/growth#monthly-title");
   await expect(details.getByRole("link", { name: "待改清单" })).toHaveAttribute("href", "/corrections");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await details.getByRole("link", { name: "成长页" }).click();
@@ -52,7 +52,7 @@ test("手机从更新页底部回到今晚页首，直达小结和备课后能�
   await page.route("**/api/state", (r) => r.fulfill({ json: snap }));
   await page.route("**/api/backup-status", (r) => r.fulfill({ json: { monday: "2026-09-07", retained: 1 } }));
   await page.goto("/updates");
-  const home = page.getByRole("link", { name: "回到今晚", exact: true });
+  const home = page.getByRole("link", { name: "回到今晚 Back to tonight Về tối nay", exact: true });
   await home.scrollIntoViewIfNeeded();
   expect(await page.evaluate(() => scrollY)).toBeGreaterThan(1000);
   await home.click();
@@ -132,7 +132,7 @@ test("教练按需看板书和复习的演示，收起停止播放，不提问�
   const guide = page.locator(".board-guide");
   const entry = guide.locator("summary");
   const clip = guide.locator("video");
-  await expect(entry).toHaveText("看 26 秒演示 · 从板书到复习");
+  await expect(entry).toHaveText("看 26 秒演示 · 从板书到复习 Watch a 26-second demo Xem hướng dẫn 26 giây");
   await expect(clip).toHaveCount(0);
   expect(media).toEqual([]);
   await entry.press("Enter");

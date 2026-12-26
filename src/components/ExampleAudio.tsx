@@ -1,3 +1,4 @@
+import { Ui } from "./Ui.tsx";
 import { useState } from "react";
 import { MAX_SECONDS, mistakeSlot, phraseSlot } from "../../shared/voice.ts";
 import type { Mistake } from "../../shared/types.ts";
@@ -12,7 +13,7 @@ export function ExampleAudio({ slot, revision, text }: { slot: string; revision?
   if (!saved && snap.role !== "coach") return null;
   return (
     <details className="example-audio" onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary>{saved ? "听示范 · Listen · Nghe mẫu" : "录示范音"}</summary>
+      <summary>{saved ? <Ui inline zh="听示范" en="Listen" vi="Nghe mẫu" /> : <Ui inline zh="录示范音" en="Record example" vi="Thu âm mẫu" />}</summary>
       {open && (
         <Voice key={revision ?? slot} owner="coach" slot={slot} reference={"示范句 · " + text} seconds={MAX_SECONDS} correction={revision}
           label={{ zh: "教练示范", en: "Coach's example", vi: "Giọng mẫu của người hướng dẫn" }} />

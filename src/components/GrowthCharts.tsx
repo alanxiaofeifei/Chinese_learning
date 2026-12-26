@@ -1,3 +1,4 @@
+import { Ui } from "./Ui.tsx";
 import { type ReactNode } from "react";
 import { chartNotes, chartTitles } from "../../content/chartCopy.ts";
 import { kindNames } from "../../content/statsCopy.ts";
@@ -16,7 +17,7 @@ function Chart({ name, note, plot, columns, headings, children }: {
       <p>{note.zh}<Gloss line={note} /></p>
       {plot}
       <details>
-        <summary>看表格 · Data · Xem bảng<span className="sr-only"> · {title.zh}</span></summary>
+        <summary><Ui inline zh="看表格" en="Data" vi="Xem bảng" /><span className="sr-only"> · {title.zh}</span></summary>
         <div className="chart-data">
           <table>
             <caption>{columns.zh}<Gloss line={columns} /></caption>
@@ -88,7 +89,7 @@ export function GrowthCharts({ stats }: { stats: Statistics }) {
             <th scope="row">{kindNames[k.kind].zh}<Gloss line={kindNames[k.kind]} /></th>
             <td>{k.total}</td><td>{k.mastered}</td><td>{k.fixed}</td>
           </tr>
-        )) : <tr><td colSpan={4}>暂无记录 · No notes · Chưa có dữ liệu</td></tr>}
+        )) : <tr><td colSpan={4}><Ui inline zh="暂无记录" en="No notes" vi="Chưa có dữ liệu" /></td></tr>}
       </Chart>
     </div>
   );

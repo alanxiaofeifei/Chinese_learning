@@ -1,3 +1,4 @@
+import { Ui } from "../components/Ui.tsx";
 import { useState } from "react";
 import { Link } from "react-router";
 import { expressionLine } from "../../content/expressions.ts";
@@ -61,12 +62,12 @@ export function CorrectionsPage({ snap }: { snap: Snapshot }) {
 
   return (
     <section className="corrections">
-      <h1>待改清单</h1>
+      <h1><Ui inline zh="待改清单" en="Reports" vi="Danh sách lỗi" /></h1>
       <p className="muted">复制时包含话题编号、待改位置和教材原文。私人错句只在这里显示。核对并改好后，点“已改好”。</p>
       {list.length ? (
         <>
           <div className="row">
-            <button type="button" className="primary" onClick={copy}>复制全部 {list.length} 处</button>
+            <button type="button" className="primary" onClick={copy}><Ui zh={`复制全部 ${list.length} 处`} en="Copy all" vi="Sao chép tất cả" /></button>
             <span role="status">{text && copied === text && "已复制"}</span>
           </div>
           {manual && (
@@ -82,15 +83,15 @@ export function CorrectionsPage({ snap }: { snap: Snapshot }) {
                 {note && editing === issue.id && <MistakeForm mistake={note} onDone={() => setEditing("")} />}
                 <div className="row">
                   {note
-                    ? <button type="button" className="link" onClick={() => setEditing(issue.id)}>修改错句</button>
-                    : <Link to={"/topics/" + issue.topicId}>核对话题</Link>}
-                  <button type="button" disabled={busy || editing === issue.id} onClick={() => resolve(issue.id)}>已改好</button>
+                    ? <button type="button" className="link" onClick={() => setEditing(issue.id)}><Ui zh="修改错句" en="Edit note" vi="Sửa câu" /></button>
+                    : <Link to={"/topics/" + issue.topicId}><Ui zh="核对话题" en="Check topic" vi="Kiểm tra chủ đề" /></Link>}
+                  <button type="button" disabled={busy || editing === issue.id} onClick={() => resolve(issue.id)}><Ui zh="已改好" en="Resolved" vi="Đã sửa" /></button>
                 </div>
               </li>
             ))}
           </ol>
         </>
-      ) : <p className="empty" role="status">没有待改项。<Link to="/topics">回闯关看话题</Link></p>}
+      ) : <p className="empty" role="status">没有待改项。<Link to="/topics"><Ui zh="回闯关看话题" en="Topics" vi="Chủ đề" /></Link></p>}
     </section>
   );
 }

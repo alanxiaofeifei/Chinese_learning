@@ -77,8 +77,8 @@ test("手机学员复习、不能修改记录，教练走完四步，学员读�
   await expect(phone.locator(".star-earned")).toBeVisible();
   await phone.locator(".steps button").last().click();
   await expect(phone.locator(".learner-progress")).toContainText("地道星到手");
-  await page.locator(".notes").getByLabel("原话", { exact: true }).fill("我看电影在家。");
-  await page.locator(".notes").getByLabel("地道说法", { exact: true }).fill("我在家看电影。");
+  await page.locator(".notes").getByLabel("原话 Original Câu gốc", { exact: true }).fill("我看电影在家。");
+  await page.locator(".notes").getByLabel("地道说法 Correction Cách nói tự nhiên", { exact: true }).fill("我在家看电影。");
   await page.locator(".notes button[type='submit']").click();
   await expect(page.locator(".notes h2")).toContainText("今晚 1 句");
   await page.locator(".steps button").nth(2).click();

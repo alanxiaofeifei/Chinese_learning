@@ -35,3 +35,20 @@ const badgeNames: Record<string, Gloss> = {
 export function badgeName(id: string, floor: number): Gloss {
   return badgeNames[id] ?? { en: `Floor ${floor} complete`, vi: `Đã vượt tầng ${floor}` };
 }
+
+const badgeRules: Record<string, Gloss> = {
+  "first-light": { en: "Finish one lesson", vi: "Học xong buổi đầu" },
+  "ten-talks": { en: "Finish 10 lessons", vi: "Học xong 10 buổi" },
+  "thirty-talks": { en: "Finish 30 lessons", vi: "Học xong 30 buổi" },
+  "perfect-night": { en: "Earn all three stars in one night", vi: "Đạt ba sao trong một buổi" },
+  "four-weeks": { en: "Meet the weekly goal four weeks in a row", vi: "Đạt mục tiêu 4 tuần liên tiếp" },
+  "phrases-30": { en: "Use 30 phrases", vi: "Dùng 30 câu mẫu" },
+  "mistakes-20": { en: "Collect 20 corrections", vi: "Ghi 20 câu cần sửa" },
+  "reviews-50": { en: "Review 50 times", vi: "Ôn 50 lần" },
+  "mastered-1": { en: "Master one correction", vi: "Nắm vững một câu đã sửa" },
+  "mastered-20": { en: "Master 20 corrections", vi: "Nắm vững 20 câu đã sửa" },
+};
+
+export function badgeRule(id: string): Gloss {
+  return badgeRules[id] ?? { en: "Complete the floor challenge", vi: "Hoàn thành thử thách của tầng" };
+}

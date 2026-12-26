@@ -1,3 +1,4 @@
+import { useText } from "./Ui.tsx";
 import { useState } from "react";
 import { monthlySlot } from "../../shared/voice.ts";
 import type { Snapshot } from "../../shared/types.ts";
@@ -12,6 +13,7 @@ const prompt = {
 const label = { zh: "每月独白", en: "Monthly story", vi: "Chuyện kể hằng tháng" };
 
 export function MonthlyVoice({ snap }: { snap: Snapshot }) {
+  const text = useText();
   const [choice, setChoice] = useState("");
   const month = snap.today.slice(0, 7);
   const current = monthlySlot(month);
@@ -33,12 +35,12 @@ export function MonthlyVoice({ snap }: { snap: Snapshot }) {
         });
       }}>
         <section aria-labelledby="current-month">
-          <h3 id="current-month">{month} · 这次 · Now · Lần này</h3>
+          <h3 id="current-month">{month} · {text("这次", "Now", "Lần này")}</h3>
           {snap.role === "coach" && !recorded && <p className="muted">学员在这里录好、保存后，两个人都可以听。</p>}
           <Voice label={label} reference={"每月练习题 · " + prompt.zh} slot={current} owner="learner" seconds={120} />
         </section>
         <section aria-labelledby="old-month">
-          <h3 id="old-month">以前 · Earlier · Trước đây</h3>
+          <h3 id="old-month">{text("以前", "Earlier", "Trước đây")}</h3>
           {!selected ? (
             <p className="muted">从第一次录音开始，下个月就能在这里对比。
               <Gloss line={{ en: "Once you save a story, you can compare it here next month.",
@@ -47,7 +49,7 @@ export function MonthlyVoice({ snap }: { snap: Snapshot }) {
           ) : (
             <>
               <select value={selected} onChange={(event) => setChoice(event.target.value)}
-                aria-label="选择对比月份 · Compare with · Chọn tháng để so sánh">
+                aria-label={text("选择对比月份", "Compare with", "Chọn tháng để so sánh")}>
                 {earlier.map((m) => <option key={m} value={m}>{m}</option>)}
               </select>
               <Voice label={label} reference={"每月练习题 · " + prompt.zh} slot={monthlySlot(selected)} owner="learner" seconds={120} canRecord={false} />

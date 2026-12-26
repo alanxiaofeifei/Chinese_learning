@@ -1,3 +1,4 @@
+import { Ui } from "./Ui.tsx";
 import { useLayoutEffect, useRef, useState } from "react";
 import { CLIPS, type ClipId, clipIds } from "../../content/clips.ts";
 import { FILMS } from "../../content/films.ts";
@@ -23,10 +24,10 @@ export default function FilmStudio({ initial }: { initial?: ClipId }) {
     <div className="studio">
       <div className="studio-tools">
         {clip ? (
-          <button type="button" className="clip-back" aria-label="换短片 · More clips · Đổi phim" onClick={() => setClip(undefined)}>
-            <Icon name="previous" />换短片
+          <button type="button" className="clip-back" onClick={() => setClip(undefined)}>
+            <Icon name="previous" /><Ui zh="换短片" en="More clips" vi="Đổi phim" />
           </button>
-        ) : <h2>短片接话</h2>}
+        ) : <h2><Ui zh="短片接话" en="Film dialogue" vi="Luyện thoại phim" /></h2>}
         <LanguageToggles />
       </div>
       <div className="studio-body" ref={panel}>

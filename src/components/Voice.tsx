@@ -1,3 +1,4 @@
+import { useText } from "./Ui.tsx";
 import { useState } from "react";
 import { consent, voiceMessages } from "../../content/voiceCopy.ts";
 import type { Line } from "../../content/types.ts";
@@ -51,7 +52,8 @@ function VoiceControl({ owner, slot, reference, seconds: limit, label, correctio
   const previous = record?.id ?? "";
   const mine = snap?.role === owner;
   const caption = referenceTrack(reference, preview ? (preview.wav.size - WAV_HEADER) * 500 / VOICE_RATE : record?.durationMs);
-  const name = [label.zh, label.en, label.vi].join(" · ");
+  const text = useText();
+  const name = text(label.zh, label.en, label.vi);
   if (!snap || (!mine && !record)) return null;
 
   async function save() {
@@ -102,12 +104,12 @@ function VoiceControl({ owner, slot, reference, seconds: limit, label, correctio
                   <rect x="9" y="2" width="6" height="13" rx="3" />
                   <path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" />
                 </svg>
-                {record ? "重录 · Redo · Thu lại" : "录音 · Record · Thu âm"}
+                {record ? text("重录", "Redo", "Thu lại") : text("录音", "Record", "Thu âm")}
                 {" · " + clockLabel(limit)}
               </button>}
               {record && <button type="button" className="link danger" disabled={busy} onClick={remove}
-                aria-label={"删除录音 · Delete recording · Xóa bản ghi · " + record.recordedOn}>
-                删除录音 · Delete recording · Xóa bản ghi
+                aria-label={text("删除录音", "Delete recording", "Xóa bản ghi") + " · " + record.recordedOn}>
+                {text("删除录音", "Delete recording", "Xóa bản ghi")}
               </button>}
             </div>
           )}
@@ -120,25 +122,25 @@ function VoiceControl({ owner, slot, reference, seconds: limit, label, correctio
           </div>
           <div className="row">
             <button type="button" className="primary" onClick={() => void mic.start(previous)}>
-              同意并录音 · Agree and record · Đồng ý và thu
+              {text("同意并录音", "Agree and record", "Đồng ý và thu")}
             </button>
-            <button type="button" onClick={discard}>暂不录音 · Not now · Để sau</button>
+            <button type="button" onClick={discard}>{text("暂不录音", "Not now", "Để sau")}</button>
           </div>
         </div>
       )}
       {(mode === "waiting" || mode === "recording") && (
         <>
           <p role="status">
-            {mode === "waiting" ? "正在打开麦克风… · Opening mic… · Đang bật micrô…" : "正在录音 · Recording · Đang thu"}
+            {mode === "waiting" ? text("正在打开麦克风…", "Opening mic…", "Đang bật micrô…") : text("正在录音", "Recording", "Đang thu")}
           </p>
           <div className="row">
             {mode === "recording" && (
               <>
                 <span role="timer" className="clock">{clockLabel(mic.seconds)} / {clockLabel(limit)}</span>
-                <button type="button" className="primary" onClick={mic.stop}>停止 · Stop · Dừng</button>
+                <button type="button" className="primary" onClick={mic.stop}>{text("停止", "Stop", "Dừng")}</button>
               </>
             )}
-            <button type="button" className="link" onClick={discard}>取消 · Cancel · Hủy</button>
+            <button type="button" className="link" onClick={discard}>{text("取消", "Cancel", "Hủy")}</button>
           </div>
         </>
       )}
@@ -150,15 +152,15 @@ function VoiceControl({ owner, slot, reference, seconds: limit, label, correctio
               vi: "Nghe thử trên máy. " + (preview.previous ? "Khi lưu, bản ghi cũ sẽ bị thay thế và xóa." : "Chỉ tải lên khi bấm Lưu."),
             }} />
           </p>
-          <audio className="voice-preview" controls src={preview.url} aria-label="试听 · Preview · Nghe thử">
+          <audio className="voice-preview" controls src={preview.url} aria-label={text("试听", "Preview", "Nghe thử")}>
             <track kind="captions" srcLang="zh" label="练习内容" src={caption} />
           </audio>
           <div className="row">
             <button type="button" className="primary" disabled={busy} onClick={save}>
-              {busy ? "保存中… · Saving… · Đang lưu…" : "保存录音 · Save · Lưu"}
+              {busy ? text("保存中…", "Saving…", "Đang lưu…") : text("保存录音", "Save", "Lưu")}
             </button>
-            <button type="button" disabled={busy} onClick={() => mic.request(previous)}>重录 · Redo · Thu lại</button>
-            <button type="button" className="link" disabled={busy} onClick={discard}>放弃试听 · Discard · Bỏ bản nháp</button>
+            <button type="button" disabled={busy} onClick={() => mic.request(previous)}>{text("重录", "Redo", "Thu lại")}</button>
+            <button type="button" className="link" disabled={busy} onClick={discard}>{text("放弃试听", "Discard", "Bỏ bản nháp")}</button>
           </div>
         </>
       )}

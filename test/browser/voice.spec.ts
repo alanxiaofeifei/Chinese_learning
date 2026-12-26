@@ -72,7 +72,7 @@ test("睡前作业先同意，在本机试听、断网重试、保存、播放�
   await page.getByRole("button", { name: "显示越南语" }).click();
   await page.locator(".learner-recap").click();
   const control = page.getByRole("group", { name: /睡前作业/ });
-  const start = control.getByRole("button", { name: /录音 · Record/ });
+  const start = control.getByRole("button", { name: "录音 · 0:30", exact: true });
   await start.click();
   await expect(control).toContainText("只有登录的教练和学员");
   await expect(page.locator("html")).not.toHaveAttribute("data-mics");
@@ -161,12 +161,12 @@ test("教练给原错句和目标句分别录音，学员看答案才可播放�
   expect(second).not.toBe(sample);
   const card = page.locator(".recap .mistakes .mistake").filter({ hasText: note.said }).first();
   await expect(card).toContainText("请先删除示范音");
-  await expect(card.getByRole("button", { name: "删除", exact: true })).toHaveCount(0);
-  await card.getByRole("button", { name: "修改", exact: true }).click();
+  await expect(card.getByRole("button", { name: "删除 Delete Xóa", exact: true })).toHaveCount(0);
+  await card.getByRole("button", { name: "修改 Edit Sửa", exact: true }).click();
   const form = page.locator(".recap .mistake form");
   await expect(form.getByLabel("地道说法")).toHaveAttribute("readonly", "");
   await expect(form.getByLabel("说明", { exact: false })).toBeEditable();
-  await form.getByRole("button", { name: "取消", exact: true }).click();
+  await form.getByRole("button", { name: "取消 Cancel Hủy", exact: true }).click();
   const after = await state();
   const learner = await browser.newPage({ baseURL, viewport: { width: 375, height: 812 }, colorScheme: "dark" });
   await login(learner, "learner");

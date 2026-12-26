@@ -1,3 +1,4 @@
+import { Ui, useText } from "./components/Ui.tsx";
 import { Suspense, useLayoutEffect, useState, ViewTransition } from "react";
 import { lastSeen } from "./updates.ts";
 import { Link, NavLink, Route, Routes, useLocation, useNavigationType } from "react-router";
@@ -19,7 +20,11 @@ const GrowthPage = lazyPage(() => import("./pages/GrowthPage.tsx").then((m) => m
 export function App() {
   const { snap, error, act, clearError, retry } = useData();
   const { pathname } = useLocation();
-  const fallback = <p className="empty" role="status">正在加载… · Loading… · Đang tải…</p>;
+  const text = useText();
+  const message = error === "口令不对" ? text(error, "Incorrect passcode", "Mật khẩu không đúng")
+    : error === "网络断了，检查一下再试" ? text(error, "Check your connection and try again.", "Kiểm tra kết nối mạng rồi thử lại.")
+    : error === "出错了，请重试" ? text(error, "Please try again.", "Vui lòng thử lại.") : error;
+  const fallback = <p className="empty" role="status"><Ui inline zh="正在加载…" en="Loading…" vi="Đang tải…" /></p>;
   const [seen, markSeen] = useState(lastSeen);
 
   return (
@@ -29,16 +34,18 @@ export function App() {
           <img src="/favicon.svg" width="36" height="36" alt="" />
           六点半开聊
         </Link>
-        <nav aria-label="主导航">
-          {snap && <NavLink to="/">今晚</NavLink>}
-          <NavLink to="/topics" title="选话题，点亮闯关地图">话题</NavLink>
-          {snap && <NavLink to="/mistakes">错句本</NavLink>}
-          {snap && <NavLink to="/growth">成长</NavLink>}
+        <nav aria-label={text("主导航", "Main navigation", "Điều hướng chính")}>
+          {snap && <NavLink to="/"><Ui zh="今晚" en="Tonight" vi="Tối nay" /></NavLink>}
+          <NavLink to="/topics" title={text("选话题，点亮闯关地图", "Choose a topic", "Chọn chủ đề")}>
+            <Ui zh="话题" en="Topics" vi="Chủ đề" />
+          </NavLink>
+          {snap && <NavLink to="/mistakes"><Ui zh={snap.role === "learner" ? "复习" : "错句本"} en="Review" vi="Ôn tập" /></NavLink>}
+          {snap && <NavLink to="/growth"><Ui zh="成长" en="Progress" vi="Tiến bộ" /></NavLink>}
           {snap?.role === "coach" && !!snap.issues?.length && (
-            <NavLink to="/corrections">待改 {snap.issues.length}</NavLink>
+            <NavLink to="/corrections"><Ui zh={"待改 " + snap.issues.length} en="Reports" vi="Báo lỗi" /></NavLink>
           )}
           {snap?.role === "coach" && (
-            <NavLink to="/updates">最近更新{seen !== import.meta.env.LATEST_CHANGE && <span className="fresh">新</span>}</NavLink>
+            <NavLink to="/updates"><Ui zh="最近更新" en="Updates" vi="Cập nhật" />{seen !== import.meta.env.LATEST_CHANGE && <span className="fresh" aria-label={text("新", "New", "Mới")}>新</span>}</NavLink>
           )}
         </nav>
         <LanguageToggles />
@@ -46,17 +53,16 @@ export function App() {
 
       {error && (snap === undefined ? (
         <div className="reconnect" role="alert">
-          <p><strong>{error}</strong></p>
-          <p className="muted" lang="en">Check your connection and try again.</p>
-          <p className="muted" lang="vi">Kiểm tra kết nối mạng rồi thử lại.</p>
+          <p><strong>{message}</strong></p>
+          <p className="muted"><Ui zh="检查网络后再试。" en="Check your connection and try again." vi="Kiểm tra kết nối mạng rồi thử lại." /></p>
           <button type="button" className="primary" onClick={retry}>
-            <span>重试 · <span lang="en">Retry</span> · <span lang="vi">Thử lại</span></span>
+            <Ui inline zh="重试" en="Retry" vi="Thử lại" />
           </button>
         </div>
       ) : (
         <div className="error" role="alert">
-          {error}
-          <button type="button" className="link" onClick={clearError}>知道了</button>
+          {message}
+          <button type="button" className="link" onClick={clearError}><Ui zh="知道了" en="Got it" vi="Đã hiểu" /></button>
         </div>
       ))}
 
@@ -87,9 +93,10 @@ export function App() {
 
       {snap && (
         <footer className="site-footer">
-          <span>当前身份：{snap.role === "coach" ? "教练" : "学员"}</span>
+          {snap.role === "coach" ? <Ui inline zh="当前身份：教练" en="Coach" vi="Người hướng dẫn" />
+            : <Ui inline zh="当前身份：学员" en="Learner" vi="Học viên" />}
           <button type="button" className="link" onClick={() => void act(() => api("POST", "/logout"))}>
-            退出登录
+            <Ui zh="退出登录" en="Sign out" vi="Đăng xuất" />
           </button>
         </footer>
       )}
@@ -116,7 +123,7 @@ function PagePosition() {
 function NotFound() {
   return (
     <p className="empty">
-      没有这个页面。<Link to="/">回到今晚</Link>
+      <Ui zh="没有这个页面。" en="Page not found." vi="Không tìm thấy trang." /> <Link to="/"><Ui zh="回到今晚" en="Home" vi="Trang chủ" /></Link>
     </p>
   );
 }

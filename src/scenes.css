@@ -434,9 +434,13 @@ picture:has(.scene-art) { display: contents; }
 }
 .film-open:focus-visible { outline-color: #fff; box-shadow: 0 0 0 3px var(--dusk); }
 .film-open .icon, .film-library .icon { fill: currentColor; width: 1.05rem; height: 1.05rem; }
-.film-open span { font-size: 0.8125rem; font-weight: 500; }
+.film-open { border-radius: 1rem; }
+.scene-picture:has(.film-open) :is(.scene-open > span:last-child, .film-open) { max-width: calc(50% - 1rem); }
+@container (max-width: 21rem) {
+  .scene-open > span:last-child .icon, .film-open .icon { display: none; }
+}
 @container (max-width: 18rem) {
-  .film-open span { display: none; }
+  .film-open .ui-label { max-width: 6rem; }
   .scene-open > span:last-child, .film-open { padding-inline: 0.65rem; font-size: 0.85rem; bottom: 0.55rem; }
   .film-open { left: 0.55rem; }
   .scene-open > span:last-child { right: 0.55rem; }

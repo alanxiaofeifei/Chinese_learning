@@ -1,3 +1,4 @@
+import { Ui, useText } from "./Ui.tsx";
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router";
 import type { Topic } from "../../content/types.ts";
@@ -31,8 +32,8 @@ export function CheckTopic({ topic }: { topic: Topic }) {
     <div className="proof-status">
       <CheckLabel />
       {snap?.role === "coach" && (
-        pending ? <Link to="/corrections">待改 {pending} 处</Link> :
-        finished ? <button className="link" type="button" onClick={confirm} disabled={busy}>已聊过，确认校对完成</button> :
+        pending ? <Link to="/corrections"><Ui zh={`待改 ${pending} 处`} en="Reports" vi="Báo lỗi" /></Link> :
+        finished ? <button className="link" type="button" onClick={confirm} disabled={busy}><Ui zh="已聊过，确认校对完成" en="Mark as checked" vi="Xác nhận đã kiểm tra" /></button> :
         <span className="muted">一起聊过、没有待改项后即可确认。</span>
       )}
     </div>
@@ -51,6 +52,7 @@ export function FlagMistake({ mistake }: { mistake: Mistake }) {
 
 export function MarkLine({ topicId, lineKey, line }: { topicId: string; lineKey: string; line: Source }) {
   const { snap, act, error } = useData();
+  const text = useText();
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -61,6 +63,7 @@ export function MarkLine({ topicId, lineKey, line }: { topicId: string; lineKey:
   if (!snap) return null;
   const pending = (snap.issues ?? []).filter((i) => i.topicId === topicId && i.lineKey === lineKey);
   const marked = pending.length > 0;
+  const status = marked ? text("已标记", "Reported", "Đã báo") : text("这句不对", "Report", "Báo lỗi");
 
   // 原生 close 事件可能迟一帧才来。关窗和更新状态一起做，Esc 后立刻按回车仍能重开。
   function closeDialog() {
@@ -79,14 +82,14 @@ export function MarkLine({ topicId, lineKey, line }: { topicId: string; lineKey:
   return (
     <>
       <button type="button" className={"flag-line" + (marked ? " marked" : "")}
-        title={marked ? "已标记 · Reported · Đã báo" : "这句不对 · Report · Báo lỗi"}
-        aria-haspopup="dialog" aria-label={(marked ? "已标记 · Reported · Đã báo" : "这句不对 · Report · Báo lỗi") + " · " + line.zh}
+        title={status}
+        aria-haspopup="dialog" aria-label={status + " · " + line.zh}
         onClick={() => setOpen(true)}>
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill={marked ? "currentColor" : "none"}
           stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
           <path d="M4 18V3Q7 1 10 3T17 3V12Q14 14 10 12T4 12" />
         </svg>
-        <span className="flag-copy">{marked ? "已标记" : "这句不对"}</span>
+        <span className="flag-copy">{status}</span>
       </button>
       {open && (
         <dialog ref={dialog} className="flag-dialog" aria-labelledby={title} onCancel={(event) => { event.preventDefault(); closeDialog(); }}>
@@ -101,13 +104,13 @@ export function MarkLine({ topicId, lineKey, line }: { topicId: string; lineKey:
                 const known = pending.some((i) => i.part === part);
                 return (
                   <button type="button" key={part} disabled={busy || known} onClick={() => mark(part)}>
-                    {known && "✓ "}{issueParts[part].zh} · <span lang="en">{issueParts[part].en}</span> · <span lang="vi">{issueParts[part].vi}</span>
+                    {known && "✓ "}<Ui inline {...issueParts[part]} />
                   </button>
                 );
               })}
             </div>
             {error && <p className="danger" role="alert">{error}</p>}
-            <button type="button" className="link" onClick={closeDialog}>关闭 · Close · Đóng</button>
+            <button type="button" className="link" onClick={closeDialog}>{text("关闭", "Close", "Đóng")}</button>
           </div>
         </dialog>
       )}

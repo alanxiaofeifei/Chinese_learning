@@ -41,7 +41,7 @@ test("99 句只见小练，100 句可搜索，清空和切换类别都会重新�
   const stores = await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]));
   expect(stores).not.toContain("公园");
   expect(sent.join(" ")).not.toMatch(/公园|%E5%85%AC%E5%9B%AD/iu);
-  await page.getByRole("button", { name: /清空 · Clear/ }).click();
+  await page.getByRole("button", { name: "清空 Clear Xóa", exact: true }).click();
   await expect(input).toHaveValue("");
   await expect(input).toBeFocused();
   await expect(due).toHaveCount(0);

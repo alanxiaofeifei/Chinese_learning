@@ -1,3 +1,4 @@
+import { Ui, useText } from "./Ui.tsx";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Line } from "../../content/types.ts";
 import { clockLabel, useCountdown } from "../useCountdown.ts";
@@ -67,7 +68,7 @@ function Story() {
           <p role="status">三遍都讲完了。哪一句说得更顺了？
             <Gloss line={{ en: "Three rounds done. What felt easier?", vi: "Xong ba lượt rồi. Bạn thấy câu nào trôi chảy hơn?" }} />
           </p>
-          <button type="button" onClick={() => setStep(0)}>再来一组 · Again · Lặp lại</button>
+          <button type="button" onClick={() => setStep(0)}><Ui zh="再来一组" en="Again" vi="Lặp lại" /></button>
         </>
       )}
     </div>
@@ -81,7 +82,8 @@ function Round({ seconds, cue, step, advance }: {
   const begin = useRef<HTMLButtonElement>(null);
   const [started, setStarted] = useState(false);
   const over = clock.seconds === 0;
-  const next = step === rounds.length - 1 ? "讲完了 · Done · Xong" : "下一遍 · Next · Lượt sau";
+  const text = useText();
+  const next = step === rounds.length - 1 ? text("讲完了", "Done", "Xong") : text("下一遍", "Next", "Lượt sau");
   return (
     <>
       <div role="status">
@@ -94,7 +96,7 @@ function Round({ seconds, cue, step, advance }: {
           </p>
         )}
       </div>
-      <span className="clock" role="timer" aria-label="这一遍剩余时间 · Time left · Còn lại">{clockLabel(clock.seconds)}</span>
+      <span className="clock" role="timer" aria-label={text("这一遍剩余时间", "Time left", "Còn lại")}>{clockLabel(clock.seconds)}</span>
       <div className="row">
         <button ref={begin} type="button" className="primary" aria-describedby="retell-instruction" onClick={() => {
           if (over) return advance();
@@ -102,13 +104,13 @@ function Round({ seconds, cue, step, advance }: {
           if (clock.running) clock.pause();
           else clock.start();
         }}>
-          {over ? next : clock.running ? "暂停 · Pause · Tạm dừng" : started ? "继续 · Resume · Tiếp tục" : "开始 · Start · Bắt đầu"}
+          {over ? next : clock.running ? text("暂停", "Pause", "Tạm dừng") : started ? text("继续", "Resume", "Tiếp tục") : text("开始", "Start", "Bắt đầu")}
         </button>
         {started && (
           <>
             {!over && <button type="button" onClick={advance}>{next}</button>}
             <button type="button" className="link" onClick={() => { clock.reset(); setStarted(false); begin.current?.focus(); }}>
-              这遍重来 · Restart · Làm lại
+              {text("这遍重来", "Restart", "Làm lại")}
             </button>
           </>
         )}

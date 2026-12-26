@@ -1,3 +1,4 @@
+import { useText } from "./Ui.tsx";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CLIPS, type ClipId } from "../../content/clips.ts";
 import { FILMS } from "../../content/films.ts";
@@ -26,6 +27,7 @@ function Speech({ line }: { line: Line }) {
 }
 
 export function ClipPlayer({ id }: { id: ClipId }) {
+  const label = useText();
   const story = FILMS[id];
   const { seconds, pauseAt } = CLIPS[id];
   const [step, setStep] = useState<keyof typeof stages>("watch");
@@ -203,7 +205,7 @@ export function ClipPlayer({ id }: { id: ClipId }) {
           ) : (
             <>
               <video ref={media} muted playsInline preload="none" width={490} height={360} poster={"/cinema/" + id + ".webp"}
-                aria-label={story.title.zh + " · " + story.title.en + " · " + story.title.vi}
+                aria-label={label(story.title.zh, story.title.en, story.title.vi)}
                 onPlay={(e) => {
                   if (!wantsPlay.current) e.currentTarget.pause();
                   setPlaying(!e.currentTarget.paused);

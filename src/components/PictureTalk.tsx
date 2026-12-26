@@ -1,3 +1,4 @@
+import { Ui } from "./Ui.tsx";
 import { useLayoutEffect, useRef, useState } from "react";
 import { SCENES } from "../../content/scenes.ts";
 import type { Topic } from "../../content/types.ts";
@@ -30,9 +31,8 @@ export default function PictureTalk({ topic }: { topic: Pick<Topic, "id" | "titl
   return (
     <div className={"picture-talk" + (plain ? " plain" : "")}>
       <div className="picture-tools">
-        <button type="button" className="plain-switch" onClick={() => setPlain(!plain)}
-          aria-label={plain ? "回到问题 · Questions · Câu hỏi" : "只看图 · Picture only · Chỉ xem tranh"}>
-          <Icon name={plain ? "previous" : "expand"} />{plain ? "回到问题" : "只看图"}
+        <button type="button" className="plain-switch" onClick={() => setPlain(!plain)}>
+          <Icon name={plain ? "previous" : "expand"} />{plain ? <Ui zh="回到问题" en="Questions" vi="Câu hỏi" /> : <Ui zh="只看图" en="Picture only" vi="Chỉ xem tranh" />}
         </button>
         {!plain && <LanguageToggles />}
       </div>

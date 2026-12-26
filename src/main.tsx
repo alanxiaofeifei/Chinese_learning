@@ -6,6 +6,7 @@ import { DataProvider } from "./data.tsx";
 import { DisplayProvider } from "./display.tsx";
 import "./styles.css";
 import "./scenes.css";
+import "./interface.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

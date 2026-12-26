@@ -46,9 +46,9 @@ export function DisplayProvider({ children }: { children: ReactNode }) {
 export const useDisplay = () => use(DisplayContext);
 
 const TOGGLES: { key: keyof Display; label: string; name: string }[] = [
-  { key: "pinyin", label: "拼音", name: "显示拼音" },
-  { key: "en", label: "EN", name: "显示英文 EN" },
-  { key: "vi", label: "VI", name: "显示越南语 VI" },
+  { key: "pinyin", label: "拼音", name: "显示拼音 · Pinyin · Phiên âm" },
+  { key: "en", label: "EN", name: "显示英文 EN · English" },
+  { key: "vi", label: "VI", name: "显示越南语 VI · Tiếng Việt" },
 ];
 
 // 切换拼音或译文时只更新开关和对应文字，不重新计算备课、复习队列和图表。
@@ -57,7 +57,7 @@ export function LanguageToggles() {
   return (
     <div className="toggles">
       {TOGGLES.map((t) => (
-        <button key={t.key} type="button" aria-pressed={display[t.key]} aria-label={t.name} onClick={() => toggle(t.key)}>
+        <button key={t.key} type="button" aria-pressed={display[t.key]} aria-label={t.name} title={t.name} onClick={() => toggle(t.key)}>
           {t.label}
         </button>
       ))}

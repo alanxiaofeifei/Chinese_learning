@@ -1,3 +1,4 @@
+import { Ui } from "./Ui.tsx";
 import { retention } from "../../content/retention.ts";
 import { homeworkSlot } from "../../shared/voice.ts";
 import { useRef, useState, type SubmitEvent } from "react";
@@ -19,7 +20,7 @@ interface Props {
 export function RecapEditor(props: Props) {
   const [editing, setEditing] = useState(false);
   return editing ? <Form {...props} close={() => setEditing(false)} /> : (
-    <button className="link" type="button" onClick={() => setEditing(true)}>修改这场记录</button>
+    <button className="link" type="button" onClick={() => setEditing(true)}><Ui zh="修改这场记录" en="Edit lesson" vi="Sửa buổi học" /></button>
   );
 }
 
@@ -52,29 +53,29 @@ function Form({ session, topic, snap, close }: Props & { close: () => void }) {
 
   return (
     <form className="recap-edit" onSubmit={save}>
-      <label htmlFor="recap-feedback">教练的反馈</label>
+      <label htmlFor="recap-feedback"><Ui inline zh="教练的反馈" en="Coach’s feedback" vi="Nhận xét của người hướng dẫn" /></label>
       <textarea rows={3} maxLength={500} id="recap-feedback" value={feedback} onChange={(e) => setFeedback(e.target.value)} />
       <GuessField value={guess} onChange={setGuess} />
       <fieldset>
-        <legend>当晚用上的目标句</legend>
+        <legend><Ui inline zh="当晚用上的目标句" en="Phrases used" vi="Câu đã dùng" /></legend>
         <ul className="phrase-checks">
-          {topic.phrases.map(({ zh }) => (
+          {topic.phrases.map(({ zh, en, vi }) => (
             <li key={zh}>
               <label>
                 <input type="checkbox" checked={phrasesUsed.includes(zh)}
                   onChange={(e) => setUsed(e.target.checked ? [...phrasesUsed, zh] : phrasesUsed.filter((p) => p !== zh))} />
-                {zh}
+                <Ui zh={zh} en={en} vi={vi} />
               </label>
             </li>
           ))}
         </ul>
       </fieldset>
       <div className="row">
-        <button className="primary" type="submit" disabled={busy}>保存修改</button>
-        <button type="button" onClick={close} disabled={busy}>取消</button>
+        <button className="primary" type="submit" disabled={busy}><Ui zh="保存修改" en="Save changes" vi="Lưu thay đổi" /></button>
+        <button type="button" onClick={close} disabled={busy}><Ui zh="取消" en="Cancel" vi="Hủy" /></button>
         {voice ? <p>这场有睡前录音。如需删除场次，请先由学员删除录音。</p> : (
           <button className="link danger" type="button" onClick={() => dialog.current?.showModal()} disabled={busy}>
-            删除误开的场次
+            <Ui zh="删除误开的场次" en="Remove accidental lesson" vi="Xóa buổi học mở nhầm" />
           </button>
         )}
       </div>
@@ -87,8 +88,8 @@ function Form({ session, topic, snap, close }: Props & { close: () => void }) {
           <p>{retention}</p>
         </div>
         <div className="row">
-          <button type="button" onClick={() => dialog.current?.close()}>保留这场</button>
-          <button className="danger" type="button" onClick={remove}>确认删除这场</button>
+          <button type="button" onClick={() => dialog.current?.close()}><Ui zh="保留这场" en="Keep lesson" vi="Giữ buổi học" /></button>
+          <button className="danger" type="button" onClick={remove}><Ui zh="确认删除这场" en="Confirm deletion" vi="Xác nhận xóa" /></button>
         </div>
       </dialog>
     </form>

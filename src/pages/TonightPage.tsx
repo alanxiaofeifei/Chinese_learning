@@ -1,3 +1,4 @@
+import { Ui, useText } from "../components/Ui.tsx";
 import { Examples } from "../components/Examples.tsx";
 import { Link } from "react-router";
 import { lazy, Suspense, useState } from "react";
@@ -23,7 +24,7 @@ const MistakeForm = lazy(() => import("../components/MistakeForm.tsx")
   .catch(() => ({ default: PanelError })));
 
 function PanelError() {
-  return <p className="panel-notice" role="alert">暂时没有加载好。请检查网络后刷新页面。</p>;
+  return <p className="panel-notice" role="alert"><Ui zh="暂时没有加载好。请检查网络后刷新页面。" en="Check your connection and reload." vi="Kiểm tra kết nối mạng rồi tải lại." /></p>;
 }
 
 const WEEKDAYS = ["一", "二", "三", "四", "五", "六", "日"];
@@ -40,14 +41,31 @@ export function TonightPage({ snap }: { snap: Snapshot }) {
 
   return (
     <div className={coach ? "tonight coach-tonight" : "tonight"}>
+      {!coach && active && (
+        <Link className="button primary join-lesson" to={`/session/${active.id}`}>
+          <Icon name="camera" /><Ui inline zh="进入课堂" en="Join lesson" vi="Vào lớp" /><Icon name="arrow" />
+        </Link>
+      )}
+      {!coach && (
+        <div className="study-paths">
+          <Link to="/topics"><Icon name="book" /><Ui zh="学习 · 看图选话题" en="Learn with pictures" vi="Học theo tranh" /></Link>
+          <Link to="/mistakes"><Icon name="note" /><Ui zh="复习 · 错句本" en="Review notebook" vi="Sổ ôn tập" />
+            {due > 0 && <strong>{due}</strong>}
+          </Link>
+        </div>
+      )}
       {topic && (
         <section className="tonight-topic">
           <div className="topic-copy">
             <div className="cover-meta">
-              <span className="kicker">{active ? "正在聊" : doneToday ? "今晚聊完了，下次聊" : "今晚聊"}</span>
-              <span>{topic.floor} 楼 · {topic.kind === "work" ? "工作" : "生活"}</span>
+              <span className="kicker">{active ? <Ui inline zh="正在聊" en="Live" vi="Đang học" />
+                : doneToday ? <Ui inline zh="今晚聊完了，下次聊" en="Next time" vi="Buổi tới" />
+                : <Ui inline zh="今晚聊" en="Tonight" vi="Tối nay" />}</span>
+              <Ui inline zh={topic.floor + " 楼 · " + (topic.kind === "work" ? "工作" : "生活")}
+                en={"Floor " + topic.floor + (topic.kind === "work" ? " · Work" : " · Life")}
+                vi={"Tầng " + topic.floor + (topic.kind === "work" ? " · Công việc" : " · Đời sống")} />
               {needsCheck(topic, snap) && (
-                <span className="home-unchecked">还没校对{!coach && <span className="sr-only"> · Not proofread · Chưa kiểm tra</span>}</span>
+                <span className="home-unchecked"><Ui inline zh="还没校对" en="Not proofread" vi="Chưa kiểm tra" /></span>
               )}
             </div>
             <div className="cover-line">
@@ -62,23 +80,24 @@ export function TonightPage({ snap }: { snap: Snapshot }) {
             {!coach && <Gloss line={topic.scene} />}
             {!coach && active && <LearnerProgress count={active.phrasesUsed.length} />}
             <div className="row cover-actions">
-              {active ? (
+              {active ? coach && (
                 <Link className="button primary" to={`/session/${active.id}`}>
-                  {coach ? "继续" : "进去看"}<Icon name="arrow" />
+                  <Ui zh="继续" en="Resume" vi="Tiếp tục" /><Icon name="arrow" />
                 </Link>
               ) : (
                 <StartButton topicId={topic.id} />
               )}
               <Link className="button" to={`/topics/${topic.id}`}>
-                <Icon name="book" />先预习
+                <Icon name="book" /><Ui zh="先预习" en="Preview" vi="Xem trước" />
               </Link>
-              {!active && <Link to="/topics"><Icon name="swap" />换个话题</Link>}
-              {coach && <a className="prep-jump" href="#prep">备课</a>}
+              {coach && !active && <Link to="/topics"><Icon name="swap" /><Ui zh="换个话题" en="All topics" vi="Đổi chủ đề" /></Link>}
+              {coach && <a className="prep-jump" href="#prep"><Ui zh="备课" en="Prepare" vi="Soạn bài" /></a>}
             </div>
             {coach && (
               <div className="coach-start">
                 <Icon name="camera" />
-                <p>{active ? "继续上次的步骤，已填的反馈会留在这台设备上。" : "先接通视频，共享这个页面，再点「开聊」。"}</p>
+                <p>{active ? <Ui zh="继续上次的步骤，已填的反馈会留在这台设备上。" en="Resume with your local draft." vi="Tiếp tục với bản nháp trên máy này." />
+                  : <Ui zh="先接通视频，共享这个页面，再点「开聊」。" en="Share this tab on your call, then start." vi="Chia sẻ thẻ này khi gọi video rồi bắt đầu." />}</p>
                 <CoachPractice />
               </div>
             )}
@@ -116,7 +135,7 @@ export function TonightPage({ snap }: { snap: Snapshot }) {
           </section>
         )}
         <section className="week-panel">
-          <h2>这周</h2>
+          <h2><Ui inline zh="这周" en="This week" vi="Tuần này" /></h2>
           <ol className="week">
             {week.days.map((d, i) => (
               <li key={d.date} className={`${d.done ? "on" : ""}${d.date === snap.today ? " today" : ""}`}>
@@ -127,10 +146,15 @@ export function TonightPage({ snap }: { snap: Snapshot }) {
               </li>
             ))}
           </ol>
-          <p>聊了 {week.done} 天，目标 {WEEKLY_GOAL} 天。{week.streak > 0 && `已经连续 ${week.streak} 周达标。`}</p>
+          <p>聊了 {week.done} 天，目标 {WEEKLY_GOAL} 天。{week.streak > 0 && `已经连续 ${week.streak} 周达标。`}
+            <Gloss line={{
+              en: `${week.done} / ${WEEKLY_GOAL} days` + (week.streak ? ` · ${week.streak} week streak` : ""),
+              vi: `${week.done} / ${WEEKLY_GOAL} ngày` + (week.streak ? ` · Đạt mục tiêu ${week.streak} tuần liên tiếp` : ""),
+            }} />
+          </p>
         </section>
         {!coach && <section>
-          <h2>复习</h2>
+          <h2><Ui inline zh="复习" en="Review" vi="Ôn tập" /></h2>
           {due > 0 ? (
             <p>
               <Link to="/mistakes">{due} 句到期了，现在复习
@@ -150,15 +174,16 @@ export function TonightPage({ snap }: { snap: Snapshot }) {
 }
 
 function CoachPractice() {
+  const text = useText();
   const [visible, setVisible] = useState(false);
   return (
     <>
       <button id="coach-practice" type="button" className="try-class" aria-haspopup="dialog" onClick={() => setVisible(true)}>
-        <Icon name="play" />试带 1 分钟
+        <Icon name="play" /><Ui zh="试带 1 分钟" en="1-min practice" vi="Dạy thử 1 phút" />
       </button>
       {visible && (
-        <Overlay className="practice-dialog" label="教练试带" onClose={() => setVisible(false)}>
-          <Suspense fallback={<p className="panel-notice" role="status">正在准备示例…</p>}>
+        <Overlay className="practice-dialog" label={text("教练试带", "Coach practice", "Dạy thử")} onClose={() => setVisible(false)}>
+          <Suspense fallback={<p className="panel-notice" role="status"><Ui zh="正在准备示例…" en="Loading demo…" vi="Đang tải ví dụ…" /></p>}>
             <Walkthrough onClose={() => setVisible(false)} />
           </Suspense>
         </Overlay>
@@ -172,7 +197,7 @@ function QuickNote() {
   const [opened, setOpened] = useState(false);
   return (
     <details className="quick-note" onToggle={(e) => { if (e.currentTarget.open) setOpened(true); }}>
-      <summary><Icon name="note" />工作中听到的错句，随手记</summary>
+      <summary><Icon name="note" /><Ui inline zh="工作中听到的错句，随手记" en="Add a correction" vi="Ghi câu cần sửa" /></summary>
       {opened && (
         <Suspense fallback={<p role="status">正在打开错句本…</p>}>
           <MistakeForm />

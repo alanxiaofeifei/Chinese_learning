@@ -1,3 +1,4 @@
+import { Ui, useText } from "./Ui.tsx";
 import { NoteAudio } from "./ExampleAudio.tsx";
 import { useLayoutEffect, useRef, useState } from "react";
 import { variations } from "../../content/drillCopy.ts";
@@ -56,7 +57,7 @@ function Practice({ examples, recent, open, select }: {
           )}
         </div>
         <button ref={trigger} type="button" onClick={toggle} aria-expanded={open}>
-          {open ? "收起 · Close · Đóng" : "开始 · Start · Bắt đầu"}
+          {open ? <Ui zh="收起" en="Close" vi="Đóng" /> : <Ui zh="开始" en="Start" vi="Bắt đầu" />}
         </button>
       </div>
       {open && <Rounds examples={examples} />}
@@ -65,6 +66,7 @@ function Practice({ examples, recent, open, select }: {
 }
 
 function Rounds({ examples }: { examples: Mistake[] }) {
+  const text = useText();
   const clock = useCountdown(DRILL_SECONDS, true);
   const phase = clock.seconds > 180 ? 0 : clock.seconds > 60 ? 1 : clock.seconds > 0 ? 2 : 3;
   const current = examples[phase];
@@ -72,9 +74,9 @@ function Rounds({ examples }: { examples: Mistake[] }) {
     <div className="drill-body">
       {phase < 3 && (
         <div className="drill-top">
-          <span className="clock" role="timer" aria-label="小练剩余时间 · Time left · Còn lại">{clockLabel(clock.seconds)}</span>
+          <span className="clock" role="timer" aria-label={text("小练剩余时间", "Time left", "Còn lại")}>{clockLabel(clock.seconds)}</span>
           <button type="button" onClick={clock.running ? clock.pause : clock.start}>
-            {clock.running ? "暂停 · Pause · Tạm dừng" : "继续 · Resume · Tiếp tục"}
+            {clock.running ? <Ui zh="暂停" en="Pause" vi="Tạm dừng" /> : <Ui zh="继续" en="Resume" vi="Tiếp tục" />}
           </button>
         </div>
       )}
@@ -111,10 +113,10 @@ function Exercise({ note }: { note: Mistake }) {
   const cue = variations[note.kind];
   return (
     <>
-      <p className="muted drill-original">原话 · Original · Câu gốc <s>{note.said}</s></p>
+      <p className="muted drill-original"><Ui inline zh="原话" en="Original" vi="Câu gốc" /> <s>{note.said}</s></p>
       <p className="drill-gap">{fillBlank(note.said, note.better)}</p>
       <details onToggle={(event) => setShown(event.currentTarget.open)}>
-        <summary>对照改法 · Check · Xem cách sửa</summary>
+        <summary><Ui inline zh="对照改法" en="Check" vi="Xem cách sửa" /></summary>
         <p className="better"><Zh>{note.better}</Zh></p>
         <FlagMistake mistake={note} />
         {shown && <NoteAudio note={note} />}
