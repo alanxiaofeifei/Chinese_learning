@@ -122,10 +122,16 @@ export function TonightPage({ snap }: { snap: Snapshot }) {
             <p>今天没有要复习的句子了。<Gloss line={{ en: "All done for today.", vi: "Hôm nay không còn câu nào cần ôn." }} /></p>
           )}
         </section>}
-        {!coach && last?.feedback && (
+        {!coach && last && (last.feedback || last.hasBoard) && (
           <section>
-            <h2>上次的反馈</h2>
-            <blockquote>{last.feedback}</blockquote>
+            <h2>上次的反馈<Gloss line={{ en: "Last lesson", vi: "Buổi học trước" }} /></h2>
+            {last.feedback && <blockquote>{last.feedback}</blockquote>}
+            {last.hasBoard && (
+              <Link className="board-link" to={`/session/${last.id}#board`}>
+                <Icon name="note" /> 回看课堂黑板
+                <Gloss line={{ en: "Review the blackboard", vi: "Xem lại bảng lớp" }} />
+              </Link>
+            )}
           </section>
         )}
         {coach && !active && (

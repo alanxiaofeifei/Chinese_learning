@@ -23,6 +23,7 @@ test("在原有数据上逐项升级，保留旧值，未知字段留空，旧�
     assert.deepEqual(db.prepare(`SELECT ${columns} FROM ${t}`).all(), before[i]);
   });
   assert.equal(db.prepare("SELECT guess FROM sessions").get().guess, null);
+  assert.deepEqual(Object.values(db.prepare("SELECT board_text, board_revision FROM sessions").get()), [null, null]);
   assert.deepEqual(Object.values(db.prepare("SELECT reviewed_at, rated_by, previous_box FROM reviews").get()), [null, null, null]);
   db.exec("INSERT INTO reviews(id,mistake_id,rating,reviewed_on) VALUES ('r2','m','hint','2026-06-03')");
   assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);

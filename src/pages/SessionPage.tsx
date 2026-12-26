@@ -1,3 +1,5 @@
+import { Blackboard, SavedBoard } from "../components/Blackboard.tsx";
+import { useBoard } from "../useBoard.ts";
 import { Voice } from "../components/Voice.tsx";
 import { ExampleAudio } from "../components/ExampleAudio.tsx";
 import { homeworkSlot, phraseSlot } from "../../shared/voice.ts";
@@ -43,7 +45,7 @@ export function SessionPage({ snap }: { snap: Snapshot }) {
   return session.finishedAt ? (
     <Recap autoPlay={autoPlay} snap={snap} session={session} topic={topic} />
   ) : (
-    <Live key={session.id} snap={snap} session={session} topic={topic} />
+    <Live key={snap.role + session.id} snap={snap} session={session} topic={topic} />
   );
 }
 
@@ -64,6 +66,7 @@ function Live({ snap, session, topic }: { snap: Snapshot; session: Session; topi
     writeDraft(key, next);
   }
   const coach = snap.role === "coach";
+  const board = useBoard(session, coach);
   const mistakes = lessonMistakes(snap, session.id);
 
   const steps = useRef<HTMLElement>(null);
@@ -107,6 +110,7 @@ function Live({ snap, session, topic }: { snap: Snapshot; session: Session; topi
             <a href="#notes">记错句</a>
           </div>
         ) : <LearnerProgress count={phrases.used.length} />}
+        {(coach || board.text) && <Blackboard text={board.text} editor={coach ? board : undefined} live />}
         {step === "review" && <ReviewDeck />}
         {ready && (
           <section className="start-talking">
@@ -144,7 +148,7 @@ function Live({ snap, session, topic }: { snap: Snapshot; session: Session; topi
             </button>
           </section>
         )}
-        {step === "finish" && <Finish session={session} topic={topic} coach={coach} feedback={feedback}
+        {step === "finish" && <Finish board={board} session={session} topic={topic} coach={coach} feedback={feedback}
           setFeedback={(feedback) => update({ feedback })} saving={phrases.saving}
           takeaways={draft.takeaways} setTakeaways={(takeaways) => update({ takeaways })}
           guess={draft.guess} setGuess={(guess) => update({ guess })} />}
@@ -182,9 +186,15 @@ function Talk({ topic, coach, index, setIndex, phrases, next }: {
       <section className="opener">
         <div className="opener-grid">
           <div>
-            <p className="muted">
-              问题 {index + 1} / {topic.openers.length}
-            </p>
+            <div className="row opener-controls">
+              <p className="muted">问题 {index + 1} / {topic.openers.length}</p>
+              <button type="button" disabled={index === 0} onClick={() => move(-1)}>
+                <Icon name="previous" />上一个
+              </button>
+              <button type="button" className="primary" disabled={index === topic.openers.length - 1} onClick={() => move(1)}>
+                下一个问题<Icon name="arrow" />
+              </button>
+            </div>
             <div className="question-stack" aria-live="polite" aria-atomic="true">
               {topic.openers.map((line, i) => (
                 <div key={line.zh} aria-hidden={i !== index} inert={i !== index}
@@ -194,14 +204,6 @@ function Talk({ topic, coach, index, setIndex, phrases, next }: {
                   <FlagLine topic={topic} lineKey={"opener-" + i} />
                 </div>
               ))}
-            </div>
-            <div className="row">
-              <button type="button" disabled={index === 0} onClick={() => move(-1)}>
-                <Icon name="previous" />上一个
-              </button>
-              <button type="button" className="primary" disabled={index === topic.openers.length - 1} onClick={() => move(1)}>
-                下一个问题<Icon name="arrow" />
-              </button>
             </div>
           </div>
           <ScenePicture topic={topic} />
@@ -259,7 +261,8 @@ function Talk({ topic, coach, index, setIndex, phrases, next }: {
   );
 }
 
-function Finish({ session, topic, coach, feedback, setFeedback, saving, guess, setGuess, takeaways, setTakeaways }: {
+function Finish({ board, session, topic, coach, feedback, setFeedback, saving, guess, setGuess, takeaways, setTakeaways }: {
+  board: ReturnType<typeof useBoard>;
   takeaways: string[]; setTakeaways: (phrases: string[]) => void;
   session: Session; topic: Topic; coach: boolean;
   guess: Session["guess"]; setGuess: (value: Session["guess"]) => void;
@@ -271,13 +274,22 @@ function Finish({ session, topic, coach, feedback, setFeedback, saving, guess, s
 
   async function finish() {
     setBusy(true);
-    await act(() => api("POST", `/sessions/${session.id}/finish`, { feedback, guess, takeaways }));
+    board.setClosing(true);
+    if (await board.flush()) {
+      await act(() => api("POST", `/sessions/${session.id}/finish`, { feedback, guess, takeaways }));
+    } else {
+      document.querySelector<HTMLElement>(".board-warning")?.scrollIntoView({ block: "center" });
+    }
+    board.setClosing(false);
     setBusy(false);
   }
 
   async function abandon() {
-    if (!window.confirm("放弃这一场？不计星星，已经记下的错句会保留。")) return;
-    if (await act(() => api("DELETE", `/sessions/${session.id}`))) navigate("/");
+    if (!window.confirm("放弃这一场？" + (board.text ? "本场板书会一起删除。" : "") + "不计星星，已经记下的错句会保留。")) return;
+    if (await act(() => api("DELETE", `/sessions/${session.id}`))) {
+      board.discard();
+      navigate("/");
+    }
   }
 
   return (
@@ -288,8 +300,9 @@ function Finish({ session, topic, coach, feedback, setFeedback, saving, guess, s
           <textarea id="feedback" rows={3} maxLength={500} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="“总算”用得很自然。下次记得把时间放在动词前面。" />
           <GuessField value={guess} onChange={setGuess} />
           <Takeaways topic={topic} selected={takeaways} onChange={setTakeaways} />
+          {board.failed && <p role="alert">板书还没保存。请先回到黑板核对或重试。</p>}
           <div className="row">
-            <button type="button" className="primary" disabled={busy || saving} onClick={finish}>
+            <button type="button" className="primary" disabled={busy || saving || board.failed} onClick={finish}>
               收工，看星星
             </button>
             <button type="button" className="link" disabled={busy || saving} onClick={abandon}>
@@ -327,6 +340,7 @@ function Recap({ snap, session, topic, autoPlay }: {
       <Celebration session={session} topic={topic} snap={snap} autoPlay={autoPlay} />
       {snap.role === "coach" && <RecapEditor key={session.id} session={session} topic={topic} snap={snap} />}
       <GuessResult value={session.guess} />
+      {session.hasBoard && <SavedBoard key={"board:" + session.id} id={session.id} />}
       {!!session.takeaways?.length && (
         <section className="recap-takeaways">
           <h2>今晚带走的句子<Gloss line={{ en: "Phrases to keep", vi: "Những câu để ôn lại" }} /></h2>

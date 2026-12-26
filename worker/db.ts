@@ -14,6 +14,9 @@ interface SessionRow {
   reviews_cleared: number;
   feedback: string;
   guess: Session["guess"];
+  board_text: string | null;
+  board_revision: number | null;
+  has_board: number;
 }
 
 interface MistakeRow {
@@ -41,6 +44,9 @@ const toSession = (r: SessionRow): Session => ({
   reviewsCleared: r.reviews_cleared === 1,
   feedback: r.feedback,
   guess: r.guess,
+  ...(r.finished_at
+    ? r.has_board ? { hasBoard: true } : {}
+    : r.board_revision ? { board: { text: r.board_text ?? "", revision: r.board_revision } } : {}),
 });
 
 const toMistake = (r: MistakeRow): Mistake => ({
@@ -59,7 +65,10 @@ const toMistake = (r: MistakeRow): Mistake => ({
 
 export async function loadAll(db: D1Database, role: Role, today: string) {
   const [sessions, mistakes, reviews, relapses, removed, undo, issues, checked, recordings] = await db.batch([
-    db.prepare("SELECT * FROM sessions ORDER BY started_at DESC"),
+    db.prepare(`SELECT id, topic_id, held_on, started_at, finished_at, phrases_used, takeaways,
+      reviews_cleared, feedback, guess, board_revision, board_text IS NOT NULL AS has_board,
+      CASE WHEN finished_at IS NULL THEN board_text END AS board_text
+      FROM sessions ORDER BY started_at DESC`),
     db.prepare("SELECT * FROM mistakes WHERE deleted_at IS NULL ORDER BY created_at DESC"),
     db.prepare(`SELECT id, mistake_id AS mistakeId, rating, reviewed_on AS reviewedOn, rated_by AS ratedBy,
       reviewed_at AS reviewedAt, previous_box AS previousBox FROM reviews WHERE undone_at IS NULL ORDER BY reviewed_on DESC, reviewed_at DESC, rowid DESC`),

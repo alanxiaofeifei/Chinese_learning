@@ -51,7 +51,7 @@ test("目标句功能上线之前的 JSON 能直接导入新库，旧字段仍�
     },
   };
   restore(db, file);
-  assert.deepEqual(dump(db).tables.sessions, [{ ...file.tables.sessions[0], takeaways: null }]);
+  assert.deepEqual(dump(db).tables.sessions, [{ ...file.tables.sessions[0], takeaways: null, board_text: null, board_revision: null }]);
   assert.deepEqual(dump(db).tables.mistakes, [{ ...file.tables.mistakes[0], target_topic_id: null }]);
   db.close();
   const bad = database();
@@ -59,6 +59,28 @@ test("目标句功能上线之前的 JSON 能直接导入新库，旧字段仍�
   assert.throws(() => restore(bad, file), /缺列/);
   assert.equal(dump(bad).tables.sessions.length, 0);
   bad.close();
+});
+
+test("旧课不添板书，新课的换行和版本能完整恢复，发布过渡时也保留新列", () => {
+  const source = database();
+  source.exec("INSERT INTO sessions(id,topic_id,held_on,started_at) VALUES ('s','what-to-eat','2026-12-25','2026-12-25T11:00:00Z')");
+  const old = dump(source);
+  old.format = "chinese-learning-v4";
+  delete old.tables.sessions[0].board_text;
+  delete old.tables.sessions[0].board_revision;
+  const before = database();
+  restore(before, old);
+  assert.deepEqual(dump(before), dump(source));
+  source.prepare("UPDATE sessions SET board_text=?, board_revision=2").run("饭好了。\n快来吃！");
+  const file = dump(source);
+  for (const format of [file.format, "chinese-learning-v4"]) {
+    const target = database();
+    restore(target, { ...file, format });
+    assert.deepEqual(dump(target), file);
+    target.close();
+  }
+  before.close();
+  source.close();
 });
 
 test("校对前的 JSON 仍可导入，新 JSON 包含校对表和待改项", () => {

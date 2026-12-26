@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { Blackboard } from "./Blackboard.tsx";
 import { STEPS } from "../lessonDraft.ts";
 import { Icon } from "./Icon.tsx";
 import { SceneArt } from "./SceneArt.tsx";
@@ -16,6 +17,7 @@ export function Walkthrough({ onClose }: { onClose: () => void }) {
   const [answer, setAnswer] = useState(false);
   const [used, setUsed] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [board, setBoard] = useState("");
   const [feedback, setFeedback] = useState("");
   const [done, setDone] = useState(false);
   const item = practice[index]!;
@@ -59,6 +61,7 @@ export function Walkthrough({ onClose }: { onClose: () => void }) {
               )}
               {index === 1 && (
                 <>
+                  <Blackboard text={board} trial={setBoard} />
                   <label><input type="checkbox" checked={used} onChange={(event) => setUsed(event.target.checked)} /> 总算下班了！</label>
                   {used && <p role="status">已勾 1 句。接着问「今天忙什么呢？」</p>}
                 </>

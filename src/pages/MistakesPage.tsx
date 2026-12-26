@@ -1,3 +1,6 @@
+import { Link } from "react-router";
+import { useState } from "react";
+import { topicById } from "../../content/index.ts";
 import { retention } from "../../content/retention.ts";
 import { SEARCH_THRESHOLD } from "../../shared/search.ts";
 import { talkTime } from "../../shared/stats.ts";
@@ -32,6 +35,7 @@ export function MistakesPage({ snap }: { snap: Snapshot }) {
         </div>
       </div>
       <ReviewDeck />
+      <BoardHistory snap={snap} />
       <Drill snap={snap} />
 
       <h2 id="all-notes" tabIndex={-1}>
@@ -57,5 +61,31 @@ export function MistakesPage({ snap }: { snap: Snapshot }) {
         </section>
       )}
     </>
+  );
+}
+
+function BoardHistory({ snap }: { snap: Snapshot }) {
+  const [count, show] = useState(6);
+  const lessons = snap.sessions.filter((s) => s.finishedAt && s.hasBoard);
+  if (!lessons.length) return null;
+  return (
+    <section className="board-history">
+      <h2>课堂黑板<Gloss line={{ en: "Blackboards by lesson", vi: "Bảng theo từng buổi học" }} /></h2>
+      <ul>
+        {lessons.slice(0, count).map((s) => {
+          const title = topicById.get(s.topicId)?.title;
+          return (
+            <li key={s.id}>
+              <Link to={`/session/${s.id}#board`}>{s.heldOn} · {title?.zh}
+                {title && <Gloss line={title} />}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      {count < lessons.length && (
+        <button type="button" onClick={() => show(count + 6)}>更早的板书 · More · Xem thêm</button>
+      )}
+    </section>
   );
 }

@@ -1,5 +1,5 @@
 import { createContext, type ReactNode, use, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { Snapshot } from "../shared/types.ts";
+import type { Board, Snapshot } from "../shared/types.ts";
 import { cleanDrafts } from "./lessonDraft.ts";
 import { api, ApiError } from "./api.ts";
 
@@ -12,6 +12,7 @@ interface Data {
   error: string | null;
   /** 执行一次修改，然后重新拉取数据。失败时把原因放进 error，返回 undefined。 */
   act: <T>(run: () => Promise<T>) => Promise<T | undefined>;
+  rememberBoard: (id: string, board: Board) => void;
   clearError: () => void;
   retry: () => void;
 }
@@ -30,6 +31,14 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const clearError = useCallback(() => setError(null), []);
 
+  const rememberBoard = useCallback((id: string, board: Board) => {
+    setSnap((previous) => {
+      const current = previous?.sessions.find((s) => s.id === id && !s.finishedAt);
+      if (!previous || !current || (current.board?.revision ?? 0) >= board.revision) return previous;
+      return { ...previous, sessions: previous.sessions.map((s) => s === current ? { ...s, board } : s) };
+    });
+  }, []);
+
   const revision = useRef(0);
   const refresh = useCallback(async () => {
     const version = ++revision.current;
@@ -37,7 +46,15 @@ export function DataProvider({ children }: { children: ReactNode }) {
       const next = await api<Snapshot>("GET", "/state");
       if (revision.current !== version) return;
       syncDrafts(next);
-      setSnap(next);
+      setSnap((previous) => {
+        // 刷新请求可能先于板书保存发出，保留已收到回执的较新版本。
+        if (previous?.role !== next.role) return next;
+        const local = previous.sessions.find((s) => !s.finishedAt && s.board);
+        if (!local?.board) return next;
+        const remote = next.sessions.find((s) => s.id === local.id && !s.finishedAt);
+        if (!remote || (remote.board?.revision ?? 0) >= local.board.revision) return next;
+        return { ...next, sessions: next.sessions.map((s) => s === remote ? { ...s, board: local.board } : s) };
+      });
     } catch (e) {
       if (revision.current !== version) return;
       if (e instanceof ApiError && e.status === 401) setSnap(null);
@@ -97,7 +114,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     };
   }, [loggedIn, refresh]);
 
-  // 学员在课堂里时只取当前场次的勾选，收工才整页同步。隐藏的标签不轮询。
+  // 学员在课堂里时只取当前场次的勾选和板书，收工才整页同步。隐藏的标签不轮询。
   const activeId = snap?.role === "learner" && snap.sessions.find((s) => !s.finishedAt)?.id;
   useEffect(() => {
     if (!activeId) return;
@@ -108,7 +125,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       pending = true;
       const version = revision.current;
       try {
-        const { phrasesUsed } = await api<{ phrasesUsed: string[] | null }>("GET", "/sessions/" + activeId + "/live");
+        const { phrasesUsed, board } = await api<{ phrasesUsed: string[] | null; board?: Board }>("GET", "/sessions/" + activeId + "/live");
         if (cancelled || revision.current !== version) return;
         if (!phrasesUsed) {
           await refresh();
@@ -117,8 +134,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
         setSnap((previous) => {
           if (previous?.role !== "learner") return previous;
           const current = previous.sessions.find((s) => s.id === activeId && !s.finishedAt);
-          if (!current || JSON.stringify(current.phrasesUsed) === JSON.stringify(phrasesUsed)) return previous;
-          const sessions = previous.sessions.map((s) => s === current ? { ...s, phrasesUsed } : s);
+          if (!current) return previous;
+          const changed = board && board.revision > (current.board?.revision ?? 0);
+          if (!changed && JSON.stringify(current.phrasesUsed) === JSON.stringify(phrasesUsed)) return previous;
+          const sessions = previous.sessions.map((s) => s === current ? { ...s, phrasesUsed, ...(changed ? { board } : {}) } : s);
           return { ...previous, sessions };
         });
       } catch (e) {
@@ -135,7 +154,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     };
   }, [activeId, refresh]);
 
-  const value = useMemo(() => ({ snap, error, act, clearError, retry }), [snap, error, act, clearError, retry]);
+  const value = useMemo(() => ({ snap, error, act, clearError, retry, rememberBoard }), [snap, error, act, clearError, retry, rememberBoard]);
   return <DataContext value={value}>{children}</DataContext>;
 }
 
