@@ -36,6 +36,7 @@ try {
       return route.fulfill({ path: join(root, path) });
     });
     await page.goto("http://127.0.0.1/session/demo");
+    await page.locator(".guide-close").click();
     await page.locator(".steps button").last().click();
     await page.locator(".finish ruby").first().waitFor();
     const cdp = await page.context().newCDPSession(page);

@@ -6,6 +6,7 @@ import { api } from "./api.ts";
 import { useData } from "./data.tsx";
 import { LanguageToggles, siteNames, useDisplay } from "./display.tsx";
 import { lazyPage } from "./lazyPage.tsx";
+import { Guide } from "./guide/Guide.tsx";
 import { LandingPage } from "./pages/LandingPage.tsx";
 import { TonightPage } from "./pages/TonightPage.tsx";
 
@@ -33,7 +34,7 @@ export function App() {
       <header className="site-header">
         <Link to="/" className="wordmark">
           <img src="/favicon.svg" width="36" height="36" alt="" />
-          {siteNames[locale ?? "zh"]}
+          <span>{siteNames[locale ?? "zh"]}</span>
         </Link>
         <nav aria-label={text("主导航", "Main navigation", "Điều hướng chính")}>
           {snap && <NavLink to="/"><Ui zh="今晚" en="Tonight" vi="Tối nay" /></NavLink>}
@@ -49,6 +50,7 @@ export function App() {
             <NavLink to="/updates"><Ui zh="最近更新" en="Updates" vi="Cập nhật" />{seen !== import.meta.env.LATEST_CHANGE && <span className="fresh" aria-label={text("新", "New", "Mới")}>新</span>}</NavLink>
           )}
         </nav>
+        {snap !== undefined && <Guide key={snap?.role ?? "guest"} role={snap?.role ?? "guest"} />}
         <LanguageToggles />
       </header>
 

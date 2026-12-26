@@ -58,6 +58,7 @@ export async function capture(seconds: number, signal: AbortSignal, onTick: (sec
   // 切页动画和按需加载都会推迟组件卸载。只要准备离开当前页，就同步关闭设备。
   function follow(event: MouseEvent) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (event.target instanceof Element && event.target.closest(".guide-launch")) return complete();
     const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>("a[href]");
     if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
     if (link.origin !== location.origin || link.pathname !== location.pathname || link.search !== location.search) complete();

@@ -55,6 +55,7 @@ try {
     await page.waitForFunction(([selector, language]) => document.querySelector(selector)?.getClientRects().length
       && document.querySelector(language)?.getClientRects().length, [main, initial]);
     const ready = await page.evaluate(() => Math.round(performance.now()));
+    await page.locator(".guide-close").tap();
     if (role === "访客") {
       await page.getByRole("button", { name: "English", exact: true }).tap();
       await page.locator('.welcome-languages [lang="en"][aria-pressed=true]').waitFor();

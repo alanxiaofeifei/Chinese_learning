@@ -56,6 +56,7 @@ try {
     });
     await page.goto("http://127.0.0.1/", { waitUntil: "domcontentloaded" });
     await page.locator(".tonight").waitFor();
+    await page.locator(".guide-close").click();
     const toggle = page.getByRole("button", { name: "显示英文" });
     await toggle.click();
     assert.equal(await toggle.getAttribute("aria-pressed"), "false");

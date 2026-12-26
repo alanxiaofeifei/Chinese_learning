@@ -2,12 +2,20 @@
 
 更新时间为 2026 年 12 月 26 日（越南时间）。
 
-**阶段 1 至 5 和收尾已完成。课后改进做到 5.16，开课时间为晚上六点半。** [打开网站](https://chinese.alanzhu.dev) · [教练查看最近更新](https://chinese.alanzhu.dev/updates) · [上线总结和验收](REPORT.md)
+**阶段 1 至 5 和收尾已完成。课后改进做到 5.17，开课时间为晚上六点半。** [打开网站](https://chinese.alanzhu.dev) · [教练查看最近更新](https://chinese.alanzhu.dev/updates) · [上线总结和验收](REPORT.md)
 
-**下一步**　按 5.17 增加分身份的新手指引，再接上 5.18 的首页介绍视频。下次课可以在[同人展](https://chinese.alanzhu.dev/topics/pin-trade#natural-expressions)试一张卡，听听学员会怎么向家人解释“吃谷”。黑板上单独写一行“吃谷”，学员课后可以回看并换个听众再说。新闻课可换成当周有出处的消息。越南语只做了[试课规划](VIETNAMESE-PLAN.md)，等负责人明确说开始。阶段 6 未开始。
+**下一步**　完成 5.18 的首页介绍视频。下次课可以在[同人展](https://chinese.alanzhu.dev/topics/pin-trade#natural-expressions)试一张卡，听听学员会怎么向家人解释“吃谷”。黑板上单独写一行“吃谷”，学员课后可以回看并换个听众再说。新闻课可换成当周有出处的消息。越南语只做了[试课规划](VIETNAMESE-PLAN.md)，等负责人明确说开始。阶段 6 未开始。
+
+## 跟着点一遍
+
+- 5.17 打开网站或换身份会弹出指引，点 × 或按 Esc 只关这次，勾选“下次不再提醒”后在这台设备的当前浏览器记住。访客、教练、学员各记各的。随时从顶部黄色[新手指引](https://chinese.alanzhu.dev/#guide)重开，取消勾选可恢复提醒。登录页三语跟着右上角，课内指引可单独选语言。
+- 先看布局，再点高亮的真实入口。访客从话题试一张图。学员从“学习”到“复习”翻示例卡、找板书、看“成长”。教练从备课卡进入不保存的试带黑板。输过口令、正在上课或复习时留在当前页。指引本身不登录、开课、评分、录音、发 AI 请求或保存练习。查找功能可以用任意一种语言搜索，越南语可不输入声调。
+- 本地 `npm run check` 通过 367 项应用和接口测试及 39 项脚本测试。首屏脚本 gzip 123.14 KB。Chromium 和 WebKit 分别通过 9 项针对性检查。千场数据切换和收工动画在独立复测中通过。慢网计时包含关掉弹窗再切语言的两次点按。本机增加触控提示、减少小屏遮罩动画并对照两个 Chromium 后仍有超过 3 秒的情况，保留原限制，以同配置 CI 实测并继续复核。
+- 本地检查了三种身份、横竖屏、明暗色和放大字体，宽 320 至 1240 像素，共 132 处弹窗、聚光和示例布局。横屏靠近页尾时留出临时滚动空间，避免盖住输入框。指引内的操作支持键盘，减少动效时直接切换。[合并记录](https://github.com/alanxiaofeifei/Chinese_learning/pulls?q=is%3Apr+5.17+in%3Atitle) · [主分支检查和发布](https://github.com/alanxiaofeifei/Chinese_learning/actions/workflows/ci.yml?query=branch%3Amain) · [线上版本](https://chinese.alanzhu.dev/api/health)
 
 ## 学习、复习和三语界面
 
+- [#51](https://github.com/alanxiaofeifei/Chinese_learning/pull/51) 已合并。[分支检查](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51966804966)和[主分支检查与发布](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51967867258)中，Chromium、减少动效及 WebKit 各通过 103 项。主分支慢网三种身份在 1.31 至 1.46 秒内切换语言，千场数据首次切换耗时 83 至 104 毫秒。已核对线上版本 `2e28823`、数据库、教练只读登录和 AI 配置。浏览器打开公开网站，切换三种登录语言、开关英文并进入 50 个话题中的一课，12 个静态文件与本地发布构建一致。
 - 5.16 学员打开[首页](https://chinese.alanzhu.dev/)就能从蓝色入口[学习](https://chinese.alanzhu.dev/topics)、从绿色入口[复习](https://chinese.alanzhu.dev/mistakes)。复习旁的数字是当前要练的句数，教练开场后“进入课堂”排在最前。顶部的“今晚”回首页，“成长”能看历史课堂和录音。
 - 5.18 已收到负责人从 Google AI Studio 导出的三语对白，已听完并确认结尾完整。等视频制作完成后接到登录页。
 - 输口令时，右上角三选一。站名、浏览器标签、介绍和登录框一起换语言，已输入的口令保留在当前表单。选择记在本机。
