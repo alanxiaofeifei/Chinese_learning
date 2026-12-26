@@ -68,6 +68,7 @@
 }
 .blackboard textarea::placeholder { font-size: 1.15rem; }
 .live .board-reading { max-height: 11em; }
+.saved-board > .blackboard .board-reading { max-height: min(13em, 44dvh); }
 .board-warning { padding: 0.65rem 0; font-size: 1rem; }
 .board-warning button { margin: 0.5rem 0.5rem 0 0; }
 .board-compare { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--action); }

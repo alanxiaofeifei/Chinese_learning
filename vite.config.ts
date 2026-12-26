@@ -1,6 +1,8 @@
 import { cloudflare } from "@cloudflare/vite-plugin";
 import react from "@vitejs/plugin-react";
 import { TOPICS } from "./content/index.ts";
+import { practiceTexts } from "./shared/examples.ts";
+import { buildReadings } from "./shared/practicePinyin.ts";
 import { annotate } from "./src/pinyin.ts";
 import type { TopicPreview } from "./content/types.ts";
 import { latestChange } from "./content/changelog.ts";
@@ -16,6 +18,9 @@ export default defineConfig({
   define: {
     "import.meta.env.LATEST_CHANGE": JSON.stringify(latestChange),
     "import.meta.env.TOPIC_PREVIEWS": JSON.stringify(previews),
+    // 按需加载的例句卡只带可用的读音和同话题备选句，不加载整本词典和全套教案。
+    "import.meta.env.PRACTICE_READINGS": JSON.stringify(buildReadings(practiceTexts(TOPICS), annotate)),
+    "import.meta.env.PRACTICE_TOPICS": JSON.stringify(Object.fromEntries(TOPICS.map(({ id, phrases }) => [id, { phrases }]))),
   },
   cacheDir: process.env.E2E_LOCAL === "1" ? "node_modules/.vite-browser" : undefined,
   plugins: [react(), cloudflare(process.env.E2E_LOCAL === "1"

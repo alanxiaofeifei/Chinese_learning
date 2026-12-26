@@ -1,3 +1,4 @@
+import { Examples } from "../components/Examples.tsx";
 import { Blackboard, SavedBoard } from "../components/Blackboard.tsx";
 import { useBoard } from "../useBoard.ts";
 import { Voice } from "../components/Voice.tsx";
@@ -340,7 +341,7 @@ function Recap({ snap, session, topic, autoPlay }: {
       <Celebration session={session} topic={topic} snap={snap} autoPlay={autoPlay} />
       {snap.role === "coach" && <RecapEditor key={session.id} session={session} topic={topic} snap={snap} />}
       <GuessResult value={session.guess} />
-      {session.hasBoard && <SavedBoard key={"board:" + session.id} id={session.id} />}
+      {session.hasBoard && <SavedBoard key={"board:" + session.id} id={session.id} practiceTopic={snap.role === "learner" ? topic.id : undefined} />}
       {!!session.takeaways?.length && (
         <section className="recap-takeaways">
           <h2>今晚带走的句子<Gloss line={{ en: "Phrases to keep", vi: "Những câu để ôn lại" }} /></h2>
@@ -357,8 +358,10 @@ function Recap({ snap, session, topic, autoPlay }: {
       )}
       {session.feedback && (
         <>
-          <h2>教练的反馈</h2>
+          <h2>教练的反馈<Gloss line={{ en: "Coach’s feedback", vi: "Nhận xét của người hướng dẫn" }} /></h2>
           <blockquote>{session.feedback}</blockquote>
+          {snap.role === "learner" && <Examples text={session.feedback} corrections={mistakes}
+            takeaways={session.takeaways} topicId={topic.id} />}
         </>
       )}
       <h2>睡前 30 秒，发一条语音

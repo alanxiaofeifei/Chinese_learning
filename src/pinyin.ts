@@ -3,6 +3,11 @@ import { customPinyin, pinyin } from "pinyin-pro";
 
 /** 词库认错的词在这里纠正。改完跑 npm test，例句在 test/unit/pinyin.test.ts。 */
 customPinyin({
+  只拍: "zhǐ pāi",
+  只买: "zhǐ mǎi",
+  你有空: "nǐ yǒu kòng",
+  吃过: "chī guo",
+  来不及: "lái bu jí",
   还给: "huán gěi",
   一动不动: "yí dòng bú dòng",
   怎么着: "zěn me zhe",
@@ -133,6 +138,7 @@ function readDe(text: string, i: number): string {
     return start >= 0 && text.startsWith(w, start);
   });
   if (inWord) return "dé";
+  if (text.startsWith("得加班", i)) return "děi";
   const prev = text[i - 1];
   return prev === undefined || /\P{Script=Han}/u.test(prev) || BEFORE_DEI.includes(prev) ? "děi" : "de";
 }

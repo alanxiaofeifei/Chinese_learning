@@ -1,3 +1,4 @@
+import { Examples } from "../components/Examples.tsx";
 import { Link } from "react-router";
 import { lazy, Suspense, useState } from "react";
 import { Overlay } from "../components/Overlay.tsx";
@@ -8,7 +9,7 @@ import { LessonTitle } from "../components/LessonTitle.tsx";
 import { Icon } from "../components/Icon.tsx";
 import { ScenePicture } from "../components/SceneArt.tsx";
 import { TOPICS, topicById } from "../previews.ts";
-import { reviewQueue } from "../../shared/review.ts";
+import { isDue, reviewQueue } from "../../shared/review.ts";
 import { recommendTopic, WEEKLY_GOAL, weekProgress } from "../../shared/rewards.ts";
 import type { Snapshot } from "../../shared/types.ts";
 import { StartButton } from "../components/StartButton.tsx";
@@ -33,6 +34,7 @@ export function TonightPage({ snap }: { snap: Snapshot }) {
   const topic = active ? topicById.get(active.topicId) : recommendTopic(TOPICS, snap.sessions);
   const last = snap.sessions.find((s) => s.finishedAt);
   const due = coach ? 0 : reviewQueue(snap).length;
+  const corrections = !coach && last ? snap.mistakes.filter((m) => m.sessionId === last.id && !isDue(m.dueOn, snap.today)) : [];
   const doneToday = last?.heldOn === snap.today;
   const week = weekProgress(snap.sessions, snap.today);
 
@@ -96,6 +98,23 @@ export function TonightPage({ snap }: { snap: Snapshot }) {
       {coach && <PrepCard snap={snap} last={last} />}
 
       <div className="tonight-side">
+        {!coach && last && (last.feedback || last.hasBoard || corrections.length > 0) && (
+          <section className="recent-feedback">
+            <div className="feedback-head">
+              <h2>上次的反馈<Gloss line={{ en: "Last lesson", vi: "Buổi học trước" }} /></h2>
+              {last.hasBoard && (
+                <Link className="board-link" to={`/session/${last.id}#board`}>
+                  <Icon name="note" /> 回看课堂黑板
+                  <Gloss line={{ en: "Blackboard", vi: "Xem lại bảng" }} />
+                </Link>
+              )}
+            </div>
+            {last.feedback && <blockquote>{last.feedback}</blockquote>}
+            {(last.feedback || corrections.length > 0) && (
+              <Examples defer text={last.feedback} topicId={last.topicId} corrections={corrections} />
+            )}
+          </section>
+        )}
         <section className="week-panel">
           <h2>这周</h2>
           <ol className="week">
@@ -122,18 +141,6 @@ export function TonightPage({ snap }: { snap: Snapshot }) {
             <p>今天没有要复习的句子了。<Gloss line={{ en: "All done for today.", vi: "Hôm nay không còn câu nào cần ôn." }} /></p>
           )}
         </section>}
-        {!coach && last && (last.feedback || last.hasBoard) && (
-          <section>
-            <h2>上次的反馈<Gloss line={{ en: "Last lesson", vi: "Buổi học trước" }} /></h2>
-            {last.feedback && <blockquote>{last.feedback}</blockquote>}
-            {last.hasBoard && (
-              <Link className="board-link" to={`/session/${last.id}#board`}>
-                <Icon name="note" /> 回看课堂黑板
-                <Gloss line={{ en: "Review the blackboard", vi: "Xem lại bảng lớp" }} />
-              </Link>
-            )}
-          </section>
-        )}
         {coach && !active && (
           <QuickNote />
         )}
