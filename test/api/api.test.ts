@@ -356,6 +356,24 @@ describe("错句和复习", () => {
 });
 
 describe("话题校对", () => {
+  it("两人都能标记口语卡，词目只标汉字和读音，练习不进入课堂成绩", async () => {
+    const path = "/topics/pin-trade/issues";
+    const before = await state(learner);
+    for (const [lineKey, part] of [["term-0", "vi"], ["cue-2", "zh"], ["retell-1", "tw"], ["usage-01", "en"]]) {
+      expect((await call("POST", path, { lineKey, part }, learner)).status).toBe(400);
+    }
+    for (const [lineKey, part] of [["term-0", "pinyin"], ["cue-1", "zh"], ["usage-0", "vi"], ["spoken-1", "en"], ["retell-1", "vi"]]) {
+      expect((await call("POST", path, { lineKey, part }, learner)).status).toBe(200);
+      expect((await call("POST", path, { lineKey, part }, coach)).status).toBe(200);
+    }
+    const after = await state(learner);
+    expect(after.issues).toHaveLength(5);
+    expect(after.issues).toContainEqual(expect.objectContaining({ topicId: "pin-trade", lineKey: "usage-0", part: "vi", markedBy: "learner" }));
+    expect(after.sessions).toEqual(before.sessions);
+    expect(after.mistakes).toEqual(before.mistakes);
+    expect(after.reviewCount).toEqual(before.reviewCount);
+  });
+
   it("学员能标记新课背景，教练能带走含网络用语的目标句，原课保持原样", async () => {
     const old = (await (await call("POST", "/sessions", { topicId: topic.id }, coach)).json<{ id: string }>()).id;
     await call("POST", "/sessions/" + old + "/finish", { feedback: "昨天的课" }, coach);

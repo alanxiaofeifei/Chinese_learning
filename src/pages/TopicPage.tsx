@@ -1,3 +1,4 @@
+import { ExpressionButton } from "../components/ExpressionButton.tsx";
 import { ExampleAudio } from "../components/ExampleAudio.tsx";
 import { phraseSlot } from "../../shared/voice.ts";
 import { CheckTopic, FlagLine } from "../components/FlagLine.tsx";
@@ -64,6 +65,7 @@ export function TopicPage() {
       </div>
       <CheckTopic topic={topic} />
       <TopicBackground key={topic.id} topic={topic} />
+      <ExpressionButton topicId={topic.id} />
 
       <h2>会聊到的问题</h2>
       <ol className="lines">

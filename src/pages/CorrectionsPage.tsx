@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import { expressionLine } from "../../content/expressions.ts";
 import { topicById } from "../../content/index.ts";
-import { issueParts, PRIVATE_NOTE, sourceLine, type ContentIssue } from "../../shared/proofread.ts";
+import { issueParts, PRIVATE_NOTE, sourceLine, type ContentIssue, type Source } from "../../shared/proofread.ts";
 import type { Snapshot } from "../../shared/types.ts";
 import { api } from "../api.ts";
 import { MistakeForm } from "../components/MistakeForm.tsx";
@@ -10,6 +11,7 @@ import { annotate } from "../pinyin.ts";
 
 const places: Record<string, string> = {
   title: "标题", scene: "场景", background: "背景", homework: "睡前作业", opener: "开场问题", follow: "追问",
+  term: "口语卡说法", cue: "口语卡情境", spoken: "口语卡例句", usage: "口语卡用法", retell: "换个听众",
   phrase: "目标句", from: "原话", to: "地道说法",
 };
 
@@ -21,7 +23,7 @@ function describe(issue: ContentIssue, snap: Snapshot) {
     return { label, note, example: [note?.better, reading].filter(Boolean).join("\n"), text: label + "（私人内容，请在站内核对）" };
   }
   const topic = topicById.get(issue.topicId);
-  const line = topic && sourceLine(topic, issue.lineKey);
+  const line: Source | undefined = topic && (sourceLine(topic, issue.lineKey) ?? expressionLine(topic.id, issue.lineKey));
   const [key, index] = issue.lineKey.split("-");
   const place = (places[key!] ?? key) + (index ? " " + (Number(index) + 1) : "");
   const label = (topic?.title.zh ?? issue.topicId) + " · " + place + " · " + issueParts[issue.part].zh;

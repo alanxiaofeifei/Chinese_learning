@@ -55,6 +55,38 @@ customPinyin({
   查过了: "chá guo le",
   看过: "kàn guo",
 
+  // 口语卡中的谐音、多音字和轻声。
+  连轴转: "lián zhóu zhuàn",
+  百闻不如一见: "bǎi wén bù rú yí jiàn",
+  卖个关子: "mài gè guān zi",
+  和尚: "hé shang",
+  摸不着头脑: "mō bu zháo tóu nǎo",
+  抽不开身: "chōu bu kāi shēn",
+  菩萨: "pú sa",
+  一天假: "yì tiān jià",
+  干完: "gàn wán",
+  家长: "jiā zhǎng",
+  长得: "zhǎng de",
+  重做: "chóng zuò",
+  尽快: "jǐn kuài",
+  轻松地: "qīng sōng de",
+  夸张地: "kuā zhāng de",
+  幽默地: "yōu mò de",
+  慢悠悠地: "màn yōu yōu de",
+  教教我: "jiāo jiao wǒ",
+  更生动: "gèng shēng dòng",
+  忘了划: "wàng le huá",
+  只吃辣: "zhǐ chī là",
+  只表期待: "zhǐ biǎo qī dài",
+  只表示: "zhǐ biǎo shì",
+  只担心: "zhǐ dān xīn",
+  只取: "zhǐ qǔ",
+  只帮: "zhǐ bāng",
+  只花一秒: "zhǐ huā yì miǎo",
+  只跟熟人: "zhǐ gēn shú rén",
+  留点空: "liú diǎn kòng",
+  一截空: "yì jié kòng",
+
   // 文化、数码和新闻里的口语、圈内用语和多音字。
   切开: "qiē kāi",
   看门道: "kàn mén dao",
@@ -177,6 +209,7 @@ customPinyin({
 const DE2_WORDS = ["难得", "值得", "获得", "取得", "得到", "得出", "得知", "得分", "得意", "得罪", "心得", "所得", "不得不", "不得了", "笑不得"];
 /** “得”前面是这些字，或者在句首，读 děi（必须）。 */
 const BEFORE_DEI = "我你您他她它们就也还都总定必";
+const DEI_PHRASES = ["得加班", "得货比三家", "得吃多少", "得接着做", "得去接人", "得学学", "得保留"];
 
 function readDe(text: string, i: number): string {
   const inWord = DE2_WORDS.some((w) => {
@@ -184,7 +217,7 @@ function readDe(text: string, i: number): string {
     return start >= 0 && text.startsWith(w, start);
   });
   if (inWord) return "dé";
-  if (text.startsWith("得加班", i) || text.startsWith("得货比三家", i) || text.startsWith("得吃多少", i)) return "děi";
+  if (DEI_PHRASES.some((word) => text.startsWith(word, i))) return "děi";
   const prev = text[i - 1];
   return prev === undefined || /\P{Script=Han}/u.test(prev) || BEFORE_DEI.includes(prev) ? "děi" : "de";
 }
