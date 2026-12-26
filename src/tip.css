@@ -1,0 +1,36 @@
+.tip-content { padding: 1.35rem 1.5rem; overflow-wrap: anywhere; }
+.tip-content h2 { padding-right: 2.8rem; margin: 0 0 1rem; outline: none; }
+.tip-content h2, .tip-content .tip-field > span, .tip-line, .tip-line label,
+.tip-content h2 .gloss, .tip-field .gloss, .tip-buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 0.55rem;
+}
+.tip-content h2 .gloss, .tip-field .gloss, .tip-content .muted, .tip-content .muted .gloss {
+  font-size: 0.91rem;
+  font-weight: 400;
+}
+.tip-content .tip-field { display: block; margin-block: 0.9rem; }
+.tip-line { justify-content: space-between; }
+.tip-line button { color: var(--action); background: none; border-color: transparent; padding: 0.25rem; font-size: 0.875rem; }
+.tip-field textarea, .tip-field input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0.25rem 0 0;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+.tip-field textarea { field-sizing: content; min-height: 3.4rem; max-height: 32dvh; }
+.tip-content .muted, .tip-notice { margin: 1rem 0; }
+.tip-notice[role="alert"] { color: var(--wrong); }
+.tip-buttons { gap: 0.6rem; justify-content: flex-end; }
+.tip-buttons button { font-size: 0.94rem; padding-inline: 0.75rem; }
+.tip-result > p { font-size: 1.15rem; }
+@media (max-width: 30rem) {
+  .tip-content { padding: 1.15rem 1rem; }
+  .tip-buttons button { flex: 1 1 auto; padding-inline: 0.45rem; }
+  .tip-buttons { gap: 0.45rem; }
+  .tip-buttons button span { font-size: 0.875rem; }
+}

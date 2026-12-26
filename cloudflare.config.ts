@@ -34,6 +34,7 @@ export default defineConfig({
       COACH_PASSCODE: bindings.secret(),
       LEARNER_PASSCODE: bindings.secret(),
       SESSION_SECRET: bindings.secret(),
+      OPENAI_API_KEY: bindings.secret(),
     },
   },
 });

@@ -14,6 +14,7 @@ export default defineConfig({
                 COACH_PASSCODE: "coach-test",
                 LEARNER_PASSCODE: "learner-test",
                 SESSION_SECRET: "test-secret",
+                OPENAI_API_KEY: "disabled",
                 TEST_MIGRATIONS: await readD1Migrations("./migrations"),
               },
             },

@@ -1,6 +1,6 @@
 import { beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
-import { backup, cloudflare, exportSql, migrate, privateBucket, release, verify } from "../../scripts/release.mjs";
+import { backup, cloudflare, exportSql, migrate, modelStatus, privateBucket, release, verify } from "../../scripts/release.mjs";
 
 // 模拟故障不应触发 GitHub Actions 的真实告警。
 beforeEach((t) => {
@@ -109,4 +109,40 @@ test("完整导出会持书签轮询，下载时不携带 Cloudflare 凭据", as
     return new Response(fixture);
   }, now);
   assert.deepEqual(data, fixture);
+});
+
+test("发布时在已登录的会话里核对开关，配置不一致时不能报告成功", async () => {
+  for (const enabled of [false, true]) {
+    const request = async (url, options) => {
+      if (url.endsWith("health")) return Response.json({ version: "new", database: true });
+      if (url.endsWith("login")) return Response.json({ role: "coach" }, { headers: { "Set-Cookie": "session=demo" } });
+      assert.equal(options.headers.Cookie, "session=demo");
+      if (url.endsWith("me")) return Response.json({ role: "coach" });
+      assert.ok(url.endsWith("/api/review-tip"));
+      assert.equal(options.method ?? "GET", "GET");
+      assert.equal(options.body, undefined);
+      return Response.json({ available: enabled });
+    };
+    await verify("new", "local", request, now, enabled);
+    await assert.rejects(verify("new", "local", request, now, !enabled), /复习配置/);
+  }
+});
+
+test("只查询模型说明，不生成回答，停用时不请求，原始错误不输出", async () => {
+  let calls = 0;
+  const visible = async (url, init) => {
+    calls++;
+    assert.equal(init.method, "GET");
+    assert.equal(init.body, undefined);
+    assert.equal(init.redirect, "error");
+    assert.equal(init.headers.Authorization, "Bearer demo");
+    assert.match(url, /^https:\/\/api\.openai\.com\/v1\/models\//);
+    return Response.json({ id: url.split("/").pop() });
+  };
+  assert.equal(await modelStatus("disabled", visible), "未启用");
+  assert.equal(calls, 0);
+  assert.equal(await modelStatus("demo", visible), "模型可见");
+  assert.equal(calls, 1);
+  assert.equal(await modelStatus("demo", async () => new Response("内部错误", { status: 401 })), "密钥未获认可");
+  assert.equal(await modelStatus("demo", offline), "未能核对模型访问权限");
 });

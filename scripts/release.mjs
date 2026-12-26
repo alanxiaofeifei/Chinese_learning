@@ -1,3 +1,4 @@
+import { REVIEW_MODEL } from "../shared/reviewTip.ts";
 import { setTimeout as pause } from "node:timers/promises";
 
 const ORIGIN = "https://chinese.alanzhu.dev";
@@ -98,7 +99,23 @@ export async function migrate(api, id, files, apply, save = backup) {
   }
 }
 
-export async function verify(version, passcode, request = fetch, wait = pause) {
+// 只读取模型是否可见，不提交学习内容，不生成回复。受限密钥可能只允许生成，不能据此回退网站。
+export async function modelStatus(key, request = fetch) {
+  if (!key || key === "disabled") return "未启用";
+  try {
+    const result = await request("https://api.openai.com/v1/models/" + REVIEW_MODEL, {
+      method: "GET", redirect: "error", signal: AbortSignal.timeout(8000),
+      headers: { Authorization: "Bearer " + key },
+    });
+    if (result.ok && (await result.json()).id === REVIEW_MODEL) return "模型可见";
+    if (result.status === 401) return "密钥未获认可";
+  } catch {
+    // 不打印原始异常、请求头和返回正文。
+  }
+  return "未能核对模型访问权限";
+}
+
+export async function verify(version, passcode, request = fetch, wait = pause, expectedTips) {
   const get = (path, init) => request(ORIGIN + "/api/" + path, {
     cache: "no-store", signal: AbortSignal.timeout(8000), redirect: "error", ...init,
   });
@@ -113,12 +130,16 @@ export async function verify(version, passcode, request = fetch, wait = pause) {
       const cookie = login.headers.get("set-cookie")?.split(";")[0];
       if (!login.ok || !cookie || (await login.json()).role !== "coach") break;
       const me = await get("me", { headers: { Cookie: cookie } });
-      if (me.ok && (await me.json()).role === "coach") return;
-      break;
+      if (!me.ok || (await me.json()).role !== "coach") break;
+      if (expectedTips !== undefined) {
+        const response = await get("review-tip", { headers: { Cookie: cookie } });
+        if (!response.ok || (await response.json()).available !== expectedTips) break;
+      }
+      return;
     }
     await wait(4000);
   }
-  throw new Error("版本、数据库或教练登录检查未通过");
+  throw new Error("版本、数据库、登录或复习配置检查未通过");
 }
 
 export async function release(api, publish, check) {

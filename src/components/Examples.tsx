@@ -31,7 +31,7 @@ export function NoteExamples({ mistake, topicId }: { mistake: Mistake; topicId?:
   const [open, setOpen] = useState(false);
   return (
     <details className="note-examples" onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary>练例句 · Examples · Ví dụ</summary>
+      <summary>练例句 / 问 AI · Examples & AI · Ví dụ & AI</summary>
       {open && <Examples corrections={[mistake]} topicId={topicId} />}
     </details>
   );

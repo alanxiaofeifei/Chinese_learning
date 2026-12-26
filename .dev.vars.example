@@ -2,3 +2,5 @@
 COACH_PASSCODE=coach-local
 LEARNER_PASSCODE=learner-local
 SESSION_SECRET=local-only-change-me
+# 本地默认关闭付费建议。自动例句和普通复习不需要密钥。
+OPENAI_API_KEY=disabled
