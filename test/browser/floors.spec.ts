@@ -2,20 +2,21 @@ import { expect, test } from "@playwright/test";
 import { TOPICS } from "../../content/index.ts";
 import { demoState } from "../demo-state.mjs";
 
-test("六层地图与两场新任务都能预习，课后亮起六楼第五扇窗", async ({ page }) => {
+test("保留原六层地图与两场闯关的预习，课后亮起六楼第五扇窗", async ({ page }) => {
   const sample = demoState();
-  const topics = TOPICS.filter((t) => t.floor >= 5);
+  const topics = TOPICS.filter((t) => t.floor === 5 || t.floor === 6);
   await page.setViewportSize({ width: 360, height: 800 });
   await page.emulateMedia({ colorScheme: "dark" });
   await page.route("**/api/state", (r) => r.fulfill({ json: sample }));
   await page.goto("/topics");
-  await expect(page.locator(".floor")).toHaveCount(6);
-  await expect(page.locator(".window")).toHaveCount(30);
-  await expect(page.locator(".floor").first()).toContainText("聊得深");
-  await expect(page.locator(".floor").nth(1)).toContainText("会来事儿");
+  const original = page.locator(".floor:nth-last-child(-n+6)");
+  await expect(original).toHaveCount(6);
+  await expect(original.locator(".window")).toHaveCount(30);
+  await expect(original.first()).toContainText("聊得深");
+  await expect(original.nth(1)).toContainText("会来事儿");
   await expect(page.locator(".window.boss.lit")).toHaveCount(6);
   const boss = topics.at(-1)!;
-  await page.locator(".floor").first().locator(".window.boss").click();
+  await original.first().locator(".window.boss").click();
   await expect(page.locator(".proof-status")).toContainText("还没校对");
   await expect(page.locator(".topic")).toContainText(boss.title.vi);
   await expect(page.locator(".topic")).toContainText(boss.scene.en);
@@ -34,5 +35,90 @@ test("六层地图与两场新任务都能预习，课后亮起六楼第五扇�
   await expect(page.locator(".night-view .lit-window")).toHaveCount(30);
   const [street, target] = await Promise.all([".street", ".target-window"].map((c) => page.locator(c).boundingBox()));
   expect((target!.x - street!.x) / street!.width).toBeCloseTo((79 + 4 * 41) / 350, 2);
-  expect((target!.y - street!.y) / street!.height).toBeCloseTo((218 - 6 * 29) / 238, 2);
+  expect((target!.y - street!.y) / street!.height).toBeCloseTo((209 - (6 * 29 - 9) * 0.6) / 238, 2);
+});
+
+test("从最近更新选十楼，真新闻有日期出处，未解锁也能看图预习", async ({ page }) => {
+  const warnings: string[] = [];
+  page.on("console", (m) => { if (m.type() === "error") warnings.push(m.text()); });
+  const sample = { ...demoState(), role: "coach" };
+  await page.setViewportSize({ width: 320, height: 680 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.route("**/api/state", (r) => r.fulfill({ json: sample }));
+  await page.goto("/updates");
+  await page.getByRole("link", { name: "去十楼挑一条新闻" }).click();
+  await expect(page.locator("#floor-10")).toBeFocused();
+  await expect(page.locator(".floor")).toHaveCount(10);
+  await expect(page.locator(".window")).toHaveCount(50);
+  await expect(page.locator(".window.boss.locked")).toHaveCount(4);
+  await page.locator("#floor-10 .window.boss").press("Enter");
+  await expect(page.locator(".topic-copy")).toContainText("聊完本层 3 个话题解锁");
+  const context = page.locator(".topic-background");
+  await expect(context.locator("a")).toBeHidden();
+  await context.locator("summary").press("Enter");
+  await expect(context.locator("a")).toHaveAttribute("href", /^https:\/\/english\.news\.cn\//);
+  await expect(context.locator("a")).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(context).toContainText("2 December 2026");
+  await expect(context).toContainText("Viêng Chăn");
+  await expect(context.locator("ruby").first()).toBeVisible();
+  await page.getByRole("button", { name: "显示拼音" }).click();
+  await expect(context).toContainText("九十九万人次");
+  await expect(context).toContainText("换一条今天看到的消息");
+  await context.locator(".flag-line").click();
+  await expect(page.locator(".flag-dialog")).toContainText("跨境旅客");
+  expect(warnings.filter((text) => /nest|descendant/i.test(text))).toEqual([]);
+  await page.keyboard.press("Escape");
+  await page.locator("#picture-talk").press("Enter");
+  await page.locator(".spot").last().press("Enter");
+  await expect(page.locator(".picture-question")).toContainText("人次");
+  await page.locator(".picture-actions button").first().press("Enter");
+  await expect(page.locator(".picture-example")).toContainText("đính chính");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#picture-talk")).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test("学员在上课页展开文化背景、切换译文，仍能回到同一题", async ({ page }) => {
+  const sample = demoState();
+  const active = { ...sample.sessions[0]!, id: "sample", topicId: "pin-trade", finishedAt: null, phrasesUsed: [] };
+  const writes: string[] = [];
+  await page.route("**/api/**", (r) => {
+    if (r.request().method() !== "GET") writes.push(r.request().url());
+    return r.fulfill({ json: { ...sample, sessions: [active] } });
+  });
+  await page.goto("/session/sample");
+  await page.locator(".steps button").nth(1).click();
+  await page.locator(".opener-controls .primary").click();
+  const context = page.locator(".opener .topic-background");
+  await context.locator("summary").press("Enter");
+  await expect(context).toContainText("huy hiệu");
+  await page.getByRole("button", { name: "显示越南语 VI" }).click();
+  await expect(context.locator("[lang=vi]")).toHaveCount(0);
+  await expect(context).toContainText("merchandise");
+  await context.locator("summary").press("Enter");
+  await expect(page.locator(".opener-controls")).toContainText("问题 2 / 4");
+  await expect(page.locator(".phrase-checks input")).toHaveCount(6);
+  await expect(page.locator(".phrase-checks input").first()).toBeDisabled();
+  expect(writes).toEqual([]);
+});
+
+test("五十扇窗都在夜景里，最后一课点亮顶楼右边一扇，和相邻窗等高对齐", async ({ page }) => {
+  const sample = demoState();
+  const sessions = TOPICS.map(({ id }) => ({ ...sample.sessions[0]!, topicId: id, id: "done-" + id }));
+  await page.route("**/api/state", (r) => r.fulfill({ json: { ...sample, sessions } }));
+  await page.goto("/session/done-news-brief");
+  const lit = page.locator(".night-view .lit-window");
+  await expect(lit).toHaveCount(50);
+  const windows = await lit.evaluateAll((nodes) => nodes.map((n) => n.getBoundingClientRect().toJSON()));
+  const street = (await page.locator(".street").boundingBox())!;
+  for (const w of windows) {
+    expect(w.y).toBeGreaterThan(street.y);
+    expect(w.bottom).toBeLessThan(street.y + street.height);
+  }
+  const last = windows.at(-1);
+  const neighbor = windows.at(-2);
+  expect(Math.abs(last.y - neighbor.y)).toBeLessThan(1);
+  expect(Math.abs(last.height - neighbor.height)).toBeLessThan(1);
+  expect(last.x).toBeGreaterThan(neighbor.right);
+  expect((last.y - street.y) / street.height).toBeCloseTo((35 + 5.4) / 238, 2);
 });

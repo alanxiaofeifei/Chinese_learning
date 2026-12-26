@@ -67,7 +67,8 @@ describe("闯关", () => {
     const snap = { sessions, mistakes: [], reviewCount: 0 };
     const earned = badges(snap, old);
     const now = badges(snap, TOPICS);
-    expect(now).toHaveLength(16);
+    expect(badges(snap, TOPICS.filter((t) => t.floor <= 6))).toHaveLength(16);
+    expect(now).toHaveLength(20);
     expect(now).toEqual(expect.arrayContaining(earned));
     expect(recommendTopic(TOPICS, sessions)?.id).toBe("give-and-take-compliments");
     for (const floor of [5, 6]) {
@@ -77,6 +78,25 @@ describe("闯关", () => {
       const best = bestStars([...sessions, ...more]);
       expect(bossUnlocked(floor, TOPICS, best)).toBe(true);
       expect(bossUnlocked(floor === 5 ? 6 : 5, TOPICS, best)).toBe(false);
+    }
+  });
+
+  it("六层全亮以后成绩不变，先推荐中秋，每个新闯关都只看本层的进度", () => {
+    const old = TOPICS.filter((t) => t.floor <= 6);
+    const sessions = old.map((t) => session(t.id, "2026-12-24", {
+      reviewsCleared: true, phrasesUsed: t.phrases.slice(0, 3).map((p) => p.zh),
+    }));
+    const snap = { sessions, mistakes: [], reviewCount: 0 };
+    expect(badges(snap, TOPICS)).toEqual(expect.arrayContaining(badges(snap, old)));
+    expect([...bestStars(sessions).values()]).toEqual(Array(30).fill(3));
+    expect(recommendTopic(TOPICS, sessions)?.id).toBe("moon-festival");
+    for (const floor of [7, 8, 9, 10]) {
+      const done = TOPICS.filter((t) => t.floor === floor && !t.boss).slice(0, 3)
+        .map((t) => session(t.id, "2026-12-25"));
+      expect(bossUnlocked(floor, TOPICS, bestStars([...sessions, ...done.slice(0, 2)]))).toBe(false);
+      for (const n of [7, 8, 9, 10]) {
+        expect(bossUnlocked(n, TOPICS, bestStars([...sessions, ...done]))).toBe(n === floor);
+      }
     }
   });
 

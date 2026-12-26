@@ -386,7 +386,7 @@ h1 .zh-ruby rt {
 .map-guide p { margin-top: var(--gap-s); }
 .floor-jump {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--gap-s);
 }
 .floor-jump a {
@@ -641,6 +641,28 @@ h1 .zh-ruby rt {
 .opener summary {
   cursor: pointer;
   color: var(--soft);
+}
+.topic-background {
+  margin-block: var(--gap);
+  background: var(--paper);
+  border-radius: var(--radius);
+  padding: 0 var(--gap);
+}
+.topic-background > summary {
+  padding-block: 0.65rem;
+  color: var(--sunset);
+  font-weight: 700;
+  cursor: pointer;
+}
+.topic-background > summary .gloss,
+.topic-background > summary .gloss > span { display: inline; font-weight: 400; }
+.topic-background > summary .gloss > span { margin-left: 0.7em; }
+.topic-background > p, .background-story { padding-block: 0.35rem var(--gap); }
+.topic-background > summary:focus-visible { outline-offset: 1px; }
+.topic-background > a { display: inline-block; margin-bottom: var(--gap); }
+.topic-background > p {
+  border-top: 1px solid var(--control-line);
+  padding-top: var(--gap);
 }
 .opener details li {
   padding: 0.25rem 0 0 1.1rem;
@@ -963,7 +985,6 @@ h1 .zh-ruby rt {
 .target-window {
   position: absolute;
   width: 8%;
-  height: 7.9832%;
   outline: 2px solid var(--dusk-ink);
   outline-offset: 2px;
   border-radius: 2px;
@@ -1134,7 +1155,7 @@ thead th {
   .notes {
     position: static;
   }
-  .floor-jump { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .floor-jump a { flex-direction: column; gap: 0; padding-block: 0.4rem; font-size: 0.86rem; }
   .floor {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
@@ -1163,7 +1184,8 @@ thead th {
     flex-basis: 100%;
     margin-inline: -0.75rem;
   }
-  .floor-jump a { flex-direction: column; gap: 0; padding-block: 0.4rem; font-size: 0.86rem; }
+  .floor-jump { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .floor-jump a { flex-direction: row; gap: 0.38rem; min-height: 44px; }
   .map-guide .gloss, .map-intro .gloss { display: block; }
   :is(.map-guide, .map-intro) .gloss > span { margin-left: 0; margin-right: 0.5em; }
   .floor {

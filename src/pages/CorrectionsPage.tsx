@@ -9,7 +9,7 @@ import { useData } from "../data.tsx";
 import { annotate } from "../pinyin.ts";
 
 const places: Record<string, string> = {
-  title: "标题", scene: "场景", homework: "睡前作业", opener: "开场问题", follow: "追问",
+  title: "标题", scene: "场景", background: "背景", homework: "睡前作业", opener: "开场问题", follow: "追问",
   phrase: "目标句", from: "原话", to: "地道说法",
 };
 

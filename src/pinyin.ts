@@ -55,6 +55,52 @@ customPinyin({
   查过了: "chá guo le",
   看过: "kàn guo",
 
+  // 文化、数码和新闻里的口语、圈内用语和多音字。
+  切开: "qiē kāi",
+  看门道: "kàn mén dao",
+  一刀一刀: "yì dāo yì dāo",
+  舍不得: "shě bu de",
+  长队: "cháng duì",
+  包子: "bāo zi",
+  街坊: "jiē fang",
+  好处: "hǎo chu",
+  别倒了: "bié dào le",
+  倒茶: "dào chá",
+  倒过来: "dào guo lái",
+  我倒不是: "wǒ dào bú shì",
+  睡不着: "shuì bu zháo",
+  教她: "jiāo tā",
+  教我看: "jiāo wǒ kàn",
+  夹好: "jiā hǎo",
+  搭子: "dā zi",
+  谷子: "gǔ zi",
+  空出: "kòng chū",
+  种草: "zhòng cǎo",
+  眼见为实: "yǎn jiàn wéi shí",
+  稳稳地: "wěn wěn de",
+  噱头: "xué tou",
+  重写: "chóng xiě",
+  类似: "lèi sì",
+  洋相: "yáng xiàng",
+  更正一下: "gēng zhèng yí xià",
+  划走: "huá zǒu",
+  盯着: "dīng zhe",
+  袋子: "dài zi",
+  稿子: "gǎo zi",
+  只在: "zhǐ zài",
+  只给: "zhǐ gěi",
+  只剩: "zhǐ shèng",
+  只够: "zhǐ gòu",
+  只收: "zhǐ shōu",
+  只听: "zhǐ tīng",
+  只约: "zhǐ yuē",
+  见过: "jiàn guo",
+  去过: "qù guo",
+  试过: "shì guo",
+  听过: "tīng guo",
+  测过: "cè guo",
+  收集过: "shōu jí guo",
+
   // 五、六楼的多音字、台湾写法和口语轻声。只覆盖明确的词组。
   只想: "zhǐ xiǎng",
   只试: "zhǐ shì",
@@ -138,7 +184,7 @@ function readDe(text: string, i: number): string {
     return start >= 0 && text.startsWith(w, start);
   });
   if (inWord) return "dé";
-  if (text.startsWith("得加班", i)) return "děi";
+  if (text.startsWith("得加班", i) || text.startsWith("得货比三家", i) || text.startsWith("得吃多少", i)) return "děi";
   const prev = text[i - 1];
   return prev === undefined || /\P{Script=Han}/u.test(prev) || BEFORE_DEI.includes(prev) ? "děi" : "de";
 }

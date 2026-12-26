@@ -19,7 +19,7 @@ interface Upgrade {
 
 export interface Topic {
   id: string;
-  floor: 1 | 2 | 3 | 4 | 5 | 6;
+  floor: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
   kind: "life" | "work";
   /** 每层最后一个：角色扮演闯关任务。 */
   boss?: true;
@@ -27,6 +27,9 @@ export interface Topic {
   unreviewed?: true;
   title: Line;
   scene: Line;
+  /** 选聊的文化背景或有日期的新闻材料。原文只在点链接时打开。 */
+  background?: Line;
+  source?: { name: Line; url: string };
   /** 教练开场问的问题，从容易到难。 */
   openers: Line[];
   /** 冷场时教练接着追问，只给教练看，所以只有中文。 */
@@ -47,6 +50,7 @@ export interface Syllable {
 /** 首页不用预先下载所有楼层的问题、练习和三语释义。 */
 export type TopicPreview = Pick<Topic, "id" | "title" | "floor" | "kind" | "boss" | "unreviewed"> & {
   scene: Line;
-  titlePinyin: Syllable[];
-  phrases: Pick<Phrase, "zh">[];
+  /** 每个字只传读音，标题本身已有汉字。字母、空格和符号用 null 占位。 */
+  titlePinyin: (string | null)[];
+  phrases: string[];
 };

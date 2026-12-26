@@ -8,7 +8,7 @@ import { TOPICS, topicById } from "../../content/index.ts";
 import { bestStars, bossUnlocked, TOPICS_TO_UNLOCK_BOSS } from "../../shared/rewards.ts";
 import { StartButton } from "../components/StartButton.tsx";
 import { Stars } from "../components/Stars.tsx";
-import { PhraseText, Upgrades } from "../components/TopicParts.tsx";
+import { PhraseText, TopicBackground, Upgrades } from "../components/TopicParts.tsx";
 import { Gloss, Zh } from "../components/Zh.tsx";
 import { useData } from "../data.tsx";
 
@@ -63,6 +63,7 @@ export function TopicPage() {
         <ScenePicture topic={topic} />
       </div>
       <CheckTopic topic={topic} />
+      <TopicBackground key={topic.id} topic={topic} />
 
       <h2>会聊到的问题</h2>
       <ol className="lines">

@@ -38,9 +38,11 @@ export function LessonTitle({ topic }: { topic: Pick<Topic, "id" | "title"> }) {
     };
   }, [topic.id]);
 
+  const readings = topicById.get(topic.id)?.titlePinyin;
+  const preset = readings && Array.from(topic.title.zh, (char, i) => ({ char, reading: readings[i] ?? null }));
   return (
     <ViewTransition name={"topic-" + topic.id} enter="none" exit="none" update="none" share="shared-topic">
-      <h1 ref={title} className="lesson-title"><Zh preset={topicById.get(topic.id)?.titlePinyin}>{topic.title.zh}</Zh></h1>
+      <h1 ref={title} className="lesson-title"><Zh preset={preset}>{topic.title.zh}</Zh></h1>
     </ViewTransition>
   );
 }
