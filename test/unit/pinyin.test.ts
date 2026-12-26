@@ -9,6 +9,12 @@ const read = (text: string) =>
 
 describe("自动注音：标错会教错人", () => {
   it.each([
+    ["我只拍了三张照片", "wǒ zhǐ pāi le sān zhāng zhào piàn"],
+    ["我只买了一件外套", "wǒ zhǐ mǎi le yí jiàn wài tào"],
+    ["要是你有空", "yào shi nǐ yǒu kòng"],
+    ["你吃过越南春卷吗", "nǐ chī guo yuè nán chūn juǎn ma"],
+    ["来不及吃早饭", "lái bu jí chī zǎo fàn"],
+    ["今晚得加班", "jīn wǎn děi jiā bān"],
     ["今天忙得要命", "jīn tiān máng de yào mìng"],
     ["您说得对", "nín shuō de duì"],
     ["这个我得确认一下", "zhè ge wǒ děi què rèn yí xià"],

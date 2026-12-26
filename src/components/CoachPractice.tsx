@@ -1,3 +1,4 @@
+import { Examples } from "./Examples.tsx";
 import { useRef, useState } from "react";
 import { Blackboard } from "./Blackboard.tsx";
 import { STEPS } from "../lessonDraft.ts";
@@ -75,10 +76,14 @@ export function Walkthrough({ onClose }: { onClose: () => void }) {
                 </>
               )}
               {index === 3 && (
-                <label>试写反馈
-                  <textarea rows={2} maxLength={300} value={feedback} onChange={(event) => setFeedback(event.target.value)}
-                    placeholder="“总算”用得好。下次把时间放在动作前面。" />
-                </label>
+                <>
+                  <label>试写反馈
+                    <textarea rows={2} maxLength={300} value={feedback} onChange={(event) => setFeedback(event.target.value)}
+                      placeholder="“总算”用得好。下次把时间放在动作前面。" />
+                  </label>
+                  <p className="muted">学员会看到这样的例句。试试写“我六点下班”。</p>
+                  <Examples text={feedback.trim() || "“总算”用得好。"} topicId="how-was-today" />
+                </>
               )}
             </div>
             <div className="practice-actions">

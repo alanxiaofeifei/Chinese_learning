@@ -2240,7 +2240,32 @@ dialog .danger {
 }
 .recording-pair .voice-consent { padding: 0; border: 0; }
 
-.board-link { display: inline-block; margin-top: 0.75rem; }
+.tonight-side:has(.recent-feedback) { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 48rem) {
+  .tonight-side:has(.recent-feedback) {
+    grid-template-columns: minmax(0, 1fr) minmax(17.5rem, 21rem);
+    grid-template-rows: auto 1fr;
+  }
+  .recent-feedback { grid-row: span 2; }
+}
+.recent-feedback {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.feedback-head, .feedback-head .gloss {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+}
+.feedback-head { justify-content: space-between; gap: 0.65rem; }
+.feedback-head h2 { margin: 0; }
+.feedback-head .gloss { font-size: 0.875rem; font-weight: 400; }
+.recent-feedback blockquote { white-space: pre-wrap; margin: 0.85rem 0 0; }
+.recent-feedback .practice-card { margin-bottom: 0; }
+.board-link { display: inline-block; }
 .board-history ul {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
@@ -2252,4 +2277,12 @@ dialog .danger {
   padding: 0.75rem 1rem;
   background: var(--surface);
   border-radius: var(--radius);
+}
+
+.note-examples { margin-top: 0.5rem; }
+.note-examples summary {
+  color: var(--action);
+  cursor: pointer;
+  width: fit-content;
+  padding-block: 0.45rem;
 }

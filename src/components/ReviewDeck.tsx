@@ -1,3 +1,4 @@
+import { Examples } from "./Examples.tsx";
 import { NoteAudio } from "./ExampleAudio.tsx";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { topicById } from "../../content/index.ts";
@@ -96,7 +97,7 @@ function ReviewCard({ mistake: m, left, leave, onKeyboard }: {
   leave: (card: Outgoing) => void;
   onKeyboard: (id: string | null) => void;
 }) {
-  const { act } = useData();
+  const { snap, act } = useData();
   const topic = m.targetTopicId ? topicById.get(m.targetTopicId) : undefined;
   const phrase = topic?.phrases.find((p) => p.zh === m.better);
   const [shown, setShown] = useState(false);
@@ -154,6 +155,8 @@ function ReviewCard({ mistake: m, left, leave, onKeyboard }: {
               </button>
             ))}
           </div>
+          {shown && snap?.role === "learner" && <Examples corrections={[m]}
+            topicId={m.targetTopicId ?? snap.sessions.find((s) => s.id === m.sessionId)?.topicId} />}
         </div>
       </div>
     </article>

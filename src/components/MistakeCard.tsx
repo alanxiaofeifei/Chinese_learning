@@ -1,3 +1,4 @@
+import { NoteExamples } from "./Examples.tsx";
 import { retention } from "../../content/retention.ts";
 import { mistakeSlot } from "../../shared/voice.ts";
 import { NoteAudio } from "./ExampleAudio.tsx";
@@ -38,6 +39,9 @@ export function MistakeCard({ mistake: m }: { mistake: Mistake }) {
       <FlagMistake mistake={m} />
       <NoteAudio note={m} />
       {m.note && <p className="note">{m.note}</p>}
+      {snap?.role === "learner" && (
+        <NoteExamples mistake={m} topicId={m.targetTopicId ?? snap.sessions.find((s) => s.id === m.sessionId)?.topicId} />
+      )}
       {relapse && (
         <div className="muted">
           又犯了 · {relapse.occurredOn}

@@ -1,3 +1,4 @@
+import { Examples } from "./Examples.tsx";
 import { useEffect, useRef, useState } from "react";
 import { BOARD_LIMIT, type Board } from "../../shared/types.ts";
 import { api } from "../api.ts";
@@ -90,7 +91,7 @@ export function Blackboard({ text, editor, trial, live = false }: {
   );
 }
 
-export function SavedBoard({ id }: { id: string }) {
+export function SavedBoard({ id, practiceTopic }: { id: string; practiceTopic?: string }) {
   const [board, setBoard] = useState<Board | null>();
   const [attempt, retry] = useState(0);
   useEffect(() => {
@@ -108,6 +109,7 @@ export function SavedBoard({ id }: { id: string }) {
           重新加载板书 · Reload notes · Tải lại bảng
         </button>
       ) : <p role="status">正在加载板书… · Loading notes… · Đang tải bảng…</p>}
+      {board && practiceTopic && <Examples text={board.text} board topicId={practiceTopic} />}
     </section>
   );
 }
