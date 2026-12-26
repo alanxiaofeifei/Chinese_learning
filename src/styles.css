@@ -1307,13 +1307,13 @@ a.button {
 .updates p {
   margin-bottom: var(--gap);
 }
-.release-notes {
+.release-notes, .board-guide {
   margin-bottom: var(--gap);
   padding-inline: var(--gap);
   background: var(--page);
   border-radius: var(--radius);
 }
-.release-notes summary {
+.release-notes summary, .board-guide summary {
   text-wrap: balance;
   cursor: pointer;
   font-weight: 600;
@@ -1324,7 +1324,14 @@ a.button {
   margin: var(--gap) 0 var(--gap-s);
   font-size: 1.07rem;
 }
-.release-notes p:last-child {
+.board-guide video {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-block: var(--gap-s);
+  background: #202747;
+}
+.release-notes p:last-child, .board-guide p:last-child {
   padding-bottom: var(--gap);
 }
 @media (max-width: 40rem) {

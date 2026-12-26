@@ -8,6 +8,8 @@
 
 ## 课堂黑板和课后复习
 
+- [5.10 使用演示和验收 #45](https://github.com/alanxiaofeifei/Chinese_learning/pull/45) 在[最近更新](https://chinese.alanzhu.dev/updates)第一条里展开“看 26 秒演示 · 从板书到复习”，或[直接看录像](https://chinese.alanzhu.dev/guides/blackboard.mp4)。两个身份用的都是虚构内容。只在展开后加载封面，按播放键才下载视频。收起停止播放，文字步骤随时可查。演示停在确认发送之前，没有调用 AI。
+- 用 Chromium 的标签页共享功能录下本地模拟课。普通板书、放大、追加一行、按 Esc 回原题四个画面在压缩后都能看清。双端通话在测试环境中未建立，实际 Meet 画质待确认。播放器在 320、390、720、1280 像素下检查了入口、封面、播放和断网，共 16 个界面状态，无横向溢出，axe-core 通过。Linux 读屏接口能识别展开按钮、视频和收起后的状态。WebKit 初次缺少本地显示库路径，补上后 10 项复习和更新页测试通过。最终发布以[主分支检查](https://github.com/alanxiaofeifei/Chinese_learning/actions/workflows/ci.yml?query=branch%3Amain)和[线上版本](https://chinese.alanzhu.dev/api/health)为准。
 - [5.10 AI 短建议 #44](https://github.com/alanxiaofeifei/Chinese_learning/pull/44) 已上线。[合并前检查](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51888236252)和[主分支发布](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51889040499)全部通过。常规、减少动效、WebKit 三轮各通过 77 项。主分支手机慢网在 1.220 至 1.327 秒内完成首页操作。线上核对版本 `97ff16b`、数据库、教练只读登录、密钥启用状态和模型可见性。未发出付费生成请求，余额和实际回复尚未验证。
 - 5.10 收尾复查了 404 个界面状态，含空库 188 个和演示库 216 个。覆盖桌面、手机、深浅色，388 次自动无障碍检查和 16 次学员权限检查通过。两种数据下的 37 个更新入口均可用。线上公开预习、30 个话题和 11 份静态资源正常。另用线上前端配合虚构课堂和模拟接口查了 52 个状态，无横向溢出或操作错误，未读写线上学习记录。详见[本轮总结](REPORT.md#黑板和复习的验收)。
 

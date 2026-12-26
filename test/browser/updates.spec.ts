@@ -115,3 +115,39 @@ test("学员从每月独白的链接登录后，定位到题目并能用键盘�
   await expect(page.locator(".monthly-voice").getByRole("button", { name: /录音 · Record · Thu âm/ })).toBeFocused();
   await expect(page.locator('nav a[href="/updates"]')).toHaveCount(0);
 });
+
+test("教练按需看板书和复习的演示，收起停止播放，不提问也不建课", async ({ page }) => {
+  const snap = { ...demoState(), role: "coach" };
+  const media: string[] = [];
+  const other: string[] = [];
+  await page.setViewportSize({ width: 320, height: 670 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith("/guides/")) media.push(path);
+    if (request.method() !== "GET" || path === "/api/review-tip") other.push(path);
+  });
+  await page.route("**/api/state", (route) => route.fulfill({ json: snap }));
+  await page.goto("/updates");
+  const guide = page.locator(".board-guide");
+  const entry = guide.locator("summary");
+  const clip = guide.locator("video");
+  await expect(entry).toHaveText("看 26 秒演示 · 从板书到复习");
+  await expect(clip).toHaveCount(0);
+  expect(media).toEqual([]);
+  await entry.press("Enter");
+  await expect(guide.locator("p")).toContainText("回看课堂黑板");
+  await expect(clip).toBeVisible();
+  await expect(clip).toHaveAttribute("preload", "none");
+  expect(await clip.evaluate((v: HTMLVideoElement) => v.paused && v.muted && v.controls)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await clip.evaluate((v: HTMLVideoElement) => v.play());
+  await expect.poll(() => clip.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0);
+  expect(await clip.evaluate((v: HTMLVideoElement) => [Math.round(v.duration), v.videoWidth, v.videoHeight])).toEqual([26, 1280, 940]);
+  const element = await clip.elementHandle();
+  await entry.press("Enter");
+  await expect(clip).toHaveCount(0);
+  expect(await element.evaluate((v) => (v as HTMLVideoElement).paused)).toBe(true);
+  expect(media.some((url) => /blackboard\.(webm|mp4)$/.test(url))).toBe(true);
+  expect(other).toEqual([]);
+});
