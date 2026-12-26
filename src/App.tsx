@@ -27,7 +27,7 @@ export function App() {
       <header className="site-header">
         <Link to="/" className="wordmark">
           <img src="/favicon.svg" width="36" height="36" alt="" />
-          六点开聊
+          六点半开聊
         </Link>
         <nav aria-label="主导航">
           {snap && <NavLink to="/">今晚</NavLink>}

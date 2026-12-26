@@ -1,10 +1,10 @@
-# 六点开聊
+# 六点半开聊
 
-每晚一个话题，真人视频聊一小时中文。说错的话记下来，隔几天再考，直到脱口而出。
+每晚六点半，一个话题，视频聊一小时中文。说错的话记下来，隔几天再考，直到脱口而出。
 
 给越南语母语、中文已经能沟通、但说得不地道的人用。教练共享屏幕带着聊，学员也能自己打开网站复习。AI 只在学员确认后给一句复习建议，不接管课堂或评分。
 
-[打开六点开聊](https://chinese.alanzhu.dev) · [教练查看最近更新](https://chinese.alanzhu.dev/updates) · [上线总结](docs/REPORT.md)
+[打开六点半开聊](https://chinese.alanzhu.dev) · [教练查看最近更新](https://chinese.alanzhu.dev/updates) · [上线总结](docs/REPORT.md)
 
 ## 有什么
 

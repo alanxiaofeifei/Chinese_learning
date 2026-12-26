@@ -52,7 +52,7 @@ function Card({ snap, week }: { snap: Snapshot; week: Week }) {
         {!week.nights && !note.changed.length && (
           <section>这周还没有收工记录。<p lang="en">No completed sessions this week.</p><p lang="vi">Tuần này chưa ghi nhận buổi học nào kết thúc.</p></section>
         )}
-        <footer>六点开聊</footer>
+        <footer>六点半开聊</footer>
       </article>
       {note.choices.length > 1 && (
         <label className="pick-phrase">

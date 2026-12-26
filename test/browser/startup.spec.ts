@@ -103,3 +103,41 @@ test("首屏数据还没传完，也能先看公开话题，返回后显示本�
   expect(await page.evaluate(() => "firstStateRequest" in window)).toBe(false);
   expect(calls).toBe(1);
 });
+
+test("晚六点半在小屏登录页显示三语，标签页和站名一致", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 690 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.route("**/api/state", (r) => r.fulfill({ status: 401, json: {} }));
+  await page.goto("/");
+  await expect(page).toHaveTitle("六点半开聊");
+  await expect(page.locator(".wordmark")).toHaveText("六点半开聊");
+  await expect(page.locator(".welcome h1")).toContainText("晚上六点半");
+  await expect(page.locator('.welcome .gloss [lang="en"]').first()).toContainText("6:30 pm");
+  await expect(page.locator('.welcome .gloss [lang="vi"]').first()).toContainText("6 giờ rưỡi tối");
+  await page.getByRole("button", { name: "显示英文 EN" }).click();
+  await expect(page.locator('.welcome [lang="en"]')).toHaveCount(0);
+  await expect(page.locator(".login button")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("教练平板上站名和语言开关在同一行，学员和教练的一周小结同名", async ({ page }) => {
+  await page.setViewportSize({ width: 720, height: 840 });
+  const snap = demoState();
+  await page.route("**/api/state", (r) => r.fulfill({ json: snap }));
+  await page.route("**/api/backup-status", (r) => r.fulfill({ json: { monday: "2026-09-07", retained: 1 } }));
+  for (const role of ["coach", "learner"] as const) {
+    snap.role = role;
+    await page.goto("/growth#weekly-summary");
+    await page.locator("#weekly-summary").press("Enter");
+    await expect(page.locator(".week-note footer")).toHaveText("六点半开聊");
+    const home = page.getByRole("link", { name: "六点半开聊", exact: true });
+    await expect(home).toHaveAttribute("href", "/");
+    const mark = await home.boundingBox();
+    const toggles = await page.locator(".site-header .toggles").boundingBox();
+    expect(mark && toggles && mark.y < toggles.y + toggles.height && toggles.y < mark.y + mark.height).toBe(true);
+    await home.click();
+    await expect(page.locator(".tonight")).toBeVisible();
+    await expect(page).toHaveTitle("六点半开聊");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});
