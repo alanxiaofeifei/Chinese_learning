@@ -1,10 +1,12 @@
-# 六点开聊 · 本轮上线总结
+# 六点半开聊 · 本轮上线总结
 
 2026 年 12 月 26 日（越南时间）
 
 [打开网站](https://chinese.alanzhu.dev) · [教练查看最近更新](https://chinese.alanzhu.dev/updates) · [验收和合并记录](STATUS.md)
 
-**下次上课，先在[试带 1 分钟](https://chinese.alanzhu.dev/#coach-practice)里写两行字。** 第二步有黑板，第四步能预览反馈例句。正式课堂用 Google Meet 共享这一个 Chrome 标签页就能边聊边写。阶段 1 到 5 的 29 个编号项、收尾和 6 项课后改进都已上线。
+**晚上六点半开聊。上课前，先在[试带 1 分钟](https://chinese.alanzhu.dev/#coach-practice)里写两行字。** 第二步有黑板，第四步能预览反馈例句。正式课堂用 Google Meet 共享这一个 Chrome 标签页就能边聊边写。阶段 1 到 5 的 29 个编号项、收尾和 7 项课后改进均已完成。
+
+站名、浏览器标签、一周小结和板书演示统一为“六点半开聊”。登录页用中文、英文和越南语写明开课时间。原网址、口令和已有记录都保留。
 
 ## 一块黑板，课上写、课后练
 
@@ -57,12 +59,19 @@
 | 课堂黑板 | [#42](https://github.com/alanxiaofeifei/Chinese_learning/pull/42) | [`864df83`](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51880406296) | 在同一标签页放大和恢复，切换问题后保留输入。学员只读，收工前等到保存成功。断网后恢复草稿，两页同时写会要求核对。 |
 | 反馈变例句 | [#43](https://github.com/alanxiaofeifei/Chinese_learning/pull/43) | [`f564f18`](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51885546211) | 48 组用法配 96 个新例子，另按时间、地点和量词搭配。2,056 种例句和备选的注音逐字对照词典。只看首页例句无需下载完整词典。 |
 | AI 短建议 | [#44](https://github.com/alanxiaofeifei/Chinese_learning/pull/44) | [`97ff16b`](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51889040499) | 已确认服务端配置和模型可见性。模拟登录学员连续提问 12 次均成功。未确认、教练和访客都不能触发生成。取消不发问，失败不自动重试。 |
+| 板书演示 | [#45](https://github.com/alanxiaofeifei/Chinese_learning/pull/45) | [`7c4f791`](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51893331051) | 教练从最近更新展开 26 秒录像。移动 WebKit 实播到结尾，三份文件与线上逐字节一致。 |
 
-- 三次发布均先通过本地 `npm run check`、PR 和主分支 CI。AI 短建议版 278 项本地检查通过，主分支 Chromium 的常规、减少动效两轮和 WebKit 一轮各通过 77 项。390 像素慢网冷启动后，访客、学员和教练分别在 1.220、1.320、1.327 秒内完成首次操作。
-- 用空库和演示库复查 404 个界面状态。388 次 axe-core 自动扫描和 16 次学员权限验证通过。两套数据各点完 37 个更新入口。另从旧版模拟课堂断线升级，电脑和手机都能继续上课，草稿和显示设置保持一致。
-- 线上核对首页、版本、数据库、教练只读登录和公开预习。用线上静态资源搭配虚构课堂，在手机和电脑复查黑板、例句、提问、故障恢复和最新三个更新入口，共 52 个状态。生成流程使用模拟回答，没有代学员发起付费提问。没有用线上学习内容做测试。
+- 以上四次发布均先通过本地 `npm run check`、PR 和主分支 CI。AI 短建议版 278 项本地检查通过，主分支 Chromium 的常规、减少动效两轮和 WebKit 一轮各通过 77 项。390 像素慢网冷启动后，访客、学员和教练分别在 1.220、1.320、1.327 秒内完成首次操作。
+- 板书演示上线时，三轮浏览器检查各通过 79 项。用空库和演示库复查 412 个界面状态。396 次 axe-core 自动扫描和 16 次学员权限验证通过。两套数据各点完 37 个更新入口。另从旧版模拟课堂断线升级，电脑和手机都能继续上课，草稿和显示设置保持一致。
+- 线上核对首页、版本、数据库、教练只读登录和公开预习。用线上静态资源搭配虚构课堂，在手机和电脑复查黑板、例句、提问、故障恢复、演示播放和当时最新的三个更新入口，共 58 个状态。生成流程使用模拟回答，没有代学员发起付费提问。没有用线上学习内容做测试。
 - 在本地 Chromium 只共享模拟课的标签页，核对普通板书、放大、追加一行和按 Esc 返回四个画面。用 VP8 压缩回放后，仍能读出两行字和保存状态。测试环境未能建立双端通话，实际 Google Meet 画质留到下次上课确认。
 - 额外回放时发现移动 WebKit 直接播放整段响应会卡在开头。改为点击播放后一次取回一个文件，测试至视频结束。断网时可重试，播放后可拖到复习部分，收起就停。演示和实际学习记录互不影响。
+
+### 新的开课时间
+
+[三语登录页](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/32bd1aaa5ab38530dd1e24e36fa81762a9670c0d3aaf7d0ecb0a815aa87fbeb5/5.11/login390.png)写明晚上六点半开课。教练的[平板页头](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/32bd1aaa5ab38530dd1e24e36fa81762a9670c0d3aaf7d0ecb0a815aa87fbeb5/5.11/coach720.png)把较长的导航放在第二行，方便同时看到站名和语言开关。访客、教练和学员在 45 个宽度下都能看到完整站名。普通课文里的时间没有改动。
+
+用虚构课堂重录了 26 秒的操作演示，最后停在确认发送之前。空库和演示库都逐一核对了 38 个更新入口。首屏脚本压缩后为 111.35 KB，低于 130 KB 的上限。
 
 ### 课后改进的验收
 

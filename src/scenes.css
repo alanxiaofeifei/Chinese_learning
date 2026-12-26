@@ -363,6 +363,15 @@ picture:has(.scene-art) { display: contents; }
   .try-class { padding-inline: 0.45rem; }
   .cover-actions .button, .cover-actions button { padding-inline: 0.6rem; }
 }
+/* 平板上的教练导航有五到六项。给导航单独一行，让语言开关留在站名旁。 */
+@media (40rem < width <= 53rem) {
+  .site-header { row-gap: 0.25rem; }
+  .site-header nav:has(> :nth-child(5)) {
+    order: 1;
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+}
 @media (max-width: 40rem) {
   main, .site-footer { width: calc(100% - 1.5rem); }
   .site-header { padding-inline: 0.9rem; }

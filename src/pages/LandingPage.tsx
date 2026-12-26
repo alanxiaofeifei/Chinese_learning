@@ -23,15 +23,15 @@ export function LandingPage() {
     <section className="landing">
       <div className="welcome">
         <h1>
-          下班六点，
+          晚上六点半，
           <br />
           开口聊<span>中文。</span>
         </h1>
         <p className="lead">每晚一个话题，视频聊一小时。看图聊生活，也练工作中用得上的中文。</p>
         <Gloss
           line={{
-            en: "One topic, one hour together on video. Talk about the pictures and practise real Chinese for life and work.",
-            vi: "Mỗi tối một chủ đề, một giờ gọi video. Cùng xem tranh và luyện nói tiếng Trung cho đời sống và công việc.",
+            en: "Join us at 6:30 pm for an hour of Chinese on video. Use pictures to talk about daily life and work.",
+            vi: "Hẹn nhau lúc 6 giờ rưỡi tối. Cùng gọi video một tiếng, xem tranh và luyện nói tiếng Trung về cuộc sống và công việc.",
           }}
         />
         <form className="login" onSubmit={logIn}>
