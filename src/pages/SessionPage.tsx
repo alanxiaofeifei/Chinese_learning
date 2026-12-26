@@ -1,3 +1,4 @@
+import { ExpressionButton } from "../components/ExpressionButton.tsx";
 import { Examples } from "../components/Examples.tsx";
 import { Blackboard, SavedBoard } from "../components/Blackboard.tsx";
 import { useBoard } from "../useBoard.ts";
@@ -210,6 +211,7 @@ function Talk({ topic, coach, index, setIndex, phrases, next }: {
           <ScenePicture topic={topic} />
         </div>
         <TopicBackground topic={topic} />
+        <ExpressionButton topicId={topic.id} />
         {coach && (
           <details>
             <summary>冷场了，追问一句</summary>

@@ -4,7 +4,7 @@
 
 [打开网站](https://chinese.alanzhu.dev) · [教练查看最近更新](https://chinese.alanzhu.dev/updates) · [验收和合并记录](STATUS.md)
 
-**晚上六点半开聊。上课前，先在[试带 1 分钟](https://chinese.alanzhu.dev/#coach-practice)里写两行字。** 第二步有黑板，第四步能预览反馈例句。正式课堂用 Google Meet 共享这一个 Chrome 标签页就能边聊边写。阶段 1 到 5 的 29 个编号项、收尾和 8 项课后改进均已完成。
+**晚上六点半开聊。上课前，先在[试带 1 分钟](https://chinese.alanzhu.dev/#coach-practice)里写两行字。** 第二步有黑板，第四步能预览反馈例句。正式课堂用 Google Meet 共享这一个 Chrome 标签页就能边聊边写。阶段 1 到 5 的 29 个编号项、收尾和 9 项课后改进均已完成。
 
 站名、浏览器标签、一周小结和板书演示统一为“六点半开聊”。登录页用中文、英文和越南语写明开课时间。原网址、口令和已有记录都保留。
 
@@ -20,6 +20,14 @@
 | [十楼](https://chinese.alanzhu.dev/topics#floor-10) | 消息核实、暴雨天点外卖、世界杯东道主、欧盟数码产品标签 | 用两分钟转述中老铁路的新闻 |
 
 报道附出处，标注了材料或事件的日期。地铁和外卖两题是模拟讨论。学员和教练也可以换一条当天的公开消息，先讲事实，再说个人看法。
+
+## 说给不同的人听
+
+在[地道说法](https://chinese.alanzhu.dev/topics#natural-expressions)里挑一句。50 个话题每课两张，共有 22 个成语、18 个习语、14 条俗语、11 条歇后语、17 个流行表达和 18 个网络用语。先听情境，自己接一句，再看用法。教练可以指着按钮问“换成对家人说呢？”两人说完再翻开对照。
+
+例如在[刷视频](https://chinese.alanzhu.dev/topics/feed-loop#natural-expressions)里，跟朋友说“这部老剧就是我的电子榨菜”。家人没听过这个词，就换成“我一个人吃饭时，喜欢放一集熟悉的电视剧”。练完关掉，接着聊原题。没有录音或自动评分，不会增加复习任务，也不调用 AI。用语按场合归类，常见老梗和新说法都收，热度和适用圈子由两人结合日常交流判断。
+
+[交换角色的越南语试课规划](VIETNAMESE-PLAN.md)列了 12 个本土选题和两段对话。先从一次约见面听出起点，再用教练熟悉的称呼和地方说法练习。只作讨论。阶段 6 没有开始。
 
 ## 一块黑板，课上写、课后练
 
@@ -64,6 +72,12 @@
 ## 上线前后怎么验证
 
 阶段 1 至 5 的 29 个编号项共合并 31 个 PR，合并前的 CI 全部通过。主分支在发布前拦住两次回归。[4.2 的标记窗口焦点](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51655921039)和 [5.4 的切页停麦](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51671425566)分别修好后，随 [#25](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51657208569) 和 [#34](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51673010346) 通过检查并发布，期间线上保留上一版。
+
+### 新话题和地道说法的验收
+
+[四层新课 #47](https://github.com/alanxiaofeifei/Chinese_learning/pull/47) 发布后，核对了线上 50 个话题、150 组看图问答和 20 个短片入口。课堂用虚构数据，跨版本保留了原题、板书和反馈。原有话题的编号和目标句没有变。
+
+在 100 张口语卡上分别试过先猜、看例句、换个听众。另用临时课堂在学员端标记越译，在教练端核对原文和位置，再换教练标记词目读音。修正了小屏放大字体时操作栏超宽的问题。逐条对比上一版的 1,603 条课文、图问和短片对白，原有拼音保持一致。[查看验证记录](STATUS.md#说给谁听)。
 
 ### 黑板和复习的验收
 

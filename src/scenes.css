@@ -451,7 +451,7 @@ picture:has(.scene-art) { display: contents; }
   gap: 0.5rem 1rem;
 }
 .map-title a { margin-left: auto; }
-.film-library {
+:is(.film-library, .expression-button) {
   padding: 0.35rem 0.8rem;
   background: var(--paper);
   color: var(--sunset);
@@ -461,12 +461,24 @@ picture:has(.scene-art) { display: contents; }
   line-height: 1.35;
   scroll-margin-top: 1rem;
 }
-.film-library .gloss { font-size: 0.8125rem; font-weight: 400; }
-.film-library .gloss > span { display: inline; }
-.film-library .gloss span + span::before { content: " · "; }
+:is(.film-library, .expression-button) .gloss { font-size: 0.8125rem; font-weight: 400; }
+:is(.film-library, .expression-button) .gloss > span { display: inline; }
+:is(.film-library, .expression-button) .gloss span + span::before { content: " · "; }
 @media (max-width: 25rem) {
   .map-title { gap: 0.35rem 0.6rem; }
   .map-title h1 { font-size: 1.45rem; }
-  .film-library { padding-inline: 0.45rem; }
-  .film-library .icon { display: none; }
+  :is(.film-library, .expression-button) { padding-inline: 0.45rem; }
+  :is(.film-library, .expression-button) .icon { display: none; }
+}
+
+.topic > .expression-button, .opener > .expression-button { margin-top: 0.75rem; }
+.expression-dialog { width: min(94vw, 47rem); }
+.expression-dialog > div > .empty { padding: 1.25rem 4rem 1.25rem 1.25rem; }
+
+@media (max-width: 38rem) {
+  .map-title { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+  .map-title h1 { grid-row: 1; align-self: center; }
+  .map-title a { grid-area: 1 / 2; align-self: center; }
+  .map-title button { padding-inline: 0.35rem; }
+  .map-title button .icon { display: none; }
 }

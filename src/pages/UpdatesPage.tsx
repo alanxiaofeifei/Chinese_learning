@@ -30,6 +30,10 @@ export function UpdatesPage({ seen, markSeen }: { seen: string | null; markSeen:
             {item.id === "5.10" && <BoardGuide />}
             {item.id === "finish-summary" && <ReleaseNotes />}
             <Link to={item.to}>{item.action} <span aria-hidden="true">→</span></Link>
+            {item.id === "5.13" && (
+              <p>想交换角色时，可以先读<a href="https://github.com/alanxiaofeifei/Chinese_learning/blob/main/docs/VIETNAMESE-PLAN.md"
+                target="_blank" rel="noopener noreferrer">越南语试课规划</a>。12 个本地场景和两段对话供讨论，越南语课还没开。</p>
+            )}
           </li>
         ))}
       </ol>

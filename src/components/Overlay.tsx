@@ -14,7 +14,12 @@ export function Overlay({ label, className, onClose, children }: {
   }, []);
   return (
     <dialog ref={ref} aria-label={label} className={"overlay " + className}
-      closedby="any" onCancel={(e) => { e.preventDefault(); onClose(); }}>
+      closedby="any" onCancel={(e) => {
+        // 校对弹窗也能从练习里打开。按 Esc 只关闭最上层。
+        if (e.target !== e.currentTarget) return;
+        e.preventDefault();
+        onClose();
+      }}>
       <div>
         <div className="overlay-tools">
           <button type="button" className="close-dialog" aria-label="关闭 · Close · Đóng" onClick={onClose}>

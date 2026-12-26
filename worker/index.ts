@@ -6,6 +6,7 @@ import { Hono } from "hono";
 import { csrf } from "hono/csrf";
 import { HTTPException } from "hono/http-exception";
 import { lineParts, PRIVATE_NOTE, sourceLine } from "../shared/proofread.ts";
+import { expressionLine } from "../content/expressions.ts";
 import { topicById } from "../content/index.ts";
 import { BACKUP_TABLES, createBackup } from "../shared/backup.ts";
 import { undoReview } from "./reviews.ts";
@@ -132,7 +133,7 @@ app.post("/topics/:id/issues", async (c) => {
   const body = await readBody(c.req);
   const key = text(body, "lineKey", "句子位置", 30);
   const part = text(body, "part", "需要校对的部分", 10);
-  const line = sourceLine(topic, key);
+  const line = sourceLine(topic, key) ?? expressionLine(topic.id, key);
   if (!line || !lineParts(line).some((choice) => choice === part) ||
       (key.startsWith("follow-") && c.get("role") !== "coach")) bad("没有这一项");
   const at = new Date().toISOString();
