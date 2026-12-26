@@ -17,7 +17,7 @@
 .sample-head { justify-content: space-between; row-gap: 0.3rem; }
 .sample-head strong { color: var(--good); }
 .sample-head .gloss { font-weight: 400; font-size: 0.875rem; }
-.sample-head button {
+.sample-actions button {
   background: var(--surface);
   color: var(--good);
   font-size: 0.94rem;
@@ -49,6 +49,28 @@
   .sample-head .sample-actions button { padding-inline: 0.52rem; }
 }
 .sample-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.change-listener {
+  margin-top: 0.65rem;
+  flex-wrap: nowrap;
+}
+.change-listener button { min-width: 0; padding-inline: 0.65rem; }
+.change-listener .tip-open { flex: none; }
+.change-listener .gloss {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.55rem;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+@container (max-width: 22rem) {
+  .change-listener button:first-child:not(.tip-open) { flex: 1; }
+  .change-listener button { padding-inline: 0.45rem; }
+}
+@container (max-width: 13rem) {
+  .change-listener { flex-wrap: wrap; }
+  .change-listener button:first-child:not(.tip-open) { flex-basis: 100%; }
+}
 .sample-actions .tip-open { color: var(--action); border-color: var(--action); }
 .tip-dialog {
   width: min(32rem, 94vw);
