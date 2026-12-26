@@ -4,7 +4,9 @@
 
 [打开网站](https://chinese.alanzhu.dev) · [教练查看最近更新](https://chinese.alanzhu.dev/updates) · [验收和合并记录](STATUS.md)
 
-**晚上六点半开聊。上课前，先在[试带 1 分钟](https://chinese.alanzhu.dev/#coach-practice)里写两行字。** 第二步有黑板，第四步能预览反馈例句。正式课堂用 Google Meet 共享这一个 Chrome 标签页就能边聊边写。阶段 1 到 5 的 29 个编号项、收尾和 13 项课后改进均已完成。
+**晚上六点半开聊。上课前，先在[试带 1 分钟](https://chinese.alanzhu.dev/#coach-practice)里写两行字。** 第二步有黑板，第四步能预览反馈例句。正式课堂用 Google Meet 共享这一个 Chrome 标签页就能边聊边写。阶段 1 到 5 的 29 个编号项、收尾和 14 项课后改进均已完成。
+
+想先看看怎么上课，可以在[登录页](https://chinese.alanzhu.dev/)点封面，或从欢迎弹窗直接播放四十秒的介绍片。右上角换语言，配音和字幕会跟着换。没听清就点书本看对白，选一句再听。教练在[最近更新](https://chinese.alanzhu.dev/updates)里展开「看首页介绍片」即可预览三版，还能直接[聊聊片中的猫](https://chinese.alanzhu.dev/topics/ai-photo)。
 
 第一次来可以点[新手指引](https://chinese.alanzhu.dev/#guide)里的“跟着点一遍”，按亮起来的地方操作。学员可以翻一张不计分的复习卡，教练可以在试带里写黑板。找不到按钮就用“查找功能”，输入“黑板”或“hoi ai”都可以。点 × 只关一次，勾选“下次不再提醒”后，顶部黄色按钮仍能重开。三个身份分别记在当前浏览器。
 
@@ -103,6 +105,12 @@
 - 线上核对首页、版本、数据库、教练只读登录和公开预习。用线上静态资源搭配虚构课堂，在手机和电脑复查黑板、例句、提问、故障恢复、演示播放和当时最新的三个更新入口，共 58 个状态。生成流程使用模拟回答，没有代学员发起付费提问。没有用线上学习内容做测试。
 - 在本地 Chromium 只共享模拟课的标签页，核对普通板书、放大、追加一行和按 Esc 返回四个画面。用 VP8 压缩回放后，仍能读出两行字和保存状态。测试环境未能建立双端通话，实际 Google Meet 画质留到下次上课确认。
 - 额外回放时发现移动 WebKit 直接播放整段响应会卡在开头。改为点击播放后一次取回一个文件，测试至视频结束。断网时可重试，播放后可拖到复习部分，收起就停。演示和实际学习记录互不影响。
+
+### 学员第一次来
+
+[中文封面](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/aeece25d1f112d6d0260ce30ce514464c8a098ec9d9ee4b5ea8daf04347985cc/5.18/zh-cover.png)、[越南语欢迎窗](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/aeece25d1f112d6d0260ce30ce514464c8a098ec9d9ee4b5ea8daf04347985cc/5.18/vi-intro.png)和[教练预览](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/aeece25d1f112d6d0260ce30ce514464c8a098ec9d9ee4b5ea8daf04347985cc/5.18/coach-view.png)展示了三个播放入口。点播放前不会下载影片。三段声音来自负责人提供的 Google AI Studio 对白，英语和越南语中教的“真假难辨”使用中文版的读音。
+
+可以把[中文](https://chinese.alanzhu.dev/guides/welcome-zh.mp4)、[英语](https://chinese.alanzhu.dev/guides/welcome-en.mp4)或[越南语](https://chinese.alanzhu.dev/guides/welcome-vi.mp4)介绍片直接发给学员。独立播放的影片也有字幕。片中对话和课堂记录都是示例，想实际操作可回网站看指引。
 
 ### 新的开课时间
 

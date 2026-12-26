@@ -1,0 +1,33 @@
+.intro-preview {
+  background: var(--page);
+  margin-bottom: 1rem;
+  border-radius: var(--radius);
+}
+.intro-preview summary {
+  color: var(--action);
+  cursor: pointer;
+  font-weight: 650;
+  padding: 0.85rem 1rem;
+}
+.intro-preview [role="group"]:not(.intro-player) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0 0.55rem 0.55rem;
+}
+.intro-preview [lang][aria-pressed] {
+  flex: 1 0 auto;
+  font-size: 0.9rem;
+  padding: 0.35rem 0.5rem;
+  border: none;
+}
+.intro-preview [aria-pressed="true"] {
+  color: var(--on-action);
+  background: var(--action);
+}
+.intro-preview .welcome-picture {
+  margin: 0;
+  border-radius: 0.75rem;
+  box-shadow: none;
+}
+.intro-preview .welcome-picture img { min-height: 0; max-height: none; }

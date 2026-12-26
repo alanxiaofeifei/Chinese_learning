@@ -132,7 +132,17 @@ html:has(.guide-modal[open]) { overflow: hidden; }
 .guide-art span:last-child { transform: rotate(12deg) translateY(5px); color: #16604e; background: #96efd4; }
 .guide-art .icon { width: 1.65rem; height: 1.65rem; }
 .guide-notice, .guide-welcome { padding-inline: var(--rail); }
-.guide-art + p { font-size: 0.93rem; font-weight: 700; color: var(--sunset); }
+.guide-welcome .guide-cover {
+  border-radius: 1rem;
+  margin: 0.35rem 0 1rem;
+}
+.guide-cover :is(img, .art-fallback) { height: clamp(7rem, 20svh, 10rem); object-position: center 40%; }
+.guide-cover .intro-invite { --play-size: 2.7rem; gap: 0.55rem; padding: 0.85rem; font-size: 1rem; }
+@media (max-height: 32rem) {
+  .guide-cover :is(img, .art-fallback) { height: 4rem; }
+  .guide-cover .intro-invite { background: #10193098; padding-block: 0.65rem; }
+}
+.guide-art + p, .guide-cover + p { font-size: 0.93rem; font-weight: 700; color: var(--sunset); }
 .guide-modal h2, .walk-card h2 { font-size: clamp(1.28rem, 1rem + 1.6vw, 1.58rem); margin: 0.35rem 0 0.6rem; line-height: 1.25; text-wrap: balance; }
 .guide-modal h2:focus { outline: none; }
 .guide-welcome h2 + p { line-height: 1.6; color: var(--soft); }

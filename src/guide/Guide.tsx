@@ -2,6 +2,7 @@ import { lazy, type ReactNode, Suspense, useLayoutEffect, useRef, useState } fro
 import { useLocation, useNavigate } from "react-router";
 import { createPortal } from "react-dom";
 import { Ui } from "../components/Ui.tsx";
+import { Invitation, playFromGuide } from "../intro/Intro.tsx";
 import { Icon } from "../components/Icon.tsx";
 import { languages, type Language, useDisplay } from "../display.tsx";
 import { type Audience, labels, preferred, skipKey, skipped, words } from "./lang.ts";
@@ -65,18 +66,22 @@ function Lost(controls: Controls) {
   return <Notice controls={controls} lost />;
 }
 
-function Welcome({ role, lang, close, show, tools, reminder }: Controls) {
+function Welcome({ role, lang, close, show, tools, reminder, watch }: Controls & { watch?: () => void }) {
   return (
     <Dialog lang={lang} close={close}>
       {tools}
       <div className="guide-welcome">
-        <div className="guide-art" aria-hidden="true">
+        {watch ? (
+          <button type="button" className="intro-cover guide-cover" onClick={watch}>
+            <Invitation lang={lang} />
+          </button>
+        ) : <div className="guide-art" aria-hidden="true">
           <svg viewBox="0 0 360 82" fill="none">
             <path d="M-6 66C39 31 66 82 123 48S195 9 243 38s63 23 125-12" stroke="#ffb35e" strokeWidth="2.6" strokeLinecap="round" strokeDasharray="5 7" />
             <path d="M121 8v12m-6-6h12m105 42v14m-7-7h14M24 15v8m-4-4h8m286 1v6m-3-3h6" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/>
           </svg>
           <span><Icon name="book" /></span><span><Icon name="talk" /></span><span><Icon name="repeat" /></span>
-        </div>
+        </div>}
         <p>{labels.title[lang]}</p>
         <h2 tabIndex={-1}>{welcome[role].title[lang]}</h2>
         <p>{welcome[role].description[lang]}</p>
@@ -99,7 +104,7 @@ export function Guide({ role }: { role: Audience }) {
   const [language, select] = useState(() => preferred(role, display, locale));
   const lang = locale ?? language;
   const button = useRef<HTMLButtonElement>(null);
-  const restore = useRef(false);
+  const restore = useRef<"guide" | "intro" | null>(null);
   const { hash, key, pathname, search } = useLocation();
   const navigate = useNavigate();
   const [handled, markHandled] = useState<string>();
@@ -114,11 +119,17 @@ export function Guide({ role }: { role: Audience }) {
   // 关闭时在同一次更新里归还焦点。下一帧再聚焦会抢走刚点进的口令框。
   useLayoutEffect(() => {
     if (panel !== null || !restore.current) return;
-    restore.current = false;
-    button.current?.focus({ preventScroll: true });
+    const target = restore.current;
+    restore.current = null;
+    if (target === "intro") playFromGuide();
+    else button.current?.focus({ preventScroll: true });
   }, [panel]);
   function close() {
-    restore.current = true;
+    restore.current = "guide";
+    show(null);
+  }
+  function watch() {
+    restore.current = "intro";
     show(null);
   }
   function remember(checked: boolean) {
@@ -156,7 +167,7 @@ export function Guide({ role }: { role: Audience }) {
       </button>
       {panel && createPortal(
         <Suspense fallback={<Notice controls={controls} />}>
-          {panel === "hello" ? <Welcome {...controls} />
+          {panel === "hello" ? <Welcome {...controls} watch={locale ? watch : undefined} />
             : panel === "walk" ? <Walk {...controls} />
               : <Dialog {...controls}><Directory {...controls} /></Dialog>}
         </Suspense>,

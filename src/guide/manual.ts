@@ -14,6 +14,8 @@ const sections = [
     items: [
       item(t("首页语言", "Sign-in language", "Ngôn ngữ trang đăng nhập"),
         t("右上角选中文、英文或越南语。一次只显示一种，输入的口令不变。", "Choose one language at the top right. Your passcode stays in place.", "Chọn một ngôn ngữ ở góc trên bên phải. Mật khẩu đã gõ vẫn còn."), "guest"),
+      item(t("介绍片、声音与对白", "Intro video, sound and transcript", "Video giới thiệu, âm thanh và lời thoại"),
+        t("点封面播放。切换首页语言，配音和字幕一起换。点画面暂停或继续，拖进度条快进，点喇叭静音，点书本选一句重听。方框放大，× 收起。", "Tap the picture to play. Changing the page language switches both speech and captions. Tap to pause or resume, drag to seek, use the speaker to mute or the book to replay a line. Expand for full screen or close with ×.", "Bấm vào ảnh để xem. Đổi ngôn ngữ trang chủ để đổi cả tiếng và phụ đề. Bấm hình để dừng hoặc phát tiếp, kéo để tua, bấm loa để tắt tiếng, bấm sách để nghe lại một câu. Bấm khung để phóng to, × để đóng.")),
       item(t("口令与进来聊", "Passcode and Sign in", "Mật khẩu và Đăng nhập"),
         t("学员和教练各有口令。先接通视频通话，再进网站。点站名回到这里。", "Use your own learner or coach passcode. Join your video call separately. Tap the site name to return.", "Học viên và người hướng dẫn dùng mật khẩu riêng. Gọi video ở ứng dụng khác. Bấm tên trang để quay lại."), "guest"),
       item(t("免登录看话题", "Browse without signing in", "Xem trước khi đăng nhập"),
