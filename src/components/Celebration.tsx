@@ -57,7 +57,9 @@ export function Celebration({ snap, topic, session, autoPlay }: Props) {
     <section ref={panel} className={"celebration" + (playing ? " playing" : "")} aria-labelledby="night-result">
       <div className="night-head">
         <h1 id="night-result" aria-live="polite">
-          {stars.length === 3 ? "三颗星，满分！" : `今晚拿了 ${stars.length} 颗星`}
+          <Ui zh={stars.length === 3 ? "三颗星，满分！" : `今晚拿了 ${stars.length} 颗星`}
+            en={stars.length === 3 ? "All three stars!" : starLabel(stars.length).en}
+            vi={stars.length === 3 ? "Đủ ba sao rồi!" : starLabel(stars.length).vi} />
         </h1>
         <button className="celebrate-toggle" type="button" onClick={() => setPlaying(!playing)}>
           <span aria-hidden={!playing}>
@@ -79,12 +81,14 @@ export function Celebration({ snap, topic, session, autoPlay }: Props) {
 const Achievements = memo(function Achievements({ snap, topic, session, complete }:
   Omit<Props, "autoPlay"> & { complete: () => void }) {
   const stars = starsFor(session);
+  const text = useText();
+  const label = starLabel(stars.length);
   const awards = badgesFrom(snap, session, TOPICS);
   return (
     <>
       <div className="night-panel">
         <div>
-          <ul className="star-list" aria-label={"今晚获得 " + starLabel(stars.length)}>
+          <ul className="star-list" aria-label={text("今晚获得 " + label.zh, label.en, label.vi)}>
             {keys.map((kind) => <Star key={kind} kind={kind} on={stars.includes(kind)} />)}
           </ul>
           {awards.length > 0 && (

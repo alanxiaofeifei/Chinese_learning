@@ -50,6 +50,8 @@ export function Building({ sessions, nextId }: { sessions: Session[]; nextId?: s
 function Window(props: { topic: Topic; stars: number | undefined; locked: boolean; next: boolean }) {
   const { topic, stars, locked, next } = props;
   const { snap } = useData();
+  const unlock = <Ui zh={`聊完本层 ${TOPICS_TO_UNLOCK_BOSS} 个话题解锁`} en={`Finish ${TOPICS_TO_UNLOCK_BOSS} here to unlock`}
+    vi={`Học xong ${TOPICS_TO_UNLOCK_BOSS} chủ đề để mở khóa`} />;
   const state = stars !== undefined ? "lit" : locked ? "locked" : "dark";
   return (
     <Link to={`/topics/${topic.id}`} className={`window ${state}${topic.boss ? " boss" : ""}${next ? " next" : ""}`}>
@@ -69,8 +71,9 @@ function Window(props: { topic: Topic; stars: number | undefined; locked: boolea
         <Stars count={stars} />
       ) : (
         topic.boss && <span className="window-lock">
-          {locked ? <Ui zh={`聊完本层 ${TOPICS_TO_UNLOCK_BOSS} 个话题解锁`} en={`Finish ${TOPICS_TO_UNLOCK_BOSS} here to unlock`}
-            vi={`Học xong ${TOPICS_TO_UNLOCK_BOSS} chủ đề để mở khóa`} /> : <Ui zh="已解锁" en="Open" vi="Đã mở" />}
+          {/* 两种状态占同一格，译文换行时开门也不会挪走手指下的链接。 */}
+          <span className="unlock-size" aria-hidden={!locked}>{unlock}</span>
+          {!locked && <Ui zh="已解锁" en="Open" vi="Đã mở" />}
         </span>
       )}
     </Link>

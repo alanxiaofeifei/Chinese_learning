@@ -1,4 +1,19 @@
-import { createContext, type ReactNode, use, useMemo, useState } from "react";
+import { createContext, type ReactNode, use, useLayoutEffect, useMemo, useState } from "react";
+import { useLocation } from "react-router";
+import { useData } from "./data.tsx";
+
+export const languages = { zh: "中文", en: "English", vi: "Tiếng Việt" };
+export type Language = keyof typeof languages;
+export const siteNames = { zh: "六点半开聊", en: "Chat at 6:30", vi: "Hẹn lúc 6 rưỡi" };
+
+const LANGUAGE = "welcome-language";
+function readLanguage(): Language {
+  try {
+    const stored = localStorage.getItem(LANGUAGE);
+    if (stored === "zh" || stored === "vi" || stored === "en") return stored;
+  } catch { /* 隐私模式仍能临时切换。 */ }
+  return "zh";
+}
 
 /** 辅助显示开关：拼音、英文、越南语。各自记在自己的浏览器里。 */
 interface Display {
@@ -18,16 +33,36 @@ function load(): Display {
   }
 }
 
-const DisplayContext = createContext<{ display: Display; toggle: (key: keyof Display) => void }>({
+const DisplayContext = createContext<{
+  display: Display;
+  toggle: (key: keyof Display) => void;
+  /** 登录页只选择一种界面语言。学习时仍可独立显示拼音和译文。 */
+  locale: Language | null;
+  choose: (language: Language) => void;
+}>({
+  locale: null,
+  choose: () => {},
   display: DEFAULT,
   toggle: () => {},
 });
 
 export function DisplayProvider({ children }: { children: ReactNode }) {
+  const { snap } = useData();
+  const { pathname } = useLocation();
   const [display, setDisplay] = useState(load);
+  const [language, setLanguage] = useState(readLanguage);
+  const locale = snap === null && !/^\/topics(?:\/[^/]+)?\/*$/i.test(pathname) ? language : null;
+  useLayoutEffect(() => {
+    document.documentElement.lang = !locale || locale === "zh" ? "zh-CN" : locale;
+    document.title = siteNames[locale ?? "zh"];
+  }, [locale]);
   const value = useMemo(
     () => ({
-      display,
+      display, locale,
+      choose: (next: Language) => {
+        setLanguage(next);
+        try { localStorage.setItem(LANGUAGE, next); } catch { /* 保留本页的选择。 */ }
+      },
       toggle: (key: keyof Display) => {
         const next = { ...display, [key]: !display[key] };
         setDisplay(next);
@@ -38,7 +73,7 @@ export function DisplayProvider({ children }: { children: ReactNode }) {
         }
       },
     }),
-    [display],
+    [display, locale],
   );
   return <DisplayContext value={value}>{children}</DisplayContext>;
 }
@@ -53,7 +88,15 @@ const TOGGLES: { key: keyof Display; label: string; name: string }[] = [
 
 // 切换拼音或译文时只更新开关和对应文字，不重新计算备课、复习队列和图表。
 export function LanguageToggles() {
-  const { display, toggle } = useDisplay();
+  const { display, toggle, locale, choose } = useDisplay();
+  if (locale) return (
+    <div className="toggles welcome-languages" role="group" aria-label={{ zh: "首页语言", en: "Language", vi: "Ngôn ngữ" }[locale]}>
+      {(Object.keys(languages) as Language[]).map((key) => (
+        <button key={key} lang={key === "zh" ? "zh-CN" : key} aria-pressed={key === locale}
+          type="button" onClick={() => choose(key)}>{languages[key]}</button>
+      ))}
+    </div>
+  );
   return (
     <div className="toggles">
       {TOGGLES.map((t) => (

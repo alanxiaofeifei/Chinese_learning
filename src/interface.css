@@ -82,6 +82,14 @@
 .window-kind .ui-label, .proof-badge .ui-label { display: flex; flex-wrap: wrap; gap: 0 0.45rem; }
 .window-kind, .window-title, .window-lock { min-width: 0; }
 .window .proof-badge { align-self: flex-start; width: fit-content; }
+.window-lock { display: grid; }
+.window-lock > * { grid-area: 1 / 1; }
+.unlock-size[aria-hidden="true"] { visibility: hidden; }
+@media (min-width: 60.01rem) {
+  .live-main .lesson-cue { margin-block: 0.55rem; }
+  .live-main .steps { margin-top: 0.6rem; }
+  .live-main .opener { padding-block: 0.9rem; }
+}
 .ratings { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ratings .rate { padding: 0.5rem; }
 .steps button > span:last-child { min-width: 0; }
@@ -174,4 +182,26 @@
   main:has(.live) { margin-top: 0.5rem; }
   .live-main > .blackboard { padding-bottom: 0.5rem; }
   .live-main > .blackboard .board-bar { margin: 0; }
+}
+
+/* 独立的首页语言，一次只给出一种文字。 */
+.welcome-languages button { min-height: 2.6rem; white-space: nowrap; }
+.welcome-languages button[aria-pressed="true"] { background: #ffcc79; color: #182047; font-weight: 650; }
+.landing:lang(en) h1 { font-family: system-ui, sans-serif; letter-spacing: -0.025em; }
+.landing:lang(vi) h1 {
+  font-size: clamp(1.95rem, 1rem + 2.55vw, 3.3rem);
+  text-wrap: balance;
+  line-height: 1.24;
+}
+.landing .lead { text-wrap: pretty; }
+.landing .login .row { min-height: 3.3rem; }
+@media (max-width: 40rem) {
+  .site-header:has(.welcome-languages) { gap: 0.3rem 0.65rem; }
+  .site-header:has(.welcome-languages) nav:has(> :only-child) { order: 0; margin-left: auto; }
+  .welcome-languages { justify-content: space-between; }
+  .welcome-languages button { padding-inline: 0.55rem; }
+}
+@media (max-width: 32rem) {
+  .site-header:has(.welcome-languages) .welcome-languages { width: 100%; }
+  .welcome-languages button { flex: 1; }
 }

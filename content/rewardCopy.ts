@@ -3,8 +3,8 @@ import type { Line } from "./types.ts";
 
 type Gloss = Omit<Line, "zh">;
 
-export function starLabel(count: number) {
-  return count + " 颗星 · " + count + (count === 1 ? " star" : " stars") + " · " + count + " sao";
+export function starLabel(count: number): Line {
+  return { zh: count + " 颗星", en: count + (count === 1 ? " star" : " stars"), vi: count + " sao" };
 }
 
 export const starNames: Record<StarKind, Gloss> = {

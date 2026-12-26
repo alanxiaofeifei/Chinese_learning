@@ -73,18 +73,20 @@ function Form({ session, topic, snap, close }: Props & { close: () => void }) {
       <div className="row">
         <button className="primary" type="submit" disabled={busy}><Ui zh="保存修改" en="Save changes" vi="Lưu thay đổi" /></button>
         <button type="button" onClick={close} disabled={busy}><Ui zh="取消" en="Cancel" vi="Hủy" /></button>
-        {voice ? <p>这场有睡前录音。如需删除场次，请先由学员删除录音。</p> : (
+        {voice ? <p><Ui zh="这场有睡前录音。如需删除场次，请先由学员删除录音。" en="The learner must remove the voice homework first." vi="Học viên cần xóa bài thu âm trước." /></p> : (
           <button className="link danger" type="button" onClick={() => dialog.current?.showModal()} disabled={busy}>
             <Ui zh="删除误开的场次" en="Remove accidental lesson" vi="Xóa buổi học mở nhầm" />
           </button>
         )}
       </div>
       <dialog ref={dialog} aria-labelledby="delete-title" aria-describedby="delete-impact">
-        <h2 id="delete-title">删除 {session.heldOn} 的“{topic.title.zh}”？</h2>
+        <h2 id="delete-title"><Ui zh={`删除 ${session.heldOn} 的“${topic.title.zh}”？`} en="Delete this lesson?" vi="Xóa buổi học này?" /></h2>
         <div id="delete-impact">
           <p>将移除本场的{impact.stars.join("、")}。{impact.best ? `这扇窗还保留 ${impact.best} 颗星。` : "这扇窗会熄灭。"}</p>
           <p>{impact.badges.length ? `会失去徽章“${impact.badges.join("”“")}”。` : "已有徽章不受影响。"}</p>
-          <p>本场反馈{session.hasBoard && "和课堂板书"}会一起删除。错句、带走的句子和复习记录保留。删除后不能在网站上撤销。</p>
+          <p><Ui zh={`本场反馈${session.hasBoard ? "和课堂板书" : ""}会一起删除。错句、带走的句子和复习记录保留。删除后不能在网站上撤销。`}
+            en="You will lose this lesson’s feedback, board and stars. Badges may change. Corrections, selected phrases and reviews remain. This can’t be undone."
+            vi="Nhận xét, nội dung bảng và sao của buổi này sẽ bị xóa. Huy hiệu có thể thay đổi. Vẫn giữ câu đã sửa, câu đã chọn và lịch sử ôn. Không thể hoàn tác." /></p>
           <p>{retention}</p>
         </div>
         <div className="row">

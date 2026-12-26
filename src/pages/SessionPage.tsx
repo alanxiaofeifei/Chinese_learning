@@ -359,7 +359,7 @@ function Recap({ snap, session, topic, autoPlay }: {
   return (
     <article className="recap">
       <p className="muted">
-        {session.heldOn} · <Link to={`/topics/${topic.id}`}>{topic.title.zh}</Link>
+        {session.heldOn} · <Link to={`/topics/${topic.id}`}><Ui inline {...topic.title} /></Link>
       </p>
       <Celebration session={session} topic={topic} snap={snap} autoPlay={autoPlay} />
       {snap.role === "coach" && <RecapEditor key={session.id} session={session} topic={topic} snap={snap} />}

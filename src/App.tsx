@@ -4,7 +4,7 @@ import { lastSeen } from "./updates.ts";
 import { Link, NavLink, Route, Routes, useLocation, useNavigationType } from "react-router";
 import { api } from "./api.ts";
 import { useData } from "./data.tsx";
-import { LanguageToggles } from "./display.tsx";
+import { LanguageToggles, siteNames, useDisplay } from "./display.tsx";
 import { lazyPage } from "./lazyPage.tsx";
 import { LandingPage } from "./pages/LandingPage.tsx";
 import { TonightPage } from "./pages/TonightPage.tsx";
@@ -20,6 +20,7 @@ const GrowthPage = lazyPage(() => import("./pages/GrowthPage.tsx").then((m) => m
 export function App() {
   const { snap, error, act, clearError, retry } = useData();
   const { pathname } = useLocation();
+  const { locale } = useDisplay();
   const text = useText();
   const message = error === "口令不对" ? text(error, "Incorrect passcode", "Mật khẩu không đúng")
     : error === "网络断了，检查一下再试" ? text(error, "Check your connection and try again.", "Kiểm tra kết nối mạng rồi thử lại.")
@@ -32,7 +33,7 @@ export function App() {
       <header className="site-header">
         <Link to="/" className="wordmark">
           <img src="/favicon.svg" width="36" height="36" alt="" />
-          六点半开聊
+          {siteNames[locale ?? "zh"]}
         </Link>
         <nav aria-label={text("主导航", "Main navigation", "Điều hướng chính")}>
           {snap && <NavLink to="/"><Ui zh="今晚" en="Tonight" vi="Tối nay" /></NavLink>}

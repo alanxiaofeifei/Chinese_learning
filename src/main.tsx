@@ -11,11 +11,11 @@ import "./interface.css";
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
-      <DisplayProvider>
-        <DataProvider>
+      <DataProvider>
+        <DisplayProvider>
           <App />
-        </DataProvider>
-      </DisplayProvider>
+        </DisplayProvider>
+      </DataProvider>
     </BrowserRouter>
   </StrictMode>,
 );

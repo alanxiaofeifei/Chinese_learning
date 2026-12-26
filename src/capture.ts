@@ -68,6 +68,7 @@ export async function capture(seconds: number, signal: AbortSignal, onTick: (sec
     document.addEventListener("click", follow, { ...options, capture: true });
     document.addEventListener("visibilitychange", checkVisible, options);
     window.addEventListener("popstate", complete, options);
+    window.addEventListener("hashchange", complete, options);
     window.addEventListener("pagehide", complete, options);
     const ready = context.resume().catch(() => false);
     stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 }, video: false });
