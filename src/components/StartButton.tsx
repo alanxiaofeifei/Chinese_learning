@@ -1,3 +1,4 @@
+import { Ui } from "./Ui.tsx";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { Gloss } from "./Zh.tsx";
@@ -24,7 +25,7 @@ export function StartButton({ topicId }: { topicId: string }) {
 
   return (
     <button type="button" className="primary" disabled={busy} onClick={start}>
-      {busy ? "开场中…" : "开聊"}<Icon name="arrow" />
+      {busy ? <Ui zh="开场中…" en="Starting…" vi="Đang mở…" /> : <Ui zh="开聊" en="Start lesson" vi="Bắt đầu" />}<Icon name="arrow" />
     </button>
   );
 }

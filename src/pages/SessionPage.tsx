@@ -1,3 +1,4 @@
+import { Ui, useText } from "../components/Ui.tsx";
 import { ExpressionButton } from "../components/ExpressionButton.tsx";
 import { Examples } from "../components/Examples.tsx";
 import { Blackboard, SavedBoard } from "../components/Blackboard.tsx";
@@ -40,7 +41,7 @@ export function SessionPage({ snap }: { snap: Snapshot }) {
   if (!session || !topic) {
     return (
       <p className="empty">
-        找不到这一场。<Link to="/">回到今晚</Link>
+        <Ui zh="找不到这一场。" en="Lesson not found." vi="Không tìm thấy buổi học." /> <Link to="/"><Ui zh="回到今晚" en="Home" vi="Trang chủ" /></Link>
       </p>
     );
   }
@@ -57,7 +58,9 @@ function lessonMistakes(snap: Snapshot, id: string) {
 }
 
 function Live({ snap, session, topic }: { snap: Snapshot; session: Session; topic: Topic }) {
+  const text = useText();
   const key = draftKey(session.id, snap.role);
+  const [tipsOpen, showTips] = useState(() => window.matchMedia("(min-width: 40.01rem)").matches);
   const [draft, setDraft] = useState(() => readDraft(key, topic.openers.length));
   const { step, index, feedback } = draft;
   const phrases = usePhrases(session, snap.role === "coach");
@@ -91,11 +94,11 @@ function Live({ snap, session, topic }: { snap: Snapshot; session: Session; topi
           </div>
           <Elapsed since={session.startedAt} />
         </div>
-        <nav id="lesson" ref={steps} tabIndex={-1} className="steps" aria-label="今晚的步骤">
+        <nav id="lesson" ref={steps} tabIndex={-1} className="steps" aria-label={text("今晚的步骤", "Lesson steps", "Các bước buổi học")}>
           {STEPS.map((s, i) => (
             <button key={s.key} type="button" data-step={s.key} aria-current={step === s.key ? "step" : undefined} onClick={() => update({ step: s.key })}>
               <span aria-hidden="true">{i + 1}</span>
-              <span>{s.name}<small>{s.minutes} 分钟</small></span>
+              <span><Ui zh={s.name} en={s.en} vi={s.vi} /><small><span aria-hidden="true">{s.minutes}′</span><span className="sr-only">{text(s.minutes + " 分钟", s.minutes + " min", s.minutes + " phút")}</span></small></span>
             </button>
           ))}
         </nav>
@@ -103,13 +106,20 @@ function Live({ snap, session, topic }: { snap: Snapshot; session: Session; topi
         {coach ? (
           <div className="lesson-cue">
             <Icon name="talk" />
-            <p>{{
-              review: ready ? "先打个招呼，再用下面的问题开场。" : "她先说，你再翻答案，按她说得有多顺来评分。",
-              talk: "照着问，让她多说。听到目标句就勾上，错句留到下一步再讲。",
-              correct: mistakes.length ? "挑最要紧的几句，请她先改，再换个场景说一遍。" : "没有错句也没关系。请她再说一遍今天最得意的一句话。",
-              finish: "留一句反馈就能收工。听感和明天要复习的句子都可以跳过。",
-            }[step]}</p>
-            <a href="#notes">记错句</a>
+            <details open={tipsOpen} onToggle={(event) => showTips(event.currentTarget.open)}>
+              <summary><Ui inline zh="带课提示" en="Tips" vi="Gợi ý" /></summary>
+              <p>{{
+                review: ready
+                  ? <Ui zh="先打个招呼，再用下面的问题开场。" en="Say hello, then ask the first question below." vi="Chào nhau rồi bắt đầu với câu hỏi bên dưới." />
+                  : <Ui zh="她先说，你再翻答案，按她说得有多顺来评分。" en="Let the learner try, then reveal the answer and rate fluency." vi="Để học viên nói trước, rồi xem đáp án và đánh giá độ trôi chảy." />,
+                talk: <Ui zh="照着问，让她多说。听到目标句就勾上，错句留到下一步再讲。" en="Ask, listen and tick phrases as you hear them. Save corrections for later." vi="Hỏi, lắng nghe và đánh dấu câu mẫu vừa nghe. Để bước sau mới sửa." />,
+                correct: mistakes.length
+                  ? <Ui zh="挑最要紧的几句，请她先改，再换个场景说一遍。" en="Pick a few sentences. Ask for a correction and a new example." vi="Chọn vài câu quan trọng. Để học viên tự sửa rồi thử nói trong tình huống khác." />
+                  : <Ui zh="没有错句也没关系。请她再说一遍今天最得意的一句话。" en="No corrections? Ask for a favorite sentence from today." vi="Không có câu sai? Hãy để học viên nhắc lại câu mình thích nhất hôm nay." />,
+                finish: <Ui zh="留一句反馈就能收工。听感和明天要复习的句子都可以跳过。" en="Leave a comment to finish. Rating and review picks are optional." vi="Viết nhận xét để kết thúc. Có thể bỏ qua phần đánh giá và chọn câu ôn." />,
+              }[step]}</p>
+            </details>
+            <a href="#notes"><Ui inline zh="记错句" en="Note" vi="Ghi lỗi" /></a>
           </div>
         ) : <LearnerProgress count={phrases.used.length} />}
         {(coach || board.text) && <Blackboard text={board.text} editor={coach ? board : undefined} live />}
@@ -117,11 +127,11 @@ function Live({ snap, session, topic }: { snap: Snapshot; session: Session; topi
         {ready && (
           <section className="start-talking">
             <div>
-              <p className="kicker">{coach ? "你可以这样问" : "热身 · Warm-up · Khởi động"}</p>
+              <p className="kicker">{coach ? <Ui inline zh="你可以这样问" en="Try asking" vi="Thử hỏi" /> : <Ui inline zh="热身" en="Warm-up" vi="Khởi động" />}</p>
               <p className="first-opener"><Zh>{topic.openers[index]!.zh}</Zh></p>
               {!coach && <Gloss line={topic.openers[index]!} />}
               <button type="button" className="primary" onClick={() => advance("talk")}>
-                {coach ? "下一步，开聊" : "开聊 · Talk · Trò chuyện"}<Icon name="arrow" />
+                <Ui zh={coach ? "下一步，开聊" : "开聊"} en="Talk" vi="Trò chuyện" /><Icon name="arrow" />
               </button>
             </div>
             <ScenePicture topic={topic} />
@@ -146,7 +156,7 @@ function Live({ snap, session, topic }: { snap: Snapshot; session: Session; topi
             )}
             <Retell />
             <button type="button" className="primary next-step" onClick={() => advance("finish")}>
-              {coach ? "下一步，收工" : "收工 · Wrap up · Kết thúc"}<Icon name="arrow" />
+              <Ui zh={coach ? "下一步，收工" : "收工"} en="Wrap up" vi="Kết thúc" /><Icon name="arrow" />
             </button>
           </section>
         )}
@@ -162,12 +172,18 @@ function Live({ snap, session, topic }: { snap: Snapshot; session: Session; topi
 }
 
 function Elapsed({ since }: { since: string }) {
+  const text = useText();
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 10_000);
     return () => clearInterval(timer);
   }, []);
-  return <span className="muted">已聊 {Math.max(0, Math.floor((now - Date.parse(since)) / 60_000))} 分钟</span>;
+  const minutes = Math.max(0, Math.floor((now - Date.parse(since)) / 60_000));
+  const label = text(`已聊 ${minutes} 分钟`, minutes + " min", minutes + " phút");
+  return <span className="muted elapsed">
+    <Ui inline zh={`已聊 ${minutes} 分钟`} en={minutes + " min"} vi={minutes + " phút"} />
+    <span className="live-clock" title={label}><span aria-hidden="true">⏱ {minutes}′</span><span className="sr-only">{label}</span></span>
+  </span>;
 }
 
 function Talk({ topic, coach, index, setIndex, phrases, next }: {
@@ -189,12 +205,12 @@ function Talk({ topic, coach, index, setIndex, phrases, next }: {
         <div className="opener-grid">
           <div>
             <div className="row opener-controls">
-              <p className="muted">问题 {index + 1} / {topic.openers.length}</p>
+              <p className="muted"><Ui zh={`问题 ${index + 1} / ${topic.openers.length}`} en="Question" vi="Câu hỏi" /></p>
               <button type="button" disabled={index === 0} onClick={() => move(-1)}>
-                <Icon name="previous" />上一个
+                <Icon name="previous" /><Ui zh="上一个" en="Previous" vi="Câu trước" />
               </button>
               <button type="button" className="primary" disabled={index === topic.openers.length - 1} onClick={() => move(1)}>
-                下一个问题<Icon name="arrow" />
+                <Ui zh="下一个问题" en="Next question" vi="Câu tiếp theo" /><Icon name="arrow" />
               </button>
             </div>
             <div className="question-stack" aria-live="polite" aria-atomic="true">
@@ -214,7 +230,7 @@ function Talk({ topic, coach, index, setIndex, phrases, next }: {
         <ExpressionButton topicId={topic.id} />
         {coach && (
           <details>
-            <summary>冷场了，追问一句</summary>
+            <summary><Ui inline zh="冷场了，追问一句" en="Follow-up questions" vi="Câu hỏi gợi mở" /></summary>
             <ul>
               {topic.followUps.map((f, i) => (
                 <li key={f}>{f} <FlagLine topic={topic} lineKey={"follow-" + i} /></li>
@@ -223,12 +239,13 @@ function Talk({ topic, coach, index, setIndex, phrases, next }: {
           </details>
         )}
         <button type="button" className="next-step" onClick={next}>
-          {coach ? "聊完了，去纠错" : "纠错 · Review · Sửa câu"}<Icon name="arrow" />
+          <Ui zh={coach ? "聊完了，去纠错" : "纠错"} en="Corrections" vi="Sửa câu" /><Icon name="arrow" />
         </button>
       </section>
 
       <section className="target-phrases">
         <h2 className="phrase-count">今晚要用上的话 · <span key={used.length}>{used.length}</span> 句</h2>
+        <Gloss line={{ en: `Key phrases · ${used.length} used`, vi: `Câu mẫu · Đã dùng ${used.length} câu` }} />
         <div className="phrase-state" role={coach ? "status" : undefined} aria-atomic="true">
           <div aria-hidden={earned}>
             用上 {PHRASES_FOR_STAR} 句，拿到地道星
@@ -258,7 +275,7 @@ function Talk({ topic, coach, index, setIndex, phrases, next }: {
       </section>
 
       <section>
-        <h2>换个更地道的说法</h2>
+        <h2><Ui inline zh="换个更地道的说法" en="More natural phrasing" vi="Cách nói tự nhiên hơn" /></h2>
         <Upgrades topic={topic} />
       </section>
     </>
@@ -273,6 +290,7 @@ function Finish({ board, session, topic, coach, feedback, setFeedback, saving, g
   feedback: string; setFeedback: (value: string) => void; saving: boolean;
 }) {
   const { act } = useData();
+  const text = useText();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
 
@@ -289,7 +307,9 @@ function Finish({ board, session, topic, coach, feedback, setFeedback, saving, g
   }
 
   async function abandon() {
-    if (!window.confirm("放弃这一场？" + (board.text ? "本场板书会一起删除。" : "") + "不计星星，已经记下的错句会保留。")) return;
+    if (!window.confirm(text("放弃这一场？" + (board.text ? "本场板书会一起删除。" : "") + "不计星星，已经记下的错句会保留。",
+      "Discard this lesson and its board? No stars will be awarded. Corrections will remain.",
+      "Hủy buổi học này và xóa nội dung bảng? Không nhận sao. Các câu đã sửa vẫn được giữ."))) return;
     if (await act(() => api("DELETE", `/sessions/${session.id}`))) {
       board.discard();
       navigate("/");
@@ -300,17 +320,17 @@ function Finish({ board, session, topic, coach, feedback, setFeedback, saving, g
     <section className="finish">
       {coach ? (
         <>
-          <label htmlFor="feedback">今晚的反馈 · 一个进步，一个下次要练的地方</label>
+          <label htmlFor="feedback"><Ui zh="今晚的反馈 · 一个进步，一个下次要练的地方" en="Feedback · A win and a next step" vi="Nhận xét · Một điểm tiến bộ và một điều cần luyện" /></label>
           <textarea id="feedback" rows={3} maxLength={500} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="“总算”用得很自然。下次记得把时间放在动词前面。" />
           <GuessField value={guess} onChange={setGuess} />
           <Takeaways topic={topic} selected={takeaways} onChange={setTakeaways} />
-          {board.failed && <p role="alert">板书还没保存。请先回到黑板核对或重试。</p>}
+          {board.failed && <p role="alert"><Ui zh="板书还没保存。请先回到黑板核对或重试。" en="Check the board and retry saving." vi="Hãy kiểm tra bảng và thử lưu lại." /></p>}
           <div className="row">
             <button type="button" className="primary" disabled={busy || saving || board.failed} onClick={finish}>
-              收工，看星星
+              <Ui zh="收工，看星星" en="Finish and see stars" vi="Kết thúc và xem sao" />
             </button>
             <button type="button" className="link" disabled={busy || saving} onClick={abandon}>
-              放弃这一场
+              <Ui zh="放弃这一场" en="Discard lesson" vi="Hủy buổi học" />
             </button>
           </div>
         </>
@@ -339,7 +359,7 @@ function Recap({ snap, session, topic, autoPlay }: {
   return (
     <article className="recap">
       <p className="muted">
-        {session.heldOn} · <Link to={`/topics/${topic.id}`}>{topic.title.zh}</Link>
+        {session.heldOn} · <Link to={`/topics/${topic.id}`}><Ui inline {...topic.title} /></Link>
       </p>
       <Celebration session={session} topic={topic} snap={snap} autoPlay={autoPlay} />
       {snap.role === "coach" && <RecapEditor key={session.id} session={session} topic={topic} snap={snap} />}
@@ -379,7 +399,7 @@ function Recap({ snap, session, topic, autoPlay }: {
         label={{ zh: "睡前作业", en: "Bedtime assignment", vi: "Bài tập trước khi ngủ" }} />
       {mistakes.length > 0 && (
         <>
-          <h2>这一场的错句</h2>
+          <h2><Ui inline zh="这一场的错句" en="Corrections" vi="Câu đã sửa" /></h2>
           <ul className="mistakes">
             {mistakes.map((m) => (
               <MistakeCard key={m.id} mistake={m} />
@@ -388,7 +408,7 @@ function Recap({ snap, session, topic, autoPlay }: {
         </>
       )}
       <p>
-        <Link to="/topics">看看亮了哪扇窗</Link>
+        <Link to="/topics"><Ui inline zh="看看亮了哪扇窗" en="See your windows" vi="Xem ô cửa đã sáng" /></Link>
       </p>
     </article>
   );

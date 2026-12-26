@@ -1,3 +1,4 @@
+import { Ui, useText } from "./Ui.tsx";
 import { lazy, Suspense, useState } from "react";
 import { createPortal } from "react-dom";
 import { CLIPS, type ClipId, clipIds } from "../../content/clips.ts";
@@ -17,20 +18,21 @@ function Unavailable() {
 }
 
 export function FilmButton({ clip }: { clip?: ClipId }) {
+  const text = useText();
   const [open, setOpen] = useState(false);
   return (
     <>
       <button type="button" className={clip ? "film-open" : "film-library"} id={clip ? "watch-clip" : "short-films"}
         aria-haspopup="dialog" onClick={() => setOpen(true)}
-        aria-label={clip ? "看短片 " + Math.round(CLIPS[clip].seconds) + " 秒 · Watch a clip · Xem đoạn phim" : undefined}>
+        aria-label={clip ? text(`看短片 ${Math.round(CLIPS[clip].seconds)} 秒`, "Watch a clip", "Xem phim") : undefined}>
         <Icon name="play" />
-        {clip ? <>看短片<span>{Math.round(CLIPS[clip].seconds)} 秒</span></> : (
+        {clip ? <Ui zh={`看短片 ${Math.round(CLIPS[clip].seconds)} 秒`} en="Watch a clip" vi="Xem phim" /> : (
           <span>短片接话 · {clipIds.length} 段<Gloss line={{ en: "Film clips", vi: "Phim ngắn" }} /></span>
         )}
       </button>
       {open && createPortal(
-        <Overlay className="film-dialog" label="短片接话 · Film dialogue · Luyện thoại phim" onClose={() => setOpen(false)}>
-          <Suspense fallback={<p className="empty" role="status">正在加载… · Loading… · Đang tải…</p>}>
+        <Overlay className="film-dialog" label={text("短片接话", "Film dialogue", "Luyện thoại phim")} onClose={() => setOpen(false)}>
+          <Suspense fallback={<p className="empty" role="status"><Ui zh="正在加载…" en="Loading…" vi="Đang tải…" /></p>}>
             <Studio initial={clip} />
           </Suspense>
         </Overlay>,

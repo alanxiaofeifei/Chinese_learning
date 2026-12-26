@@ -6,17 +6,19 @@ import type { Snapshot } from "../../shared/types.ts";
 // 只替换设备入口，提供无声的麦克风流。录制、封装、上传、D1、R2、按范围播放走真实本地路径。
 async function silentMicrophone(page: Page) {
   await page.addInitScript(() => {
-    const sessions: AudioContext[] = [];
+    // 保留设备本身，避免 WebKit 回收测试覆写的 stop 方法。另直接核对每条轨道的真实状态。
+    const sessions: { ctx: AudioContext; track: MediaStreamTrack }[] = [];
+    Object.defineProperty(window, "testTrackStates", { get: () => sessions.map((s) => s.track.readyState) });
     // WebKit 可能在文档加载时替换 mediaDevices 实例，在本页固定整个设备入口。
     const getUserMedia = async () => {
       const ctx = new AudioContext();
-      sessions.push(ctx);
       const destination = ctx.createMediaStreamDestination();
       await ctx.resume();
       const root = document.documentElement;
-      root.dataset.mics = String(sessions.length);
+      root.dataset.mics = String(sessions.length + 1);
       root.dataset.device = "live";
       const track = destination.stream.getAudioTracks()[0]!;
+      sessions.push({ ctx, track });
       const stop = track.stop.bind(track);
       track.stop = () => {
         stop();
@@ -72,7 +74,7 @@ test("睡前作业先同意，在本机试听、断网重试、保存、播放�
   await page.getByRole("button", { name: "显示越南语" }).click();
   await page.locator(".learner-recap").click();
   const control = page.getByRole("group", { name: /睡前作业/ });
-  const start = control.getByRole("button", { name: /录音 · Record/ });
+  const start = control.getByRole("button", { name: "录音 · 0:30", exact: true });
   await start.click();
   await expect(control).toContainText("只有登录的教练和学员");
   await expect(page.locator("html")).not.toHaveAttribute("data-mics");
@@ -161,12 +163,12 @@ test("教练给原错句和目标句分别录音，学员看答案才可播放�
   expect(second).not.toBe(sample);
   const card = page.locator(".recap .mistakes .mistake").filter({ hasText: note.said }).first();
   await expect(card).toContainText("请先删除示范音");
-  await expect(card.getByRole("button", { name: "删除", exact: true })).toHaveCount(0);
-  await card.getByRole("button", { name: "修改", exact: true }).click();
+  await expect(card.getByRole("button", { name: "删除 Delete Xóa", exact: true })).toHaveCount(0);
+  await card.getByRole("button", { name: "修改 Edit Sửa", exact: true }).click();
   const form = page.locator(".recap .mistake form");
   await expect(form.getByLabel("地道说法")).toHaveAttribute("readonly", "");
   await expect(form.getByLabel("说明", { exact: false })).toBeEditable();
-  await form.getByRole("button", { name: "取消", exact: true }).click();
+  await form.getByRole("button", { name: "取消 Cancel Hủy", exact: true }).click();
   const after = await state();
   const learner = await browser.newPage({ baseURL, viewport: { width: 375, height: 812 }, colorScheme: "dark" });
   await login(learner, "learner");
@@ -320,6 +322,16 @@ test("离开时还在等授权，晚到的设备会关闭，重新录音再后�
   await expect(current.getByRole("timer")).toBeVisible();
   await expect(root).toHaveAttribute("data-device", "live");
   await page.evaluate(() => history.back());
+  await expect(page).toHaveURL(/\/growth$/);
   await expect(root).toHaveAttribute("data-device", "ended");
+  const devices = () => page.evaluate(() => Reflect.get(window, "testTrackStates"));
+  expect(await devices()).toEqual(["ended", "ended"]);
+  // 超过四分之一秒会保留本地试听，较短的片段直接回到录音按钮。
+  await current.getByRole("button", { name: /录音 · Record|重录 · Redo/ }).click();
+  await expect(current.getByRole("timer")).toBeVisible();
+  expect(await devices()).toEqual(["ended", "ended", "live"]);
+  await page.evaluate(() => history.replaceState(history.state, "", "#previous"));
+  await expect(root).toHaveAttribute("data-device", "ended");
+  expect(await devices()).toEqual(["ended", "ended", "ended"]);
   expect(uploads).toBe(0);
 });

@@ -1,3 +1,4 @@
+import { Ui, useText } from "./Ui.tsx";
 import { totalsCopy } from "../../content/statsCopy.ts";
 import type { Line } from "../../content/types.ts";
 import type { Statistics } from "../../shared/stats.ts";
@@ -13,8 +14,9 @@ function Definition({ label, value }: { label: Line; value: number }) {
 }
 
 export function Overview({ stats }: { stats: Statistics }) {
+  const text = useText();
   return (
-    <section className="overview" aria-label="累计 · Totals · Tổng cộng">
+    <section className="overview" aria-label={text("累计", "Totals", "Tổng cộng")}>
       <dl className="totals">
         <Definition label={totalsCopy.nights} value={stats.nights} />
         <Definition label={totalsCopy.minutes} value={stats.minutes} />
@@ -38,7 +40,7 @@ export function Overview({ stats }: { stats: Statistics }) {
         }} />
       </p>
       <details className="stats-rules">
-        <summary>怎么算的 · How we count · Cách tính</summary>
+        <summary><Ui inline zh="怎么算的" en="How we count" vi="Cách tính" /></summary>
         <p>
           同一天聊两场算一晚。听感只看有记录的场次。用过的说法只算不同的句子。
           <Gloss line={{

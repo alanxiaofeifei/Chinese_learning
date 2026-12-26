@@ -1,3 +1,4 @@
+import { Ui } from "../components/Ui.tsx";
 import { Link } from "react-router";
 import { useState } from "react";
 import { topicById } from "../../content/index.ts";
@@ -24,6 +25,7 @@ export function MistakesPage({ snap }: { snap: Snapshot }) {
         <SceneArt id="notebook" small />
         <div>
           <h1>错句本</h1>
+          <Gloss line={{ en: "Review notebook", vi: "Sổ ôn tập" }} />
           {snap.mistakes.length === 0 && (
             <p>上课记下的错句和选中的目标句，都会在这里等你复习。
               <Gloss line={{
@@ -56,7 +58,7 @@ export function MistakesPage({ snap }: { snap: Snapshot }) {
       {snap.role === "coach" && (
         <section className="quick-note">
           <p className="muted">删除会立即清空文字，保留复习历史。{retention}</p>
-          <h2>记一句新的</h2>
+          <h2><Ui inline zh="记一句新的" en="Add a correction" vi="Ghi câu cần sửa" /></h2>
           <MistakeForm />
         </section>
       )}
@@ -84,7 +86,7 @@ function BoardHistory({ snap }: { snap: Snapshot }) {
         })}
       </ul>
       {count < lessons.length && (
-        <button type="button" onClick={() => show(count + 6)}>更早的板书 · More · Xem thêm</button>
+        <button type="button" onClick={() => show(count + 6)}><Ui inline zh="更早的板书" en="More" vi="Xem thêm" /></button>
       )}
     </section>
   );

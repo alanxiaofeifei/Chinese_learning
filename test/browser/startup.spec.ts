@@ -104,7 +104,7 @@ test("首屏数据还没传完，也能先看公开话题，返回后显示本�
   expect(calls).toBe(1);
 });
 
-test("晚六点半在小屏登录页显示三语，标签页和站名一致", async ({ page }) => {
+test("晚六点半在小屏登录页三种语言逐一切换，标签页和站名一致", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 690 });
   await page.emulateMedia({ colorScheme: "dark" });
   await page.route("**/api/state", (r) => r.fulfill({ status: 401, json: {} }));
@@ -112,9 +112,19 @@ test("晚六点半在小屏登录页显示三语，标签页和站名一致", as
   await expect(page).toHaveTitle("六点半开聊");
   await expect(page.locator(".wordmark")).toHaveText("六点半开聊");
   await expect(page.locator(".welcome h1")).toContainText("晚上六点半");
-  await expect(page.locator('.welcome .gloss [lang="en"]').first()).toContainText("6:30 pm");
-  await expect(page.locator('.welcome .gloss [lang="vi"]').first()).toContainText("6 giờ rưỡi tối");
-  await page.getByRole("button", { name: "显示英文 EN" }).click();
+  const choices = page.locator(".welcome-languages");
+  await expect(choices.locator("button[aria-pressed=true]")).toHaveText("中文");
+  await expect(page.locator(".welcome [lang=en],.welcome [lang=vi]")).toHaveCount(0);
+  await choices.getByRole("button", { name: "English" }).click();
+  await expect(page.locator('.landing[lang="en"] .lead')).toContainText("6:30 pm");
+  await expect(page.locator(".wordmark")).toHaveText("Chat at 6:30");
+  await expect(page).toHaveTitle("Chat at 6:30");
+  await expect(page.locator(".welcome [lang=vi]")).toHaveCount(0);
+  await choices.getByRole("button", { name: "Tiếng Việt" }).click();
+  await expect(page.locator('.landing[lang="vi"] .lead')).toContainText("6 giờ rưỡi tối");
+  await expect(page.locator(".wordmark")).toHaveText("Hẹn lúc 6 rưỡi");
+  await expect(page).toHaveTitle("Hẹn lúc 6 rưỡi");
+  await expect(choices.locator("button[aria-pressed=true]")).toHaveText("Tiếng Việt");
   await expect(page.locator('.welcome [lang="en"]')).toHaveCount(0);
   await expect(page.locator(".login button")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

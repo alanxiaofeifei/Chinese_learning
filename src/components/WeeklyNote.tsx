@@ -1,3 +1,4 @@
+import { Ui } from "./Ui.tsx";
 import { useState } from "react";
 import { topicById } from "../../content/index.ts";
 import { kindNames } from "../../content/statsCopy.ts";
@@ -35,7 +36,7 @@ function Card({ snap, week }: { snap: Snapshot; week: Week }) {
             <ul>{note.changed.slice(0, 3).map((m) => <li key={m.id}>{m.better}</li>)}</ul>
             {note.changed.length > 3 && (
               <details>
-                <summary>还有 {note.changed.length - 3} 句 · More · Xem thêm</summary>
+                <summary><Ui inline zh={`还有 ${note.changed.length - 3} 句`} en="More" vi="Xem thêm" /></summary>
                 <ul>{note.changed.slice(3).map((m) => <li key={m.id}>{m.better}</li>)}</ul>
               </details>
             )}
@@ -56,7 +57,7 @@ function Card({ snap, week }: { snap: Snapshot; week: Week }) {
       </article>
       {note.choices.length > 1 && (
         <label className="pick-phrase">
-          截图前换一句 · <span lang="en">Choose a phrase</span> · <span lang="vi">Chọn câu khác</span>
+          <Ui inline zh="截图前换一句" en="Choose a phrase" vi="Chọn câu khác" />
           <select value={chosen?.zh} onChange={(e) => select(e.target.value)}>
             {note.choices.map(({ zh }) => <option key={zh}>{zh}</option>)}
           </select>
@@ -77,10 +78,10 @@ export function WeeklyNote({ snap, weeks }: { snap: Snapshot; weeks: Week[] }) {
   const week = weeks.find((w) => w.start === selected) ?? weeks.at(-1)!;
   return (
     <details className="week-share" onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary id="weekly-summary">一周小结 · <span lang="en">Weekly card</span> · <span lang="vi">Tổng kết tuần</span></summary>
+      <summary id="weekly-summary"><Ui inline zh="一周小结" en="Weekly card" vi="Tổng kết tuần" /></summary>
       <div>
         <label>
-          选一周 · <span lang="en">Week</span> · <span lang="vi">Chọn tuần</span>
+          <Ui inline zh="选一周" en="Week" vi="Chọn tuần" />
           <select value={week.start} onChange={(e) => select(e.target.value)}>
             {weeks.toReversed().map((w) => <option key={w.start} value={w.start}>{w.start} – {w.end}</option>)}
           </select>

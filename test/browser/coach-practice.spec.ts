@@ -94,7 +94,7 @@ test("首课提示只给教练看，场景图失败也能开课", async ({ page 
   await expect(page.locator(".tonight-topic .primary")).toBeEnabled();
   const summary = page.locator(".quick-note summary");
   await summary.click();
-  const field = page.getByLabel("原话", { exact: true });
+  const field = page.getByLabel("原话 Original Câu gốc", { exact: true });
   await field.fill("本地草稿");
   await summary.click();
   await summary.click();

@@ -1,4 +1,6 @@
+import { Ui } from "./Ui.tsx";
 import { Examples } from "./Examples.tsx";
+import { useDisplay } from "../display.tsx";
 import { NoteAudio } from "./ExampleAudio.tsx";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { topicById } from "../../content/index.ts";
@@ -9,10 +11,10 @@ import { useData } from "../data.tsx";
 import { FlagLine, FlagMistake } from "./FlagLine.tsx";
 import { Gloss, Zh } from "./Zh.tsx";
 
-const RATINGS: { rating: Rating; label: string; hint: string }[] = [
-  { rating: "again", label: "没想起来", hint: "明天再来" },
-  { rating: "hint", label: "提示后说对", hint: "过几天再来" },
-  { rating: "good", label: "脱口而出", hint: "升一级" },
+const RATINGS: { rating: Rating; label: string; hint: string; en: string; vi: string }[] = [
+  { rating: "again", label: "没想起来", hint: "明天再来", en: "Forgot · Tomorrow", vi: "Quên · Ôn ngày mai" },
+  { rating: "hint", label: "提示后说对", hint: "过几天再来", en: "With help · In a few days", vi: "Cần gợi ý · Ôn sau vài ngày" },
+  { rating: "good", label: "脱口而出", hint: "升一级", en: "Easy · Level up", vi: "Nói ngay · Lên bậc" },
 ];
 
 interface Outgoing {
@@ -83,8 +85,7 @@ export function ReviewDeck() {
       )}
       {id && (
         <div className="undo">
-          <button type="button" className="link" disabled={busy} onClick={undo}>撤销刚才的评分</button>
-          <Gloss line={{ en: "Undo last rating", vi: "Hoàn tác lần đánh giá vừa rồi" }} />
+          <button type="button" className="link" disabled={busy} onClick={undo}><Ui inline zh="撤销刚才的评分" en="Undo last rating" vi="Hoàn tác lần đánh giá vừa rồi" /></button>
         </div>
       )}
     </>
@@ -98,6 +99,7 @@ function ReviewCard({ mistake: m, left, leave, onKeyboard }: {
   onKeyboard: (id: string | null) => void;
 }) {
   const { snap, act } = useData();
+  const { display } = useDisplay();
   const topic = m.targetTopicId ? topicById.get(m.targetTopicId) : undefined;
   const phrase = topic?.phrases.find((p) => p.zh === m.better);
   const [shown, setShown] = useState(false);
@@ -127,8 +129,9 @@ function ReviewCard({ mistake: m, left, leave, onKeyboard }: {
       </p>
       {phrase ? (
         <p id={prompt} className="review-said review-prompt">
-          <span lang="vi">{phrase.vi}</span>
-          <span lang="en">{phrase.en}</span>
+          {/* 两种译文都关闭时依然需要一条外语题面，不能提前露出中文答案。 */}
+          {(display.vi || !display.en) && <span lang="vi">{phrase.vi}</span>}
+          {display.en && <span lang="en">{phrase.en}</span>}
         </p>
       ) : <p id={prompt} className="review-said">“{m.said}”</p>}
       <div className="card-faces">
@@ -137,8 +140,8 @@ function ReviewCard({ mistake: m, left, leave, onKeyboard }: {
             <p>用中文怎么说？先说一遍，再看答案。
               <Gloss line={{ en: "Say it in Chinese before checking.", vi: "Hãy nói bằng tiếng Trung trước khi xem đáp án." }} />
             </p>
-          ) : <p>换成地道的说法，大声说出来，再看答案。</p>}
-          <button type="button" className="primary review-start" aria-describedby={prompt} onClick={() => setShown(true)}>看答案</button>
+          ) : <p><Ui zh="换成地道的说法，大声说出来，再看答案。" en="Say it more naturally out loud. Then check your answer." vi="Hãy nói to theo cách tự nhiên hơn, rồi xem đáp án." /></p>}
+          <button type="button" className="primary review-start" aria-describedby={prompt} onClick={() => setShown(true)}><Ui zh="看答案" en="Show answer" vi="Xem đáp án" /></button>
         </div>
         <div inert={!shown} aria-hidden={!shown}>
           <p className="review-better" tabIndex={-1} ref={answer}><Zh>{m.better}</Zh></p>
@@ -150,7 +153,7 @@ function ReviewCard({ mistake: m, left, leave, onKeyboard }: {
           <div className="ratings">
             {RATINGS.map((r) => (
               <button key={r.rating} type="button" className={`rate ${r.rating}`} disabled={saving} onClick={(event) => rate(r.rating, event.detail === 0)}>
-                {r.label}
+                <Ui zh={r.label} en={r.en} vi={r.vi} />
                 <small>{r.hint}</small>
               </button>
             ))}

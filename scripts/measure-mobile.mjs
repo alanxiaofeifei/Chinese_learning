@@ -51,13 +51,20 @@ try {
     await page.goto("http://127.0.0.1:" + server.address().port + "/", { waitUntil: "commit" });
     // 在内容和译文首次可见时就开始点按，避免定位器的退避轮询多等半秒。
     const main = role === "访客" ? "form.login button" : ".tonight .tonight-topic";
-    await page.waitForFunction((selector) => document.querySelector(selector)?.getClientRects().length
-      && document.querySelector('main .gloss [lang="en"]')?.getClientRects().length, main);
+    const initial = role === "访客" ? '.welcome-languages [lang="zh-CN"][aria-pressed=true]' : 'main .gloss [lang="en"]';
+    await page.waitForFunction(([selector, language]) => document.querySelector(selector)?.getClientRects().length
+      && document.querySelector(language)?.getClientRects().length, [main, initial]);
     const ready = await page.evaluate(() => Math.round(performance.now()));
-    const toggle = page.getByRole("button", { name: "显示英文" });
-    await toggle.tap();
-    await page.locator('.toggles button:nth-child(2)[aria-pressed="false"]').waitFor();
-    await page.locator('main .gloss [lang="en"]').first().waitFor({ state: "hidden" });
+    if (role === "访客") {
+      await page.getByRole("button", { name: "English", exact: true }).tap();
+      await page.locator('.welcome-languages [lang="en"][aria-pressed=true]').waitFor();
+      await page.locator('.landing[lang="en"]').getByRole("button", { name: "Sign in", exact: true }).waitFor();
+      await page.locator(initial).waitFor({ state: "hidden" });
+    } else {
+      await page.getByRole("button", { name: "显示英文" }).tap();
+      await page.locator('.toggles button:nth-child(2)[aria-pressed="false"]').waitFor();
+      await page.locator(initial).first().waitFor({ state: "hidden" });
+    }
     const done = await page.evaluate(() => Math.round(performance.now()));
     console.log(role + " · 390px 冷启动 · 首页 " + ready + "ms · 语言开关响应完毕 " + done + "ms");
     assert.ok(ready > 0 && done <= 3000);

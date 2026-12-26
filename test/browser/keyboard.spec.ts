@@ -65,7 +65,7 @@ test("仅键盘走完整堂课，读出星星和图表摘要", async ({ page }) 
   await expect(page.locator(".opener")).toContainText("问题 2 /");
   for (let i = 0; i < 3; i++) await press(page.locator(".phrase-checks input").nth(i), "Space");
   await expect(page.locator(".star-earned")).toBeVisible();
-  await reach(page, page.locator(".notes").getByLabel("原话", { exact: true }));
+  await reach(page, page.locator(".notes").getByLabel("原话 Original Câu gốc", { exact: true }));
   await page.keyboard.insertText("我跑步在公园。");
   await page.keyboard.press("Tab");
   await page.keyboard.insertText("我在公园跑步。");
@@ -139,7 +139,7 @@ test("评分还没返回时开始写笔记，下一题出现后光标仍留在�
   await reach(page, page.locator(".ratings .good"));
   await page.keyboard.press("Enter");
   await pending.promise;
-  const input = page.locator(".quick-note").getByLabel("原话", { exact: true });
+  const input = page.locator(".quick-note").getByLabel("原话 Original Câu gốc", { exact: true });
   await reach(page, input);
   await page.keyboard.insertText("上次");
   done.resolve();

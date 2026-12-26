@@ -1,3 +1,4 @@
+import { Ui } from "./components/Ui.tsx";
 import { lazy, type ComponentType } from "react";
 import { Link } from "react-router";
 
@@ -15,9 +16,9 @@ export function lazyPage<P extends object>(load: () => Promise<ComponentType<P>>
 function MissingPage() {
   return (
     <p className="empty" role="status">
-      这一页没加载好。<span lang="en">Page unavailable.</span> <span lang="vi">Chưa tải được trang.</span>{" "}
-      <Link to="/">回今晚 · Home · Tối nay</Link>{" "}
-      <button type="button" className="page-retry" onClick={() => location.reload()}>刷新 · Retry · Tải lại</button>
+      <Ui inline zh="这一页没加载好。" en="Page unavailable." vi="Chưa tải được trang." />{" "}
+      <Link to="/"><Ui inline zh="回今晚" en="Home" vi="Tối nay" /></Link>{" "}
+      <button type="button" className="page-retry" onClick={() => location.reload()}><Ui inline zh="刷新" en="Retry" vi="Tải lại" /></button>
     </p>
   );
 }

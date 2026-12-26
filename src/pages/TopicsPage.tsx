@@ -1,3 +1,4 @@
+import { Ui, useText } from "../components/Ui.tsx";
 import { ExpressionButton } from "../components/ExpressionButton.tsx";
 import { Link } from "react-router";
 import { FLOORS, TOPICS } from "../../content/index.ts";
@@ -9,23 +10,24 @@ import { useData } from "../data.tsx";
 
 export function TopicsPage() {
   const { snap } = useData();
+  const text = useText();
   const sessions = snap?.sessions ?? [];
   const next = snap && recommendTopic(TOPICS, sessions);
   return (
     <>
       <div className="map-title">
-        <h1>看图选话题</h1>
+        <h1><Ui zh="看图选话题" en="Choose a topic" vi="Chọn chủ đề" /></h1>
         <FilmButton />
         <ExpressionButton />
-        {snap?.role === "coach" && <Link to="/corrections">待改清单（{snap.issues?.length ?? 0}）</Link>}
+        {snap?.role === "coach" && <Link to="/corrections"><Ui zh={`待改清单（${snap.issues?.length ?? 0}）`} en="Reports" vi="Danh sách lỗi" /></Link>}
       </div>
       <p className="map-intro">点一张图，先看看聊什么。
         <Gloss line={{ en: "Tap a picture to preview a topic.", vi: "Chạm vào tranh để xem trước chủ đề." }} />
       </p>
-      <nav className="floor-jump" aria-label="按楼层找话题 · Floors · Chọn tầng">
+      <nav className="floor-jump" aria-label={text("按楼层找话题", "Floors", "Chọn tầng")}>
         {FLOORS.map(({ floor, name }) => (
-          <a key={floor} href={"#floor-" + floor} aria-label={floor + " 楼 · " + [name.zh, name.en, name.vi].join(" · ")}>
-            <strong>{floor} 楼</strong>{name.zh}
+          <a key={floor} href={"#floor-" + floor} aria-label={text(floor + " 楼 · " + name.zh, "Floor " + floor + " · " + name.en, "Tầng " + floor + " · " + name.vi)}>
+            <strong>{floor} 楼</strong><Ui {...name} />
           </a>
         ))}
       </nav>

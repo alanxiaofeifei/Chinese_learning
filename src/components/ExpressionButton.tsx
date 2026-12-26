@@ -1,3 +1,4 @@
+import { Ui, useText } from "./Ui.tsx";
 import { lazy, Suspense, useState } from "react";
 import { createPortal } from "react-dom";
 import { Gloss } from "./Zh.tsx";
@@ -17,6 +18,7 @@ function Unavailable() {
 
 /** 只在主动打开后加载例句。课内只练当下这节课，不占用开场题号。 */
 export function ExpressionButton({ topicId }: { topicId?: string }) {
+  const text = useText();
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -29,8 +31,8 @@ export function ExpressionButton({ topicId }: { topicId?: string }) {
         </span>
       </button>
       {open && createPortal(
-        <Overlay className="expression-dialog" label="地道说法 · Expressions · Cách nói tự nhiên" onClose={() => setOpen(false)}>
-          <Suspense fallback={<p className="empty" role="status">正在加载… · Loading… · Đang tải…</p>}>
+        <Overlay className="expression-dialog" label={text("地道说法", "Expressions", "Cách nói tự nhiên")} onClose={() => setOpen(false)}>
+          <Suspense fallback={<p className="empty" role="status"><Ui zh="正在加载…" en="Loading…" vi="Đang tải…" /></p>}>
             <Deck topicId={topicId} />
           </Suspense>
         </Overlay>,

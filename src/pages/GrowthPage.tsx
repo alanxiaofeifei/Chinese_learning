@@ -1,3 +1,6 @@
+import { Ui } from "../components/Ui.tsx";
+import { Gloss } from "../components/Zh.tsx";
+import { badgeName, badgeRule } from "../../content/rewardCopy.ts";
 import { SceneArt } from "../components/SceneArt.tsx";
 import { BackupStatus } from "../components/BackupStatus.tsx";
 import { MonthlyVoice } from "../components/MonthlyVoice.tsx";
@@ -17,9 +20,9 @@ export function GrowthPage({ snap }: { snap: Snapshot }) {
   return (
     <>
       <div className="live-head">
-        <h1>成长</h1>
+        <h1><Ui inline zh="成长" en="Progress" vi="Tiến bộ" /></h1>
         {snap.role === "coach" && (
-          <a className="button" href="/api/export" download>下载全部记录（JSON）</a>
+          <a className="button" href="/api/export" download><Ui zh="下载全部记录（JSON）" en="Export records (JSON)" vi="Tải dữ liệu (JSON)" /></a>
         )}
       </div>
       {snap.role === "coach" && (
@@ -33,28 +36,30 @@ export function GrowthPage({ snap }: { snap: Snapshot }) {
       <MonthlyVoice snap={snap} />
       <GrowthCharts stats={stats} />
 
-      <h2>徽章</h2>
+      <h2><Ui inline zh="徽章" en="Badges" vi="Huy hiệu" /></h2>
       <ul className="badges">
         {badges(snap, TOPICS).map((b) => (
           <li key={b.id} className={b.have >= b.need ? "on" : ""}>
-            <strong>{b.name}</strong>
-            <span>{b.rule}</span>
-            <span className="badge-progress">{b.have >= b.need ? "已拿到" : `${b.have} / ${b.need}`}</span>
+            <strong><Ui zh={b.name} {...badgeName(b.id, topicById.get(b.id.slice(5))?.floor ?? 1)} /></strong>
+            <Ui zh={b.rule} {...badgeRule(b.id)} />
+            <span className="badge-progress">{b.have >= b.need ? <Ui zh="已拿到" en="Earned" vi="Đã nhận" /> : `${b.have} / ${b.need}`}</span>
           </li>
         ))}
       </ul>
 
-      <h2 id="lesson-history" tabIndex={-1}>聊过的每一晚</h2>
+      <h2 id="lesson-history" tabIndex={-1}><Ui inline zh="聊过的每一晚" en="Past lessons" vi="Các buổi đã học" /></h2>
       {finished.length > 0 ? (
         <ul className="history">
           {finished.map((s, i) => (
             <li key={s.id}>
               {i < 3 && topicById.has(s.topicId) && <SceneArt id={s.topicId} small />}
               <span className="muted">{s.heldOn}</span>
-              <Link to={`/session/${s.id}`}>{topicById.get(s.topicId)?.title.zh ?? s.topicId}</Link>
+              <Link to={`/session/${s.id}`}>{topicById.get(s.topicId)?.title.zh ?? s.topicId}
+                {topicById.has(s.topicId) && <Gloss line={topicById.get(s.topicId)!.title} />}
+              </Link>
               <Stars count={starsFor(s).length} />
               {stats.excluded.has(s.id) && (
-                <strong className="muted">未计时长 · Time excluded · Không tính thời lượng</strong>
+                <strong className="muted"><Ui inline zh="未计时长" en="Time excluded" vi="Không tính thời lượng" /></strong>
               )}
               {s.feedback && <span className="history-feedback">{s.feedback}</span>}
             </li>
@@ -62,7 +67,7 @@ export function GrowthPage({ snap }: { snap: Snapshot }) {
         </ul>
       ) : (
         <p className="empty">
-          还没聊过。<Link to="/">今晚开始第一场</Link>
+          <Ui zh="还没聊过。" en="No lessons yet." vi="Chưa có buổi học nào." /> <Link to="/"><Ui zh="今晚开始第一场" en="Start tonight" vi="Bắt đầu tối nay" /></Link>
         </p>
       )}
     </>

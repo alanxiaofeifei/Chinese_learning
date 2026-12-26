@@ -1,3 +1,4 @@
+import { Ui, useText } from "../components/Ui.tsx";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { changes, latestChange } from "../../content/changelog.ts";
@@ -19,7 +20,7 @@ export function UpdatesPage({ seen, markSeen }: { seen: string | null; markSeen:
 
   return (
     <article className="updates">
-      <h1>最近更新</h1>
+      <h1><Ui inline zh="最近更新" en="Updates" vi="Cập nhật" /></h1>
       <ol>
         {changes.map((item, i) => (
           <li key={item.id}>
@@ -29,10 +30,10 @@ export function UpdatesPage({ seen, markSeen }: { seen: string | null; markSeen:
             <p>{item.detail}</p>
             {item.id === "5.10" && <BoardGuide />}
             {item.id === "finish-summary" && <ReleaseNotes />}
-            <Link to={item.to}>{item.action} <span aria-hidden="true">→</span></Link>
+            <Link to={item.to}><Ui inline zh={item.action} en={item.en} vi={item.vi} /> <span aria-hidden="true">→</span></Link>
             {item.id === "5.13" && (
               <p>想交换角色时，可以先读<a href="https://github.com/alanxiaofeifei/Chinese_learning/blob/main/docs/VIETNAMESE-PLAN.md"
-                target="_blank" rel="noopener noreferrer">越南语试课规划</a>。12 个本地场景和两段对话供讨论，越南语课还没开。</p>
+                target="_blank" rel="noopener noreferrer"><Ui inline zh="越南语试课规划" en="Vietnamese lesson plan" vi="Kế hoạch dạy thử tiếng Việt" /></a>。12 个本地场景和两段对话供讨论，越南语课还没开。</p>
             )}
           </li>
         ))}
@@ -45,7 +46,7 @@ function BoardGuide() {
   const [open, setOpen] = useState(false);
   return (
     <details className="board-guide" onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary>看 26 秒演示 · 从板书到复习</summary>
+      <summary><Ui zh="看 26 秒演示 · 从板书到复习" en="Watch a 26-second demo" vi="Xem hướng dẫn 26 giây" /></summary>
       {open && <GuideVideo />}
       <p id="board-guide-steps">教练在共享的标签页写黑板。点“放大”继续写，按 Esc 回到原题。等到“已保存”再关页。学员从首页点“回看课堂黑板”，选一句，点“换一句”或“问 AI”。</p>
     </details>
@@ -53,6 +54,7 @@ function BoardGuide() {
 }
 
 function GuideVideo() {
+  const text = useText();
   const media = useRef<HTMLVideoElement>(null);
   const pending = useRef<AbortController | null>(null);
   const [state, setState] = useState<"idle" | "loading" | "ready" | "failed">("idle");
@@ -111,12 +113,14 @@ function GuideVideo() {
     <div className="guide-screen">
       <video ref={media} controls={state === "ready"} tabIndex={state === "ready" ? 0 : -1}
         playsInline muted preload="none" width={1280} height={940} poster="/guides/blackboard.webp"
-        aria-label="课堂黑板和学员复习的无声演示" aria-describedby="board-guide-steps" />
+        aria-label={text("课堂黑板和学员复习的无声演示", "Silent demo of class notes and review", "Video không tiếng về bảng và cách ôn tập")} aria-describedby="board-guide-steps" />
       {state !== "ready" && (
         <button type="button" aria-disabled={state === "loading"} onClick={() => void start()}>
           <span aria-live="polite">
             <Icon name="play" />
-            {state === "loading" ? "正在加载…" : state === "failed" ? "播放失败，重试" : "播放演示"}
+            {state === "loading" ? <Ui zh="正在加载…" en="Loading…" vi="Đang tải…" />
+              : state === "failed" ? <Ui zh="播放失败，重试" en="Retry" vi="Thử lại" />
+              : <Ui zh="播放演示" en="Play demo" vi="Xem thử" />}
           </span>
         </button>
       )}

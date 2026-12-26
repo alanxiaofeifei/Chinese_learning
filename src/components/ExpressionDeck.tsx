@@ -1,3 +1,4 @@
+import { Ui, useText } from "./Ui.tsx";
 import { useLayoutEffect, useRef, useState } from "react";
 import { EXPRESSIONS, kinds, listeners } from "../../content/expressions.ts";
 import { TOPICS } from "../../content/index.ts";
@@ -35,14 +36,14 @@ function Choices({ list, kind, onFilter, onPick }: {
     <div className="expression-pickers">
       <label>
         <span aria-hidden="true">{kind || "全部类别"}<Gloss line={{ en: "Type", vi: "Loại" }} /></span>
-        <select aria-label="按类别找 · Category · Chọn loại" value={kind} onChange={(e) => onFilter(e.target.value)}>
+        <select aria-label={name({ zh: "按类别找", en: "Category", vi: "Chọn loại" })} value={kind} onChange={(e) => onFilter(e.target.value)}>
           <option value="">{name({ zh: "全部类别", en: "All categories", vi: "Tất cả" })}</option>
           {Object.values(kinds).map((k) => <option key={k.zh} value={k.zh}>{name(k)}</option>)}
         </select>
       </label>
       <label>
         <span aria-hidden="true">挑一句<Gloss line={{ en: "Pick", vi: "Chọn" }} /></span>
-        <select aria-label="挑一句 · Pick a phrase · Chọn một câu" value="" onChange={(e) => onPick(Number(e.target.value))}>
+        <select aria-label={name({ zh: "挑一句", en: "Pick a phrase", vi: "Chọn một câu" })} value="" onChange={(e) => onPick(Number(e.target.value))}>
           <option value="" disabled>{name({ zh: "挑一句", en: "Pick one", vi: "Chọn câu" })}</option>
           {list.map(({ card }, i) => <option key={card.term} value={i}>{card.term}</option>)}
         </select>
@@ -97,6 +98,7 @@ function Practice({ entry, step }: { entry: Entry; step: Step }) {
 function Actions({ entry, step, onStep }: { entry: Entry; step: Step; onStep: (s: Step) => void }) {
   const listener = listeners[entry.card.listener];
   const riddle = entry.card.kind === "歇后语";
+  const text = useText();
   const label = step === "spoken"
     ? { zh: "换成对" + listener.zh + "说", en: "Try it with " + listener.en, vi: "Thử nói với " + listener.vi }
     : step === "retell" ? { zh: "看用法", en: "Usage", vi: "Cách dùng" }
@@ -105,8 +107,8 @@ function Actions({ entry, step, onStep }: { entry: Entry; step: Step; onStep: (s
   return (
     <div className="expression-actions">
       {step !== "cue" && (
-        <button type="button" aria-label="再练 · Retry · Nói lại" onClick={() => onStep("cue")}>
-          <Icon name="repeat" /><span>再练</span>
+        <button type="button" aria-label={text("再练", "Retry", "Nói lại")} onClick={() => onStep("cue")}>
+          <Icon name="repeat" /><Ui zh="再练" en="Retry" vi="Nói lại" />
         </button>
       )}
       <button type="button" className="primary" onClick={() => onStep(step === "spoken" ? "retell" : "spoken")}>
@@ -117,6 +119,7 @@ function Actions({ entry, step, onStep }: { entry: Entry; step: Step; onStep: (s
 }
 
 export default function ExpressionDeck({ topicId }: { topicId?: string }) {
+  const text = useText();
   const [kind, setKind] = useState("");
   const [index, setIndex] = useState(0);
   const [step, setStep] = useState<Step>("cue");
@@ -149,12 +152,12 @@ export default function ExpressionDeck({ topicId }: { topicId?: string }) {
         <Practice entry={entry} step={step} />
       </div>
       <div className="expression-nav">
-        {!topicId && <button type="button" aria-label="上一张 · Previous · Thẻ trước" onClick={() => pick(index - 1)}>
-          <Icon name="previous" /><span>上一张</span>
+        {!topicId && <button type="button" aria-label={text("上一张", "Previous", "Thẻ trước")} onClick={() => pick(index - 1)}>
+          <Icon name="previous" /><Ui zh="上一张" en="Previous" vi="Thẻ trước" />
         </button>}
         <Actions entry={entry} step={step} onStep={setStep} />
-        <button type="button" aria-label="下一张 · Next · Thẻ tiếp" onClick={() => pick(index + 1)}>
-          <span>下一张</span><Icon name="arrow" />
+        <button type="button" aria-label={text("下一张", "Next", "Thẻ tiếp")} onClick={() => pick(index + 1)}>
+          <Ui zh="下一张" en="Next" vi="Thẻ tiếp" /><Icon name="arrow" />
         </button>
       </div>
     </div>

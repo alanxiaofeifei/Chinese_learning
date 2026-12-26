@@ -1,3 +1,4 @@
+import { Ui, useText } from "./Ui.tsx";
 import { lazy as lazyImport, type ReactNode, Suspense, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Topic } from "../../content/types.ts";
@@ -44,17 +45,18 @@ export function SimpleScene({ topic }: { topic: Subject }) {
 export function ScenePicture({ topic, lazy = false }: { topic: Subject; lazy?: boolean }) {
   const [open, setOpen] = useState(false);
   const clip = clipForTopic(topic.id);
+  const text = useText();
   return (
     <div className="scene-picture">
       <button type="button" className="scene-open" id="picture-talk" aria-haspopup="dialog"
-        aria-label={"看图说话，放大场景 · Talk about the picture · Nhìn tranh và nói · " + topic.title.zh}
+        aria-label={text("看图说话，放大场景", "Picture talk", "Nói theo tranh") + " · " + topic.title.zh}
         onClick={() => setOpen(true)}>
         <SceneArt id={topic.id} lazy={lazy} />
-        <span><Icon name="expand" />看图说话</span>
+        <span><Icon name="expand" /><Ui zh="看图说话" en="Picture talk" vi="Nói theo tranh" /></span>
       </button>
       {clip && <FilmButton clip={clip} />}
       {open && createPortal(
-        <Overlay className="scene-dialog" label={[topic.title.zh, topic.title.en, topic.title.vi].join(" · ")} onClose={() => setOpen(false)}>
+        <Overlay className="scene-dialog" label={text(topic.title.zh, topic.title.en, topic.title.vi)} onClose={() => setOpen(false)}>
           <Suspense fallback={<SimpleScene topic={topic} />}>
             <PictureTalk key={topic.id} topic={topic} />
           </Suspense>

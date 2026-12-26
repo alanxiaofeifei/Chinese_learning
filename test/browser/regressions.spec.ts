@@ -170,8 +170,8 @@ test("错句保存成功才显示，断网时保留输入，复发与新句都�
   await observeMotion(page);
   await setup(page);
   const notes = page.locator(".notes");
-  const first = notes.getByLabel("原话", { exact: true });
-  const second = notes.getByLabel("地道说法", { exact: true });
+  const first = notes.getByLabel("原话 Original Câu gốc", { exact: true });
+  const second = notes.getByLabel("地道说法 Correction Cách nói tự nhiên", { exact: true });
   const submit = notes.locator("button[type=submit]");
   const example = { id: "demo", sessionId: "1", kind: "order", said: "我上班坐车。", better: "我坐车上班。", note: "", dueOn: "2026-09-11", box: 0 };
   await first.fill(example.said);

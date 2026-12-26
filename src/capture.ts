@@ -14,7 +14,8 @@ export async function capture(seconds: number, signal: AbortSignal, onTick: (sec
   onDone: (wav: Blob | null) => void) {
   const context = new AudioContext();
   const lifetime = new AbortController();
-  let stream: MediaStream | undefined;
+  const sourceUrl = location.href;
+  let tracks: MediaStreamTrack[] = [];
   let recorder: AudioWorkletNode | undefined;
   let timeout = 0;
   let watchdog = 0;
@@ -30,7 +31,7 @@ export async function capture(seconds: number, signal: AbortSignal, onTick: (sec
     clearTimeout(watchdog);
     lifetime.abort();
     signal.removeEventListener("abort", release);
-    stream?.getTracks().forEach((track) => track.stop());
+    tracks.forEach((track) => track.stop());
     recorder?.port.close();
     recorder?.disconnect();
     void context.close().catch(() => {});
@@ -67,13 +68,16 @@ export async function capture(seconds: number, signal: AbortSignal, onTick: (sec
     const options = { signal: lifetime.signal };
     document.addEventListener("click", follow, { ...options, capture: true });
     document.addEventListener("visibilitychange", checkVisible, options);
+    window.navigation?.addEventListener("currententrychange", complete, options);
     window.addEventListener("popstate", complete, options);
+    window.addEventListener("hashchange", complete, options);
     window.addEventListener("pagehide", complete, options);
     const ready = context.resume().catch(() => false);
-    stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 }, video: false });
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 }, video: false });
+    tracks = stream.getTracks();
     // 离开时权限弹窗可能还在。晚到的设备也必须立即释放。
     if (closed || signal.aborted) {
-      stream.getTracks().forEach((track) => track.stop());
+      tracks.forEach((track) => track.stop());
       return stop;
     }
     if (document.visibilityState === "hidden" || context.sampleRate < VOICE_RATE || (await ready) === false) throw new Error("录音不可用");
@@ -89,8 +93,9 @@ export async function capture(seconds: number, signal: AbortSignal, onTick: (sec
       channelCount: 1, channelCountMode: "explicit", processorOptions: { rate: VOICE_RATE, seconds },
     });
     recorder.port.onmessage = (event: MessageEvent<Int16Array<ArrayBuffer> | null>) => {
-      if (event.data === null) return complete();
       if (closed) return;
+      // 浏览器历史记录也可以直接更新地址，不一定派发 popstate 或 hashchange。
+      if (event.data === null || location.href !== sourceUrl) return complete();
       parts.push(event.data.buffer);
       samples += event.data.length;
       const elapsed = Math.floor(samples / VOICE_RATE);

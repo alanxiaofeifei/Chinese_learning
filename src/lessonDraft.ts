@@ -3,10 +3,10 @@ import { isGuess, type Guess } from "../shared/observations.ts";
 import type { Role } from "../shared/types.ts";
 
 export const STEPS = [
-  { key: "review", name: "热身复习", minutes: 10 },
-  { key: "talk", name: "开聊", minutes: 35 },
-  { key: "correct", name: "纠错", minutes: 10 },
-  { key: "finish", name: "收工", minutes: 5 },
+  { key: "review", name: "热身复习", en: "Review", vi: "Ôn tập", minutes: 10 },
+  { key: "talk", name: "开聊", en: "Talk", vi: "Trò chuyện", minutes: 35 },
+  { key: "correct", name: "纠错", en: "Correct", vi: "Sửa câu", minutes: 10 },
+  { key: "finish", name: "收工", en: "Wrap up", vi: "Kết thúc", minutes: 5 },
 ] as const;
 
 interface Draft {

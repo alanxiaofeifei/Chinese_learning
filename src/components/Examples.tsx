@@ -1,10 +1,11 @@
+import { Ui } from "./Ui.tsx";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { Practice } from "../../shared/examples.ts";
 import type { Mistake } from "../../shared/types.ts";
 
 const Card = lazy(() => import("./PracticeCard.tsx")
   .then(({ PracticeCard }) => ({ default: PracticeCard }))
-  .catch(() => ({ default: () => <p className="muted">例句暂时没加载好 · Examples unavailable · Chưa tải được ví dụ</p> })));
+  .catch(() => ({ default: () => <p className="muted"><Ui zh="例句暂时没加载好" en="Examples unavailable" vi="Chưa tải được ví dụ" /></p> })));
 
 /** 首页滚到反馈时才加载。翻答案、打开板书等主动操作立即加载，方便键盘导航。 */
 export function Examples({ defer = false, ...props }: Practice & { defer?: boolean }) {
@@ -31,7 +32,7 @@ export function NoteExamples({ mistake, topicId }: { mistake: Mistake; topicId?:
   const [open, setOpen] = useState(false);
   return (
     <details className="note-examples" onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary>练例句 / 问 AI · Examples & AI · Ví dụ & AI</summary>
+      <summary><Ui inline zh="练例句 / 问 AI" en="Examples & AI" vi="Ví dụ & AI" /></summary>
       {open && <Examples corrections={[mistake]} topicId={topicId} />}
     </details>
   );

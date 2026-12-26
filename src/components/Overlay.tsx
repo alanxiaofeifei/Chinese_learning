@@ -1,3 +1,4 @@
+import { useText } from "./Ui.tsx";
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 import { Icon } from "./Icon.tsx";
 
@@ -5,6 +6,7 @@ import { Icon } from "./Icon.tsx";
 export function Overlay({ label, className, onClose, children }: {
   label: string; className: string; onClose: () => void; children: ReactNode;
 }) {
+  const text = useText();
   const ref = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const dialog = ref.current!;
@@ -22,7 +24,7 @@ export function Overlay({ label, className, onClose, children }: {
       }}>
       <div>
         <div className="overlay-tools">
-          <button type="button" className="close-dialog" aria-label="关闭 · Close · Đóng" onClick={onClose}>
+          <button type="button" className="close-dialog" aria-label={text("关闭", "Close", "Đóng")} onClick={onClose}>
             <Icon name="close" />
           </button>
         </div>

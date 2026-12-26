@@ -1,10 +1,12 @@
+import { Ui, useText } from "./Ui.tsx";
 import { NoteExamples } from "./Examples.tsx";
 import { retention } from "../../content/retention.ts";
 import { mistakeSlot } from "../../shared/voice.ts";
 import { NoteAudio } from "./ExampleAudio.tsx";
 import { useState } from "react";
 import { INTERVALS, isDue, MASTERED } from "../../shared/review.ts";
-import { MISTAKE_KINDS, type Mistake } from "../../shared/types.ts";
+import { kindNames } from "../../content/statsCopy.ts";
+import type { Mistake } from "../../shared/types.ts";
 import { api } from "../api.ts";
 import { useData } from "../data.tsx";
 import { FlagMistake } from "./FlagLine.tsx";
@@ -12,6 +14,7 @@ import { MistakeForm } from "./MistakeForm.tsx";
 import { Gloss, Zh } from "./Zh.tsx";
 
 export function MistakeCard({ mistake: m }: { mistake: Mistake }) {
+  const text = useText();
   const { snap, act } = useData();
   const [editing, setEditing] = useState(false);
   if (editing) {
@@ -25,7 +28,7 @@ export function MistakeCard({ mistake: m }: { mistake: Mistake }) {
   const last = snap?.reviews.find((r) => r.mistakeId === m.id);
   const relapse = snap?.relapses.find((r) => r.mistakeId === m.id);
   const status =
-    m.box >= MASTERED ? "已掌握" : snap && isDue(m.dueOn, snap.today) ? "今天该复习" : `${m.dueOn?.slice(5).replace("-", "/")} 复习`;
+    m.box >= MASTERED ? <Ui zh="已掌握" en="Mastered" vi="Đã thuộc" /> : snap && isDue(m.dueOn, snap.today) ? <Ui zh="今天该复习" en="Due today" vi="Ôn hôm nay" /> : <Ui zh={`${m.dueOn?.slice(5).replace("-", "/")} 复习`} en="Next review" vi="Ôn tiếp" />;
   return (
     <li className="mistake">
       <p className="said">
@@ -63,8 +66,8 @@ export function MistakeCard({ mistake: m }: { mistake: Mistake }) {
         </details>
       )}
       <div className="mistake-meta">
-        <span className="tag">{MISTAKE_KINDS[m.kind]}</span>
-        <span className="level" role="img" aria-label={`复习等级 ${m.box}，满级 ${MASTERED}`}>
+        <span className="tag"><Ui {...kindNames[m.kind]} /></span>
+        <span className="level" role="img" aria-label={text(`复习等级 ${m.box}，满级 ${MASTERED}`, `Level ${m.box} of ${MASTERED}`, `Cấp ${m.box} trên ${MASTERED}`)}>
           {INTERVALS.map((_, i) => (
             <i key={i} className={i < m.box ? "on" : ""} />
           ))}
@@ -73,16 +76,18 @@ export function MistakeCard({ mistake: m }: { mistake: Mistake }) {
         {snap?.role === "coach" && (
           <span className="mistake-actions">
             <button type="button" className="link" onClick={() => setEditing(true)}>
-              修改
+              <Ui zh="修改" en="Edit" vi="Sửa" />
             </button>
-            {recorded ? <span className="muted">删错句前，请先删除示范音</span> : <button
+            {recorded ? <span className="muted"><Ui zh="删错句前，请先删除示范音" en="Remove the recording first." vi="Hãy xóa bản thu mẫu trước." /></span> : <button
               type="button"
               className="link"
               onClick={() => {
-                if (window.confirm(`删掉这句？原话、改法和说明会立即清空，复习记录和徽章保留。${retention}`)) void act(() => api("DELETE", `/mistakes/${m.id}`));
+                if (window.confirm(text(`删掉这句？原话、改法和说明会立即清空，复习记录和徽章保留。${retention}`,
+                  "Delete the original, correction and note? Review history and badges will remain. Backups may retain copies.",
+                  "Xóa câu gốc, cách sửa và ghi chú? Lịch sử ôn tập và huy hiệu vẫn được giữ. Bản sao lưu có thể còn dữ liệu."))) void act(() => api("DELETE", `/mistakes/${m.id}`));
               }}
             >
-              删除
+              <Ui zh="删除" en="Delete" vi="Xóa" />
             </button>}
           </span>
         )}

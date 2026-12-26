@@ -1,3 +1,4 @@
+import { Ui } from "./Ui.tsx";
 import { Link } from "react-router";
 import { FLOORS, TOPICS } from "../../content/index.ts";
 import type { Topic } from "../../content/types.ts";
@@ -65,9 +66,10 @@ export function EveningBuilding({ session, sessions, topic, complete }: Props) {
           <span className="window-pulse" onAnimationEnd={complete} />
         </span>
       </span>
-      <span className="night-caption">{topic.floor} 楼 · {topic.title.zh} <span aria-hidden="true">→</span></span>
-      <span className="sr-only" lang="en">Floor {topic.floor} · {topic.title.en}</span>
-      <span className="sr-only" lang="vi">Tầng {topic.floor} · {topic.title.vi}</span>
+      <span className="night-caption">
+        <Ui zh={topic.floor + " 楼 · " + topic.title.zh + " →"} en={"Floor " + topic.floor + " · " + topic.title.en}
+          vi={"Tầng " + topic.floor + " · " + topic.title.vi} />
+      </span>
     </Link>
   );
 }

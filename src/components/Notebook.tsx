@@ -1,3 +1,4 @@
+import { Ui, useText } from "./Ui.tsx";
 import { kindNames } from "../../content/statsCopy.ts";
 import { useState } from "react";
 import { isDue } from "../../shared/review.ts";
@@ -18,7 +19,7 @@ function List({ notes }: { notes: Mistake[] }) {
       </ul>
       {count < notes.length && (
         <button className="more-notes" type="button" onClick={() => setCount(count + PAGE)}>
-          再看 {Math.min(PAGE, notes.length - count)} 句 · More · Xem thêm
+          <Ui inline zh={`再看 ${Math.min(PAGE, notes.length - count)} 句`} en="More" vi="Xem thêm" />
         </button>
       )}
     </>
@@ -30,7 +31,7 @@ function HiddenNotes({ notes }: { notes: Mistake[] }) {
   return (
     <div className="hidden-notes">
       <button type="button" aria-expanded={show} onClick={() => setShow(!show)}>
-        {show ? "收起到期句 · Hide · Ẩn" : "还有 " + notes.length + " 句到期，展开会看到答案"}
+        {show ? <Ui inline zh="收起到期句" en="Hide" vi="Ẩn" /> : "还有 " + notes.length + " 句到期，展开会看到答案"}
         {!show && <Gloss line={{
           en: notes.length + " due. Show answers",
           vi: notes.length + " câu đến hạn. Hiện đáp án",
@@ -42,6 +43,7 @@ function HiddenNotes({ notes }: { notes: Mistake[] }) {
 }
 
 export function Notebook({ snap }: { snap: Snapshot }) {
+  const text = useText();
   const [kind, setKind] = useState<MistakeKind | "all">("all");
   const [query, setQuery] = useState("");
   const enabled = snap.mistakes.length >= SEARCH_THRESHOLD;
@@ -66,21 +68,18 @@ export function Notebook({ snap }: { snap: Snapshot }) {
             <button type="button" disabled={!query} onClick={() => {
               setQuery("");
               document.getElementById("note-search")?.focus();
-            }}>清空 · Clear · Xóa</button>
+            }}><Ui zh="清空" en="Clear" vi="Xóa" /></button>
           </div>
         </div>
       )}
       {kinds.length > 1 && (
-        <div className="chips note-filters" role="group" aria-label="按类型筛选 · Category · Loại lỗi">
+        <div className="chips note-filters" role="group" aria-label={text("按类型筛选", "Category", "Loại lỗi")}>
           {(["all", ...kinds] as const).map((k) => (
             <button key={k} type="button" className="chip-button" aria-pressed={active === k}
-              title={categories[k].en + " · " + categories[k].vi} onClick={() => setKind(k)}>
-              {categories[k].zh}
-              <span className="sr-only" lang="en"> {categories[k].en}</span>
-              <span className="sr-only" lang="vi"> {categories[k].vi}</span>
+              onClick={() => setKind(k)}>
+              <Ui {...categories[k]} />
             </button>
           ))}
-          {!searching && active !== "all" && <Gloss line={category} />}
         </div>
       )}
       {searching && (
