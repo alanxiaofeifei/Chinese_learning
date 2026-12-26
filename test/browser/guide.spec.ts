@@ -188,8 +188,12 @@ test("访客关闭提醒后，第一次以学员身份登录仍能看到自己�
   await page.goto("/");
   await home(page).getByRole("checkbox").check();
   await close(page).click();
-  await page.locator("#passcode").fill(crypto.randomUUID());
+  const input = page.locator("#passcode");
+  const example = crypto.randomUUID();
+  await input.fill(example);
+  await expect(input).toHaveValue(example);
   await page.locator(".login button").click();
+  await expect.poll(() => inside).toBe(true);
   await expect(home(page).locator("h2")).toContainText("Học và ôn bài");
   await expect(home(page).getByRole("checkbox")).not.toBeChecked();
   await close(page).click();
@@ -207,6 +211,32 @@ test("访客关闭提醒后，第一次以学员身份登录仍能看到自己�
   await page.reload();
   await expect(launch(page)).toBeVisible();
   await expect(home(page)).toHaveCount(0);
+});
+
+test("关掉指引立刻点进口令框，下一帧仍能接着输入", async ({ page }) => {
+  const writes = await fixture(page, "guest");
+  await page.goto("/");
+  await expect(home(page)).toBeVisible();
+  await page.evaluate(async () => {
+    const closed = new Promise<void>((resolve) => {
+      const observer = new MutationObserver(() => {
+        if (document.querySelector(".guide-modal[open]")) return;
+        observer.disconnect();
+        resolve();
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    });
+    document.querySelector<HTMLButtonElement>(".guide-close")!.click();
+    await closed;
+    document.getElementById("passcode")!.focus();
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  });
+  const input = page.locator("#passcode");
+  await expect(input).toBeFocused();
+  const example = crypto.randomUUID();
+  await page.keyboard.insertText(example);
+  await expect(input).toHaveValue(example);
+  expect(writes).toEqual([]);
 });
 
 test("从带尾斜线的话题链接开始，在话题列表看到选图提示", async ({ page }) => {

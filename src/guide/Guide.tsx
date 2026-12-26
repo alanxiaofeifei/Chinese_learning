@@ -99,6 +99,7 @@ export function Guide({ role }: { role: Audience }) {
   const [language, select] = useState(() => preferred(role, display, locale));
   const lang = locale ?? language;
   const button = useRef<HTMLButtonElement>(null);
+  const restore = useRef(false);
   const { hash, key, pathname, search } = useLocation();
   const navigate = useNavigate();
   const [handled, markHandled] = useState<string>();
@@ -110,9 +111,15 @@ export function Guide({ role }: { role: Audience }) {
     // 手动入口只用一次，刷新不再覆盖“下次不再提醒”。
     if (hash === "#guide") void navigate({ pathname, search }, { replace: true });
   }
+  // 关闭时在同一次更新里归还焦点。下一帧再聚焦会抢走刚点进的口令框。
+  useLayoutEffect(() => {
+    if (panel !== null || !restore.current) return;
+    restore.current = false;
+    button.current?.focus({ preventScroll: true });
+  }, [panel]);
   function close() {
+    restore.current = true;
     show(null);
-    requestAnimationFrame(() => button.current?.focus({ preventScroll: true }));
   }
   function remember(checked: boolean) {
     try {
