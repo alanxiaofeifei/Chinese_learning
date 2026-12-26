@@ -3,13 +3,17 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { cloudflare, migrate, privateBucket, release, verify } from "./release.mjs";
+import { cloudflare, migrate, modelStatus, privateBucket, release, verify } from "./release.mjs";
 
 const DB_NAME = "chinese-learning";
 const SECRETS = ["COACH_PASSCODE", "LEARNER_PASSCODE", "SESSION_SECRET"];
 const env = process.env;
+const tipKey = env.OPENAI_API_KEY?.trim() || "disabled";
+// 业务密钥只经临时文件传给发布步骤，不交给前端构建环境。
+const buildEnv = { ...env };
+for (const name of [...SECRETS, "OPENAI_API_KEY"]) delete buildEnv[name];
 const cf = (args, extra = {}) => execFileSync("npx", ["cf", ...args], {
-  env: { ...env, ...extra }, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8",
+  env: { ...buildEnv, ...extra }, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8",
 });
 
 let step = "发布配置";
@@ -38,16 +42,20 @@ async function deploy() {
     const dir = mkdtempSync(join(tmpdir(), "secrets-"));
     try {
       const file = join(dir, "secrets.json");
-      writeFileSync(file, JSON.stringify(Object.fromEntries(SECRETS.map((n) => [n, env[n]]))), { mode: 0o600 });
+      const secrets = Object.fromEntries(SECRETS.map((name) => [name, env[name]]));
+      secrets.OPENAI_API_KEY = tipKey;
+      writeFileSync(file, JSON.stringify(secrets), { mode: 0o600 });
       cf(["deploy", "--secrets-file", file], { D1_DATABASE_ID: db.uuid });
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
   }, async () => {
-    step = "线上版本、数据库和教练登录检查";
-    await verify(env.GITHUB_SHA, env.COACH_PASSCODE);
+    step = "线上版本、数据库、教练登录和 AI 复习配置检查";
+    await verify(env.GITHUB_SHA, env.COACH_PASSCODE, fetch, undefined, tipKey !== "disabled");
   });
   console.log("线上版本、数据库、教练只读登录全部通过");
+  const status = await modelStatus(tipKey);
+  console.log("已核对 AI 复习配置，" + (tipKey === "disabled" ? "未配置" : "服务端已配置") + "，" + status);
 }
 deploy().catch(() => {
   console.error(`::error::${step}失败，请核对发布状态。未回退数据库。`);

@@ -81,7 +81,7 @@ export function Walkthrough({ onClose }: { onClose: () => void }) {
                     <textarea rows={2} maxLength={300} value={feedback} onChange={(event) => setFeedback(event.target.value)}
                       placeholder="“总算”用得好。下次把时间放在动作前面。" />
                   </label>
-                  <p className="muted">学员会看到这样的例句。试试写“我六点下班”。</p>
+                  <p className="muted">试写“我六点下班”。学员复习时还能在例句旁点「问 AI」。试带不调用 AI。</p>
                   <Examples text={feedback.trim() || "“总算”用得好。"} topicId="how-was-today" />
                 </>
               )}

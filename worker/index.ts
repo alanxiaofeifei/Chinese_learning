@@ -1,4 +1,5 @@
 import { readStatus, WEEKLY_STATUS } from "../shared/weekly.ts";
+import { reviewTips } from "./reviewTips.ts";
 import { recordings } from "./recordings.ts";
 import { homeworkSlot, mistakeSlot } from "../shared/voice.ts";
 import { Hono } from "hono";
@@ -89,6 +90,7 @@ app.post("/logout", (c) => {
 
 app.use(requireLogin);
 app.route("/recordings", recordings);
+app.route("/review-tip", reviewTips);
 app.get("/me", (c) => c.json({ role: c.get("role") }));
 
 app.get("/backup-status", requireCoach, async (c) => {

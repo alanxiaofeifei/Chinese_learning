@@ -11,7 +11,7 @@
 
 区域（Zone Resources）只选 `alanzhu.dev`。
 
-## 2. 在 GitHub 填 5 个 Secret
+## 2. 在 GitHub 填 5 个必需的 Secret
 
 仓库 → Settings → Secrets and variables → Actions → New repository secret：
 
@@ -26,6 +26,15 @@
 ```bash
 openssl rand -hex 32
 ```
+
+### 学员的 AI 短建议
+
+要启用这项可选功能，在同一仓库的 [Actions Secrets](https://github.com/alanxiaofeifei/Chinese_learning/settings/secrets/actions) 添加 `OPENAI_API_KEY`。只填原始值。不要写进仓库、前端环境变量、聊天或截图。下次主分支发布生效。要停用，移除这项 Secret 再发布。缺少该值时关闭建议，普通例句仍可使用。
+
+- 只有主分支部署步骤接收这个值。发布脚本从构建子进程的环境去掉业务密钥，改用权限为 `0600` 的临时文件配置 Worker Secrets，发布后移除文件。浏览器只能查到启用状态。
+- 登录学员点确认后，本站把选中的一句中文和可选的短问题发送给 OpenAI Responses API。模型为 `gpt-5.4-mini`，按量计费，网站不设调用次数上限。每次输出最多 360 个 token。没有自动续问、整课上传、录音上传或失败自动重发。
+- 站内不把问答存到学习库、浏览器存储、日志或备份。调用设 `store: false`，OpenAI 可能按[数据政策](https://platform.openai.com/docs/guides/your-data)保留服务安全日志。发送前移除个人和业务信息。
+- 发布检查登录后只读 `GET /api/review-tip`，核对启用状态。另用 OpenAI 的模型信息接口查询模型是否可见，不触发生成。此查询无法验证余额或生成权限。只允许生成的密钥可能无法读模型信息，查询失败不影响主站发布。
 
 ## 3. 合并到 main
 
