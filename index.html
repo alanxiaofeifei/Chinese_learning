@@ -5,8 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="每晚六点半，真人视频聊中文。越南语母语者可以看图说话、回看课堂黑板、复习错句。" />
     <meta name="theme-color" content="#262d52" />
+    <meta name="app-version" content="%APP_VERSION%" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>六点半开聊</title>
+    <style>
+      /* 主样式下载失败时，窄屏仍能读到提示并点刷新。 */
+      .missing-style body { font: 1rem/1.6 system-ui, sans-serif; overflow-wrap: anywhere; }
+      .missing-style :is(img, video) { max-width: 100%; height: auto; }
+      .missing-style #update { padding: 0.75rem; text-align: center; border-bottom: 2px solid #293451; }
+      .missing-style #update button { min-height: 44px; margin-top: 0.5rem; font: inherit; }
+    </style>
     <script>
       // 和入口脚本并行读取。若数据先到，第一次渲染就能显示正式内容。
       {
@@ -19,25 +27,76 @@
         window.firstStateRequest = first;
       }
     </script>
+    <script>
+      // 打包后入口脚本和样式在 head 里。先监听，入口本身失效时也能手动重试。
+      {
+        const current = document.querySelector('meta[name="app-version"]').content;
+        let checking = false;
+        let newer = false;
+
+        function showNotice() {
+          if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", showNotice, { once: true });
+            return;
+          }
+          document.getElementById("update-ready").hidden = !newer;
+          document.getElementById("load-failed").hidden = newer;
+          document.getElementById("update").hidden = false;
+        }
+
+        // 只在加载本站代码失败时核对版本。一次失败可能触发多个事件。
+        async function checkVersion() {
+          if (checking || newer) return;
+          checking = true;
+          try {
+            const res = await fetch("/api/health", {
+              cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer",
+              signal: AbortSignal.timeout(5000),
+            });
+            if (!res.ok) return;
+            const { version } = await res.json();
+            if (typeof version === "string" && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(version) && version !== current) {
+              newer = true;
+              showNotice();
+            }
+          } catch {
+            // 断网或查不到版本，保留原有的加载失败提示和课堂草稿。
+          } finally {
+            checking = false;
+          }
+        }
+
+        addEventListener("vite:preloadError", checkVersion);
+        addEventListener("error", ({ target }) => {
+          let file;
+          if (target instanceof HTMLScriptElement && target.type === "module") file = target.src;
+          if (target instanceof HTMLLinkElement && target.rel === "stylesheet") file = target.href;
+          // 只接管本站打包入口。统计脚本、浏览器扩展和外部样式不影响上课。
+          if (!file?.startsWith(location.origin + "/assets/index-")) return;
+          if (target instanceof HTMLLinkElement) document.documentElement.classList.add("missing-style");
+          showNotice();
+          checkVersion();
+        }, true);
+      }
+    </script>
   </head>
   <body>
     <aside id="update" role="status" hidden>
-      <strong>有新版本</strong>
-      <span lang="en">Update available</span>
-      <span lang="vi">Đã có phiên bản mới</span>
+      <div id="update-ready" hidden>
+        <strong>有新版本</strong>
+        <span lang="en">Update available</span>
+        <span lang="vi">Đã có phiên bản mới</span>
+      </div>
+      <div id="load-failed" hidden>
+        <strong>页面没加载完整</strong>
+        <span lang="en">Page didn't fully load</span>
+        <span lang="vi">Trang chưa tải đầy đủ</span>
+      </div>
       <button type="button">刷新 · Reload · Tải lại</button>
     </aside>
     <script>
-      // 入口文件也可能已经换名。提示留在 React 外面，上课时绝不自动刷新。
-      const update = document.getElementById("update");
-      update.querySelector("button").onclick = () => location.reload();
-      addEventListener("vite:preloadError", () => { update.hidden = false; });
-      addEventListener("error", (event) => {
-        if (event.target instanceof HTMLScriptElement ||
-            (event.target instanceof HTMLLinkElement && event.target.rel === "stylesheet")) {
-          update.hidden = false;
-        }
-      }, true);
+      // 上课时绝不自动刷新。
+      document.querySelector("#update button").onclick = () => location.reload();
     </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

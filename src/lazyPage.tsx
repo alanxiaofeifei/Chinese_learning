@@ -17,7 +17,7 @@ function MissingPage() {
     <p className="empty" role="status">
       这一页没加载好。<span lang="en">Page unavailable.</span> <span lang="vi">Chưa tải được trang.</span>{" "}
       <Link to="/">回今晚 · Home · Tối nay</Link>{" "}
-      <button type="button" onClick={() => location.reload()}>刷新 · Retry · Tải lại</button>
+      <button type="button" className="page-retry" onClick={() => location.reload()}>刷新 · Retry · Tải lại</button>
     </p>
   );
 }
