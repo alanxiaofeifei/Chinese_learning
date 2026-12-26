@@ -9,9 +9,10 @@
 ## 学习、复习和三语界面
 
 - 5.16 学员打开[首页](https://chinese.alanzhu.dev/)就能从蓝色入口[学习](https://chinese.alanzhu.dev/topics)、从绿色入口[复习](https://chinese.alanzhu.dev/mistakes)。复习旁的数字是当前要练的句数，教练开场后“进入课堂”排在最前。顶部的“今晚”回首页，“成长”能看历史课堂和录音。
+- 5.18 已收到负责人从 Google AI Studio 导出的三语对白，已听完并确认结尾完整。等视频制作完成后接到登录页。
 - 输口令时，右上角三选一。站名、浏览器标签、介绍和登录框一起换语言，已输入的口令保留在当前表单。选择记在本机。
 - 进入学习界面后，英文 EN 和越南语 VI 可分别开关，中文一直保留。导航、操作按钮、表单、备课、试带、黑板、看图、课堂步骤、复习与成长页面都跟着切换。小屏点“带课提示”看说明。课堂里写的内容保持原样，录音授权和用于分享的周报始终提供三语。
-- 本地 `npm run check` 通过 364 项应用和接口测试及 39 项脚本测试。用演示账号核对教练和学员的操作。宽 320 至 1240 像素走查 112 个页面组合，含明暗显示，未见横向溢出。针对三语导致的高度增加，重新排过备课卡、课堂黑板和换题按钮。切换首页语言还检查了 18 种语言和宽度组合。WebKit 发现换题滚动、闯关解锁时高度变化和后退停麦问题。为操作按钮和门牌预留空间，后退到不同页内位置也会停麦。修改后本地 WebKit 通过 14 项针对性检查。没有数据库、口令或学习记录变更。[合并记录](https://github.com/alanxiaofeifei/Chinese_learning/pulls?q=is%3Apr+5.16+in%3Atitle) · [主分支检查和发布](https://github.com/alanxiaofeifei/Chinese_learning/actions/workflows/ci.yml?query=branch%3Amain) · [线上版本](https://chinese.alanzhu.dev/api/health)
+- 本地 `npm run check` 通过 364 项应用和接口测试及 39 项脚本测试。用演示账号核对教练和学员的操作。宽 320 至 1240 像素走查 112 个页面组合，含明暗显示，未见横向溢出。针对三语导致的高度增加，重新排过备课卡、课堂黑板和换题按钮。切换首页语言还检查了 18 种语言和宽度组合。WebKit 发现换题滚动、闯关解锁时高度变化和后退停麦问题。为操作按钮和门牌预留空间，后退到不同页内位置也会停麦。本地 WebKit 通过 14 项针对性检查，CI 又复现两个问题。将推荐文字和类别固定按同样的行数排版，直接保存并核对每条麦克风轨道的状态，补测浏览器直接改写地址的情形。没有数据库、口令或学习记录变更。[合并记录](https://github.com/alanxiaofeifei/Chinese_learning/pulls?q=is%3Apr+5.16+in%3Atitle) · [主分支检查和发布](https://github.com/alanxiaofeifei/Chinese_learning/actions/workflows/ci.yml?query=branch%3Amain) · [线上版本](https://chinese.alanzhu.dev/api/health)
 
 ## 换版提示
 
@@ -146,7 +147,6 @@
 
 ## 等负责人
 
-- 5.18 配音使用 [Google AI Studio](https://aistudio.google.com/generate-speech)。已确认共享桌面能打开语音页，当前会话无法接管浏览器。尝试连接、重启控制端和直接选中标签都停在连接步骤。三语双人对白已备好，待导出声音文件。不要在仓库或聊天中提供账号凭据。其余工作继续进行。
 - 学员下次复习时，可选一句不含私人信息的句子试“问 AI”，核对越南语和提示是否有用。真实模型输出、账户可用余额和通话分享效果需在实际使用时确认。发布验收不代学员发送付费问题。
 - 如果本月还没有录过，请学员到[每月两分钟](https://chinese.alanzhu.dev/growth#monthly-title)录下同题独白，试听后再保存。以后每月对着听，缺席月份无法补录。
 - 用常用手机的系统浏览器确认麦克风、音质、试听、保存、播放、重录和删除。自动测试使用无声输入。微信内若无法录音，用系统浏览器打开。

@@ -81,6 +81,12 @@
 .window-title .ui-label > span + span { margin-top: 0.2rem; }
 .window-kind .ui-label, .proof-badge .ui-label { display: flex; flex-wrap: wrap; gap: 0 0.45rem; }
 .window-kind, .window-title, .window-lock { min-width: 0; }
+/* 类别会在“下一个聊”和“生活 / 工作”之间变化。同宽卡片按相同的行数排版。 */
+.window-kind { container-type: inline-size; }
+.window-kind .ui-label > span:first-child { flex-basis: 100%; }
+@container (max-width: 9rem) {
+  .window-kind .ui-label > span { flex-basis: 100%; }
+}
 .window .proof-badge { align-self: flex-start; width: fit-content; }
 .window-lock { display: grid; }
 .window-lock > * { grid-area: 1 / 1; }
