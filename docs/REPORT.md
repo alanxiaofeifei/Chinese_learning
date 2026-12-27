@@ -94,6 +94,8 @@
 
 [真人听辨 #55](https://github.com/alanxiaofeifei/Chinese_learning/pull/55) 共 16 题。用 Chromium 和移动 WebKit 核对 17 段实录。可看[音频来源、剪辑时间与许可](LISTENING.md)。[十一楼的五节课](https://chinese.alanzhu.dev/topics#floor-11)分别用一段原声引出练习。课上任选一句让学员先接话，再一起看解释。暂时听不准时，可以先练问清数字、否定和交期。
 
+在[五节听辨课 #57](https://github.com/alanxiaofeifei/Chinese_learning/pull/57)的本地演练里，教练和学员用两个窗口开课，课后逐堂对照板书和反馈。修正部分输入法选词后整段文字消失的问题。把“周五能发”里的“发”换成“到”，普通和放大的黑板都能保留最后选定的句子。
+
 [按日期复习 #56](https://github.com/alanxiaofeifei/Chinese_learning/pull/56) 的[正式发布](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/52065960870)通过。用虚构记录对照 89 天的 44 堂课和 852 次卡片归档，复测跨周、跨月、跨年和同日多课。补练次数不限，不写评分。当天要记入复习进度的句子仍从“今日复习”进入。旧评分没有留原到期日时，可从上课日或实际评分日找。
 
 ### 新话题和地道说法的验收

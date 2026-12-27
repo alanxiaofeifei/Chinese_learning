@@ -15,6 +15,9 @@
 - 修正小屏选完看不到提示、楼层跳转读屏名称与显示文字不一致，以及教练记录错句时选中分类的文字被内层底色盖住的问题。
 - 本地 `npm run check` 通过 434 项应用和接口测试、44 项脚本测试。首屏脚本 gzip 126.85 KB。Chromium 和 WebKit 各通过 52 项相关测试。调整选中后的滚动和分类底色后，又用 Chromium、WebKit 和 Firefox 分别核对 14 项课堂、系统按钮与按日期复习测试。
 - 用虚构记录检查访客、教练和学员的预习与课堂，覆盖宽 320 至 1440、放大字体、深浅色和各种译文组合，共核对 1,071 个操作后的页面状态。8 个纠错分类中英越的选中底色与字色在浅、深色下的对比度至少为 8.4 比 1。[手机先听再接话](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/7bfbb2a21da8e1cd3d949224ae746ce6c19afd486478a3e7699656b6b0fb3e64/5.21/hello.png) · [教练共享的通话练习](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/7bfbb2a21da8e1cd3d949224ae746ce6c19afd486478a3e7699656b6b0fb3e64/5.21/meeting.png) · [三语手机纠错](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/7bfbb2a21da8e1cd3d949224ae746ce6c19afd486478a3e7699656b6b0fb3e64/5.21/categories.png) · [全部截图](https://github.com/alanxiaofeifei/Chinese_learning/tree/7bfbb2a21da8e1cd3d949224ae746ce6c19afd486478a3e7699656b6b0fb3e64/5.21)
+- [#57](https://github.com/alanxiaofeifei/Chinese_learning/pull/57) 的[首轮检查](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/52069181967)三种配置各通过 143 项。另用 Firefox 试课时，发现有些输入法先结束组词再发送最后一次输入事件，重绘时会把刚选定的字清掉。现在普通黑板和放大黑板都先取选定后的全文。确认前不会发出半截拼音，取消选词不重复提交。
+- 用本地模拟库开教练和手机学员两个窗口，从十一楼开始连续走完五堂课，收工后从“这周”逐堂看板书和反馈，翻完五张目标句。Chromium、WebKit、Firefox 三种浏览器都通过。指定日期链接能在登录后回到这一天。核对了记录和请求，加练没有改动评分或课堂数据。
+- Chromium 和 WebKit 各通过 9 项黑板、键盘和完整课堂回归。额外用 Playwright 的 Firefox 测试时，从表单末尾只按 Tab 循环到页首的用例没通过。没有脚本的普通 HTML 表单也会回到最后一个输入框。返回上一步用 Shift+Tab，配合 Tab 可以走完整堂课。没有改站点的 Tab 行为或原来的键盘测试。
 
 ## 按日期复习
 
