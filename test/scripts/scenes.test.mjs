@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { dishes } from "../../content/cuisines.ts";
 import { SCENES } from "../../content/scenes.ts";
 import { TOPICS } from "../../content/index.ts";
 
@@ -19,7 +20,7 @@ test("每个话题有独立的手机图、大图和缩略图，检查三档大�
   }
 });
 
-test("五十五幅图各有图说和三道不同的题，提问和示例都有中英越三种语言", () => {
+test("六十幅图各有图说和三道不同的题，提问和示例都有中英越三种语言", () => {
   assert.deepEqual(Object.keys(SCENES).sort(), TOPICS.map((topic) => topic.id).sort());
   const questions = new Set();
   for (const [id, { caption, spots }] of Object.entries(SCENES)) {
@@ -52,4 +53,20 @@ test("在窄屏完整图上，每个数字拥有独立的 44 像素点按范围"
       }
     }
   }
+});
+
+test("八张菜品图各有一份轻量缩略图和清晰大图", () => {
+  const images = new Set();
+  for (const { id } of dishes) {
+    for (const [suffix, width, height, limit] of [["-small", 240, 160, 12000], ["", 480, 320, 45000]]) {
+      const path = "public/dishes/" + id + suffix + ".webp";
+      const data = readFileSync(path);
+      assert.ok(data.length <= limit, path);
+      assert.equal(data.subarray(8, 16).toString(), "WEBPVP8 ", path);
+      assert.equal(data.readUInt16LE(26) & 0x3fff, width, path);
+      assert.equal(data.readUInt16LE(28) & 0x3fff, height, path);
+      images.add(data.toString("base64"));
+    }
+  }
+  assert.equal(images.size, 16);
 });

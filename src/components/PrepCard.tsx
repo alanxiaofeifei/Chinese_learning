@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Ui } from "./Ui.tsx";
 import { Link } from "react-router";
 import { topicById } from "../previews.ts";
@@ -5,9 +6,19 @@ import { preparation } from "../../shared/stats.ts";
 import { MISTAKE_KINDS, type Session, type Snapshot } from "../../shared/types.ts";
 
 export function PrepCard({ snap, last }: { snap: Snapshot; last?: Session }) {
+  const topic = snap.role === "coach" && last ? topicById.get(last.topicId) : undefined;
+  const [phrases, setPhrases] = useState<Record<string, string[]> | null>();
+  useEffect(() => {
+    if (!topic) return;
+    let active = true;
+    import("../prepPhrases.ts").then(
+      ({ byTopic }) => { if (active) setPhrases(byTopic); },
+      () => { if (active) setPhrases(null); },
+    );
+    return () => { active = false; };
+  }, [topic]);
   if (snap.role !== "coach") return null;
-  const topic = last && topicById.get(last.topicId);
-  const plan = preparation(snap, last, topic?.phrases ?? []);
+  const plan = preparation(snap, last, topic ? phrases?.[topic.id] ?? [] : []);
   if (!last && !plan.count && !plan.dueCount) {
     return (
       <section id="prep" tabIndex={-1} className="prep first-class" aria-labelledby="prep-heading">
@@ -70,6 +81,10 @@ export function PrepCard({ snap, last }: { snap: Snapshot; last?: Session }) {
         <div>
           <h3><Ui zh="上次没用上的话" en="Phrases to revisit" vi="Câu chưa dùng" /></h3>
           {!topic ? <p className="muted">聊完一场后，这里会给你提个醒。</p>
+            : phrases === undefined ? <p role="status"><Ui zh="正在找上次的句子…" en="Finding phrases…" vi="Đang tìm câu…" /></p>
+            : !phrases?.[topic.id] ? <Link to={"/topics/" + topic.id}>
+              <Ui zh="没加载好，去上次的话题看目标句" en="Open the last lesson for phrases" vi="Mở bài trước để xem câu mẫu" />
+            </Link>
             : !plan.unused.length ? <p>上次的目标句都用上了。</p>
             : (
               <>

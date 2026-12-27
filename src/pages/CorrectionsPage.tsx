@@ -1,6 +1,7 @@
 import { Ui } from "../components/Ui.tsx";
 import { useState } from "react";
 import { Link } from "react-router";
+import { menuLine } from "../../content/cuisines.ts";
 import { expressionLine } from "../../content/expressions.ts";
 import { topicById } from "../../content/index.ts";
 import { issueParts, PRIVATE_NOTE, sourceLine, type ContentIssue, type Source } from "../../shared/proofread.ts";
@@ -14,6 +15,7 @@ const places: Record<string, string> = {
   title: "标题", scene: "场景", background: "背景", homework: "睡前作业", opener: "开场问题", follow: "追问",
   term: "口语卡说法", cue: "口语卡情境", spoken: "口语卡例句", usage: "口语卡用法", retell: "换个听众",
   hear: "听辨原话", clue: "听辨提示", reply: "接话示例",
+  cuisine: "菜系", dish: "菜名", taste: "做法与口味", ask: "饭桌提问", answer: "饭桌接话",
   phrase: "目标句", from: "原话", to: "地道说法",
 };
 
@@ -25,7 +27,7 @@ function describe(issue: ContentIssue, snap: Snapshot) {
     return { label, note, example: [note?.better, reading].filter(Boolean).join("\n"), text: label + "（私人内容，请在站内核对）" };
   }
   const topic = topicById.get(issue.topicId);
-  const line: Source | undefined = topic && (sourceLine(topic, issue.lineKey) ?? expressionLine(topic.id, issue.lineKey));
+  const line: Source | undefined = topic && (sourceLine(topic, issue.lineKey) ?? expressionLine(topic.id, issue.lineKey) ?? menuLine(topic.id, issue.lineKey));
   const [key, index] = issue.lineKey.split("-");
   const place = (places[key!] ?? key) + (index ? " " + (Number(index) + 1) : "");
   const label = (topic?.title.zh ?? issue.topicId) + " · " + place + " · " + issueParts[issue.part].zh;

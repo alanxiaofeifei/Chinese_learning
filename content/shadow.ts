@@ -52,8 +52,34 @@ const excerpts = [
       say(22.41, 25.81, "去除腥味的同时，还能使豆腐更加的滑嫩。", "It also makes the tofu even silkier and more tender.", "Ngoài khử mùi, cách này còn giúp đậu phụ mềm mịn hơn."),
     ],
   },
-
-{
+  {
+    id: "cuisine",
+    title: t("一提中餐，你想到什么？", "What comes to mind when you hear “Chinese food”?", "Nhắc đến món Hoa, bạn nghĩ đến gì?"),
+    tip: t("先模仿受访者列举时的停顿。“一种口味、一个菜品或者一种菜系”，再换成你自己的三个例子。", "Listen for the pauses between flavor, dish and cuisine. Copy the rhythm, then list three things of your own.", "Nghe chỗ ngắt khi kể lần lượt hương vị, món ăn và trường phái ẩm thực. Bắt chước nhịp đó rồi tự kể ba ví dụ."),
+    source: { author: "中国新闻社", title: "专家：“中餐”申遗成功彰显整体性文化价值", commons: 204463436, youtube: "wZA6KoIK8xE", license: "CC BY 4.0" },
+    lines: [
+      say(42.19, 48.36, "因为以前中国老百姓讲到中餐，可能马上会想到一种口味、一个菜品或者一种菜系。", "In the past, when people in China talked about Chinese food, they might immediately think of a flavor, a dish or a regional cuisine.", "Trước đây, khi nhắc đến món Hoa, người dân Trung Quốc có thể nghĩ ngay đến một hương vị, một món ăn hoặc một trường phái ẩm thực."),
+      say(48.39, 54.62, "但今天我们讲的中餐，是中国人关于烹饪和享用的知识和实践。", "But what we’re talking about today is what Chinese people know and do to cook and enjoy food.", "Nhưng ẩm thực Trung Hoa mà chúng ta nói tới hôm nay là những kiến thức và thực hành của người Trung Quốc về nấu nướng và thưởng thức món ăn."),
+      say(54.63, 58.38, "呃，所以一下子把我们的知识维度就拓展开了。", "Um, so that broadens our understanding all at once.", "Ờ, như vậy là tầm hiểu biết của chúng ta bỗng được mở rộng."),
+      say(58.42, 63.014, "呃，我们不只是看见，呃，某一个很具体的非遗项目，", "Um, what we see goes beyond, uh, one particular intangible heritage practice.", "Ờ, điều chúng ta thấy không chỉ là, ờ, một di sản văn hóa phi vật thể cụ thể,"),
+      say(63.014, 69.24, "我们实际上看见了中国人关于餐饮和关于分享啊，这种社会维度上的价值。", "We’re actually seeing the social value in how Chinese people dine and share.", "mà thực sự còn thấy được giá trị xã hội trong cách người Trung Quốc ăn uống và chia sẻ với nhau."),
+    ],
+  },
+  {
+    id: "roujiamo",
+    title: t("肉夹馍，香在哪儿？", "What makes roujiamo so good?", "Bánh kẹp thịt Tây An ngon ở đâu?"),
+    tip: t("听西安师傅说“金圈儿、虎背、菊花心儿”，说的是馍上烤出来的花纹。跟读时抓住三处重音，换成你家乡的小吃试试。", "Listen for three strong beats as a maker in Xi’an describes the patterns baked into the bread. Try the rhythm with a snack from home.", "Nghe nghệ nhân Tây An nhấn ba nhịp khi tả hoa văn trên vỏ bánh nướng. Thử dùng nhịp ấy để tả món ăn quê bạn."),
+    source: { author: "中国新闻社", title: "“西安肉夹馍”非遗传承人：愿“中国馍”漂洋过海、落地生根", commons: 143815884, youtube: "h__T0mgkWA4", license: "CC BY 3.0" },
+    lines: [
+      say(20.105, 26.165, "西安肉夹馍啊，是白吉馍与腊汁肉组合而成。", "Xi’an roujiamo is made with baiji flatbread and slow-braised pork.", "Bánh kẹp thịt Tây An gồm bánh mì dẹt bạch cát và thịt heo kho mềm."),
+      say(26.17, 32.89, "白吉馍的这个感官，感官啊，就是金圈儿、虎背、菊花心儿。", "The look of baiji bread, well, it’s a golden ring, a tiger’s back and a chrysanthemum center.", "Nhìn bên ngoài, bánh bạch cát có viền vàng, vân lưng hổ và hình hoa cúc ở giữa."),
+      say(33.03, 37.192, "呃，外酥里嫩，这是它的一个特点。", "Um, crisp outside and tender inside. That’s one of its hallmarks.", "Ừm, ngoài giòn trong mềm. Đó là một nét đặc trưng của bánh."),
+      say(37.195, 38.56, "麦香味儿十足。", "It has a lovely, rich wheat aroma.", "Thơm nức mùi lúa mì."),
+      say(38.62, 41.78, "腊汁肉呢，是香糯。", "As for the braised pork, it’s fragrant and meltingly soft.", "Còn thịt kho thì thơm, mềm dẻo."),
+      say(41.91, 44.66, "这个，回味儿无穷，唇齿留香。", "Well, the flavor lingers. You can still taste it long after a bite.", "Ừm, dư vị cứ đọng mãi, hương thơm còn vương nơi đầu môi."),
+    ],
+  },
+  {
     id: "team",
     title: t("这场比赛，有遗憾也有收获", "Looking back on the match", "Nhìn lại trận đấu"),
     tip: t("赛后怎么肯定队友？注意“我觉得”后面的停顿。", "How do you give teammates credit? Listen for pauses after 我觉得.", "Khen đồng đội sau trận đấu thế nào? Để ý chỗ ngắt sau 我觉得."),

@@ -69,7 +69,8 @@ describe("闯关", () => {
     const now = badges(snap, TOPICS);
     expect(badges(snap, TOPICS.filter((t) => t.floor <= 6))).toHaveLength(16);
     expect(badges(snap, TOPICS.filter((t) => t.floor <= 10))).toHaveLength(20);
-    expect(now).toHaveLength(21);
+    expect(badges(snap, TOPICS.filter((t) => t.floor <= 11))).toHaveLength(21);
+    expect(now).toHaveLength(22);
     expect(now).toEqual(expect.arrayContaining(earned));
     expect(recommendTopic(TOPICS, sessions)?.id).toBe("give-and-take-compliments");
     for (const floor of [5, 6]) {
@@ -91,11 +92,11 @@ describe("闯关", () => {
     expect(badges(snap, TOPICS)).toEqual(expect.arrayContaining(badges(snap, old)));
     expect([...bestStars(sessions).values()]).toEqual(Array(30).fill(3));
     expect(recommendTopic(TOPICS, sessions)?.id).toBe("moon-festival");
-    for (const floor of [7, 8, 9, 10, 11]) {
+    for (const floor of [7, 8, 9, 10, 11, 12]) {
       const done = TOPICS.filter((t) => t.floor === floor && !t.boss).slice(0, 3)
         .map((t) => session(t.id, "2026-12-25"));
       expect(bossUnlocked(floor, TOPICS, bestStars([...sessions, ...done.slice(0, 2)]))).toBe(false);
-      for (const n of [7, 8, 9, 10, 11]) {
+      for (const n of [7, 8, 9, 10, 11, 12]) {
         expect(bossUnlocked(n, TOPICS, bestStars([...sessions, ...done]))).toBe(n === floor);
       }
     }
@@ -113,6 +114,20 @@ describe("闯关", () => {
     for (const t of old.filter((t) => t.boss)) expect(bossUnlocked(t.floor, TOPICS, best)).toBe(true);
     expect(bossUnlocked(11, TOPICS, best)).toBe(false);
     expect(recommendTopic(TOPICS, sessions)?.id).toBe("lobby-greeting");
+  });
+
+  it("前五十五课全部通关后，从早餐摊开始，旧徽章和解锁都保留", () => {
+    const older = TOPICS.filter((t) => t.floor <= 11);
+    const sessions = older.map((t) => session(t.id, "2026-12-24", {
+      reviewsCleared: true, phrasesUsed: t.phrases.slice(0, 3).map((p) => p.zh),
+    }));
+    const best = bestStars(sessions);
+    const snap = { sessions, mistakes: [], reviewCount: 0 };
+    expect([...best.values()]).toEqual(Array(55).fill(3));
+    expect(badges(snap, TOPICS)).toEqual(expect.arrayContaining(badges(snap, older)));
+    for (const t of older.filter((t) => t.boss)) expect(bossUnlocked(t.floor, TOPICS, best)).toBe(true);
+    expect(bossUnlocked(12, TOPICS, best)).toBe(false);
+    expect(recommendTopic(TOPICS, sessions)?.id).toBe("steamed-buns");
   });
 
   it("全聊过以后推荐星最少的", () => {

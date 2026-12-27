@@ -31,3 +31,25 @@ test("教练一屏看到到期、复发、近期例句、下次注意和没用�
   await expect(card).toHaveCount(0);
   await expect(page.locator(".tonight-side")).toContainText("上次的反馈");
 });
+
+test("只有备课才请求目标句，取不到也能回到上一课", async ({ page }) => {
+  const snap = demoState();
+  snap.role = "learner";
+  let attempts = 0;
+  await page.route("**/api/state", (r) => r.fulfill({ json: snap }));
+  await page.route(/\/(?:src\/prepPhrases\.ts\b|assets\/prepPhrases-)/, (r) => {
+    attempts++;
+    return r.abort("failed");
+  });
+  await page.goto("/");
+  await expect(page.locator(".tonight-side")).toContainText("上次的反馈");
+  expect(attempts).toBe(0);
+  snap.role = "coach";
+  await page.reload();
+  const jump = page.locator(".prep").getByRole("link", { name: /去上次的话题看目标句/ });
+  await expect(jump).toBeVisible();
+  expect(attempts).toBeGreaterThan(0);
+  await jump.click();
+  await expect(page).toHaveURL(new RegExp("/topics/" + snap.sessions[0]!.topicId + "$"));
+  await expect(page.locator(".topic-copy")).toBeVisible();
+});

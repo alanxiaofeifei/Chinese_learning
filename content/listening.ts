@@ -80,7 +80,7 @@ export const lessons: ListeningLesson[] = [
       "Nghe khoảng ngắt sau 呃. Trước 会 thanh 4, 不 thường đổi thành thanh 2. Trong 不忙, 忙 mang thanh 2 nên 不 giữ thanh 4."),
     situation: t("客户担心换包装会影响交期。答复后补一个依据。", "A client worries that new packaging will delay delivery. Answer and give a reason.", "Khách lo đổi bao bì sẽ chậm giao hàng. Hãy trả lời và nêu lý do."),
     reply: t("不会，包装已经备好了，明天照常发。", "It won’t. The packaging is ready, so we’ll ship tomorrow as planned.", "Không đâu ạ. Bao bì đã sẵn sàng, ngày mai vẫn gửi như dự kiến."),
-    topics: ["say-no-kindly", "write-to-client", "tea-guests"],
+    topics: ["say-no-kindly", "write-to-client", "tea-guests", "hotpot-client"],
   },
   {
     id: "edge", unit: "numbers", title: t("赛前的判断", "A prediction", "Dự đoán trước trận"),
@@ -106,7 +106,7 @@ export const lessons: ListeningLesson[] = [
       "Đứng trước thanh 1, 2 hoặc 3, 一 thường đọc thanh 4 như trong 一年. Khi đếm riêng hay nói 第一, 一 giữ thanh 1. Chữ 吧 cho thấy đây là ước lượng."),
     situation: t("客户说「一年两次吧」。确认是大概的频率，还是已经排好了日期。", "A client says roughly twice a year. Find out whether dates are fixed.", "Khách nói khoảng hai lần một năm. Hỏi xem đã chốt ngày chưa."),
     reply: t("一年大概两次，对吧？具体月份定了吗？", "About twice a year, right? Have you picked the months?", "Khoảng hai lần một năm đúng không ạ? Đã chốt tháng cụ thể chưa?"),
-    topics: ["weekend", "see-a-doctor", "moon-festival", "park-reset"],
+    topics: ["weekend", "see-a-doctor", "moon-festival", "park-reset", "tea-house"],
   },
   {
     id: "days", unit: "numbers", title: t("挑了多久，买了多少", "Days and items", "Số ngày và số món"),
@@ -119,7 +119,7 @@ export const lessons: ListeningLesson[] = [
       "Hai âm 了 đều nhẹ. Hãy nghe xem giữa hai số có 十 không. 两三 và 七八 đều là số ước chừng. Khi nhận đơn, hãy hỏi lại số chính xác."),
     situation: t("电话里只听清「七、八」。复述两个可能的数量，请客户选一个。", "On a call you only caught seven and eight. Check both possible quantities.", "Qua điện thoại bạn chỉ nghe được bảy và tám. Hãy hỏi lại cả hai khả năng."),
     reply: t("我怕听错了，您说的是七八件，还是七十八件？", "Just to check, was that seven or eight items, or seventy-eight?", "Tôi sợ nghe nhầm, ý anh chị là bảy tám món hay bảy mươi tám món ạ?"),
-    topics: ["boss-negotiate-delivery", "online-shopping", "live-shop", "pin-trade", "flower-count"],
+    topics: ["boss-negotiate-delivery", "online-shopping", "live-shop", "pin-trade", "flower-count", "steamed-buns"],
   },
   {
     id: "dozen", unit: "numbers", title: t("鞋柜前的数字", "At the shoe counter", "Ở quầy giày"),
@@ -198,7 +198,7 @@ export const lessons: ListeningLesson[] = [
       "Người dẫn ngắt nhẹ sau 火. Người nói trực tiếp thêm 但是你看 rồi nói liền phần cuối. Thử chuyển trọng âm từ 那团火 sang 不会. Ý nhấn mạnh thay đổi thế nào?"),
     situation: t("同一句「周五发第一批」，分别强调日期和批次。让搭档说说你纠正了什么。", "Say 周五发第一批 stressing the date, then the batch. Have your partner tell you what you corrected.", "Nói 周五发第一批, lần đầu nhấn ngày, lần sau nhấn lô hàng. Nhờ người nghe đoán bạn muốn đính chính điều gì."),
     reply: t("周五发第一批。对，周五。第二批得等到下周。", "We’ll ship the first batch on Friday. Yes, Friday. The second batch has to wait until next week.", "Thứ Sáu gửi lô đầu. Đúng rồi, thứ Sáu. Lô thứ hai phải đợi đến tuần sau."),
-    topics: ["shadow-play", "news-brief", "explain-improvement"],
+    topics: ["shadow-play", "news-brief", "explain-improvement", "eight-cuisines"],
   },
   {
     id: "sale", unit: "rhythm", title: t("她为什么又来了", "Why come back?", "Sao cô ấy lại đến?"),
@@ -224,7 +224,7 @@ export const lessons: ListeningLesson[] = [
       "Chị ấy ngừng sau 如果 nhưng nói liền 的话，我就. Khi nói nhanh có âm ngắn đi. Bắt điều kiện và kết quả trước. Trong tiếng Việt hoặc tiếng Anh, bạn hay nói liền những từ nào?"),
     situation: t("客户说「如果今天确认的话，就能周五发」。复述这个条件，再问截止时间。", "A Friday shipment depends on confirmation today. Repeat the condition and ask for the cutoff.", "Muốn gửi thứ Sáu thì phải xác nhận hôm nay. Nhắc lại điều kiện rồi hỏi hạn chót."),
     reply: t("今天确认就能周五发，对吧？最晚几点给您答复？", "So if we confirm today, you can ship on Friday, right? What’s the latest we can get back to you?", "Vậy nếu xác nhận hôm nay thì thứ Sáu gửi được, đúng không ạ? Muộn nhất mấy giờ tôi cần trả lời ạ?"),
-    topics: ["how-was-today", "embarrassing-story", "when-stressed", "boss-confirm-shipment"],
+    topics: ["how-was-today", "embarrassing-story", "when-stressed", "boss-confirm-shipment", "boss-xian-snacks"],
   },
   {
     id: "pause", unit: "rhythm", title: t("话说到一半", "An unfinished thought", "Câu nói bỏ lửng"),

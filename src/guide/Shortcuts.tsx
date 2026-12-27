@@ -17,6 +17,10 @@ export function Shortcuts({ lang, close, show }: Pick<Controls, "lang" | "close"
         {t("跟读演示", "Shadowing tour", "Cách nói đuổi")[lang]}</button>
         : <Link to="/shadow" onClick={close} target={target} rel="noopener"><Icon name="repeat" />
           {t("影子跟读", "Shadowing", "Nói đuổi")[lang]}</Link>}
+      <Link to="/topics#floor-12" onClick={close} target={target} rel="noopener"><Icon name="talk" />
+        {t("聊中国菜", "Chinese food", "Món Hoa")[lang]}</Link>
+      <Link to="/topics/eight-cuisines#cuisine-menu" onClick={close} target={target} rel="noopener"><Icon name="book" />
+        {t("八大菜系", "Eight cuisines", "8 trường phái")[lang]}</Link>
     </div>
   );
 }

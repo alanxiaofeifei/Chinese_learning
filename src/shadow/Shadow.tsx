@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
+import { foodClips } from "../../content/foodClips.ts";
 import { passages } from "../../content/shadow.ts";
 import type { TextInfo, PrivateText } from "../../shared/shadow.ts";
 import type { Topic } from "../../content/types.ts";
@@ -67,6 +68,9 @@ function Reader({ deck, refresh }: { deck: Deck; refresh?: () => Promise<void> }
   const [removing, setRemoving] = useState(false);
   const [failed, warn] = useState(false);
   const { book, lesson } = deck;
+  const from: unknown = useLocation().state?.foodTopic;
+  const linked = !book && typeof from === "string" && foodClips.get(from)?.some((id) => id === deck.lines[0]?.source?.id);
+  const back = lesson ? "/topics/" + lesson : linked ? "/topics/" + from + "#food-voices" : undefined;
   const close = () => show(undefined);
   const create = () => show("import");
   const pick = () => show("shelf");
@@ -90,7 +94,7 @@ function Reader({ deck, refresh }: { deck: Deck; refresh?: () => Promise<void> }
           <Icon name="note" /><Ui zh="导入课文" en="Import text" vi="Nhập bài" />
         </button> : <Link className="button shadow-import" to="/"><Ui zh="登录后导入" en="Sign in to import" vi="Đăng nhập để nhập bài" /></Link>}
       </div>
-      {lesson && <Link className="shadow-back" to={"/topics/" + lesson}>
+      {back && <Link className="shadow-back" to={back}>
         <Icon name="previous" /><Ui inline zh="回到本课" en="Back to lesson" vi="Quay lại bài học" />
       </Link>}
       {book && book.lines.length > 1 && book.recordings.length < book.lines.length && <button type="button" className="shadow-whole" onClick={() => show("whole")}>

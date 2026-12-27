@@ -1,12 +1,12 @@
 # 六点半开聊 · 本轮上线总结
 
-2026 年 12 月 27 日（越南时间）
+2026 年 12 月 28 日（越南时间）
 
 [打开网站](https://chinese.alanzhu.dev) · [教练查看最近更新](https://chinese.alanzhu.dev/updates) · [验收和合并记录](STATUS.md)
 
 **晚上六点半开聊。上课前，先在[试带 1 分钟](https://chinese.alanzhu.dev/#coach-practice)里写两行字。** 第二步有黑板，第四步能预览反馈例句。正式课堂用 Google Meet 共享这一个 Chrome 标签页就能边聊边写。阶段 1 到 5 的 29 个编号项、收尾和 17 项课后改进均已完成。
 
-[影子跟读](https://chinese.alanzhu.dev/shadow)可以从重庆食客一句“哎呀，太棒了！”开始。先听原速，再点三遍，最后跟读整段。可导入课文、添加真人录音。[操作方法和原声来源](SHADOW.md)
+[影子跟读](https://chinese.alanzhu.dev/shadow)提供八篇共 50 句真人原声，其中四篇 28 句聊吃的。想热身，可以从重庆食客一句“哎呀，太棒了！”开始。先听原速，再点三遍，最后跟读整段。可导入课文、添加真人录音。[操作方法和原声来源](SHADOW.md)
 
 周末想连着补两天，在“今晚”的七个星期格里点周五，或者在[错句本按日期复习](https://chinese.alanzhu.dev/mistakes#review-dates)。选有圆点的日期，先说再翻答案，展开那天的黑板和反馈。点“更晚”换到下一天。自由加练不限次数，原来的评分和星星照旧。详见[按日期补练](METHOD.md#按日期补练)。
 
@@ -35,12 +35,15 @@
 | [九楼](https://chinese.alanzhu.dev/topics#floor-9) | 手机修还是换、巨猫图真假、刷视频、核对 AI 纪要 | 应对机器狗演示失误 |
 | [十楼](https://chinese.alanzhu.dev/topics#floor-10) | 消息核实、暴雨天点外卖、世界杯东道主、欧盟数码产品标签 | 用两分钟转述中老铁路的新闻 |
 | [十一楼](https://chinese.alanzhu.dev/topics#floor-11) | 打招呼、咖啡店点单、订花确认数量、视频会断音 | 扮客户，核对两批货的条件、数量与回电时间 |
+| [十二楼](https://chinese.alanzhu.dev/topics#floor-12) | 问包子馅、约早茶、看菜说口味、火锅点单 | 带客户在西安赶高铁前尝小吃 |
+
+在[八大菜系图菜单](https://chinese.alanzhu.dev/topics/eight-cuisines#cuisine-menu)选一道菜，先说看见了什么，再试着接一句。点「看图猜菜」藏起菜名。课堂中也能打开，关掉后接着原来的题聊。新手指引在课内会带着点，快捷入口还能回到整层和跟读。见[五分钟教法](FOOD.md)。
 
 报道附出处，标注了材料或事件的日期。地铁和外卖两题是模拟讨论。学员和教练也可以换一条当天的公开消息，先讲事实，再说个人看法。
 
 ## 说给不同的人听
 
-在[地道说法](https://chinese.alanzhu.dev/topics#natural-expressions)里挑一句。55 个话题每课两张，共 110 张。包括 24 个成语、25 个习语、14 条俗语、11 条歇后语、17 个流行表达和 19 个网络用语。先听情境，自己接一句，再看用法。教练可以指着按钮问“换成对家人说呢？”两人说完再翻开对照。
+在[地道说法](https://chinese.alanzhu.dev/topics#natural-expressions)里挑一句。60 个话题每课两张，共 120 张。包括 26 个成语、33 个习语、14 条俗语、11 条歇后语、17 个流行表达和 19 个网络用语。先听情境，自己接一句，再看用法。教练可以指着按钮问“换成对家人说呢？”两人说完再翻开对照。
 
 例如在[刷视频](https://chinese.alanzhu.dev/topics/feed-loop#natural-expressions)里，跟朋友说“这部老剧就是我的电子榨菜”。家人没听过这个词，就换成“我一个人吃饭时，喜欢放一集熟悉的电视剧”。练完关掉，接着聊原题。没有录音或自动评分，不会增加复习任务，也不调用 AI。用语按场合归类，常见老梗和新说法都收，热度和适用圈子由两人结合日常交流判断。
 
@@ -61,7 +64,7 @@
 ## 试带、看图和短片
 
 1. 用教练身份登录，点[今晚页的“试带 1 分钟”](https://chinese.alanzhu.dev/#coach-practice)。用示例体验热身、开聊、纠错、收工。退出后接通视频、共享屏幕，再点“开聊”。如果上次还没收工，点“继续”。
-2. 每个话题都有一幅插图。点图进入练习，再点数字换题。试试[下班回家的图](https://chinese.alanzhu.dev/topics/how-was-today#picture-talk)，点橘猫身上的 3，问“你等了她一天，想说什么？”55 幅图共 165 个问题，可以自由答，需要时再看示例。
+2. 每个话题都有一幅插图。点图进入练习，再点数字换题。试试[下班回家的图](https://chinese.alanzhu.dev/topics/how-was-today#picture-talk)，点橘猫身上的 3，问“你等了她一天，想说什么？”60 幅图共 180 个问题，可以自由答，需要时再看示例。
 3. 在[短片接话](https://chinese.alanzhu.dev/topics#short-films)里选《谁的眼镜》，点播放。画面停下时，先猜他戴上眼镜能不能看清，再点“看后半段”。看完你演朋友，她演戴错眼镜的人，一人接一句。重看时点画面能暂停，再点继续。也可点“用文字练”。9 段来自[公有领域默片](FILMS.md)，在 20 个相关话题里可以直接打开。示例对白按今天的生活重新写，不录音，不评分。
 
 这些入口保留原有课程、反馈、错句、录音和进度。聊天顺畅时可以全程不打开。还要请学员对照课堂语境核对译文，用平时的手机和共享屏幕确认画面大小。
@@ -72,7 +75,7 @@
 
 | 什么时候 | 怎么用 |
 | --- | --- |
-| 开聊前 | 教练看[今晚的备课卡](https://chinese.alanzhu.dev/#prep)，从常错的说法、上次的反馈和没用上的目标句里挑一两件。十一层楼有 55 个话题，生活 33 个，工作 22 个，共 310 句目标句。 |
+| 开聊前 | 教练看[今晚的备课卡](https://chinese.alanzhu.dev/#prep)，从常错的说法、上次的反馈和没用上的目标句里挑一两件。十二层楼有 60 个话题，生活 36 个，工作 24 个，共 340 句目标句。 |
 | 聊的时候 | 热身复习、开聊、纠错、收工。勾选学员自然用到的句子，随手记原话和改法。刷新后能接着上课，写错可以补改。想多练一次，可以试试 120、90、60 秒的三遍复述。 |
 | 收工时 | 给一句具体反馈。可以记下听的人需要猜多少，最多选三句带走。星星、徽章和亮窗来自课堂记录，庆祝能跳过、重看或减少动效。学员可以在回顾里录 30 秒睡前作业。 |
 | 第二天 | 复习评分每天合计最多 15 句，问 AI 不计入。先自己说，翻开答案再听教练录的示范。刚评错可以撤销。错句满 30 条开放五分钟小练，满 100 条能搜索。 |
@@ -91,6 +94,12 @@
 ## 上线前后怎么验证
 
 阶段 1 至 5 的 29 个编号项共合并 31 个 PR，合并前的 CI 全部通过。主分支在发布前拦住两次回归。[4.2 的标记窗口焦点](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51655921039)和 [5.4 的切页停麦](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51671425566)分别修好后，随 [#25](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51657208569) 和 [#34](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51673010346) 通过检查并发布，期间线上保留上一版。
+
+### 跟读和餐饮课
+
+- 在本地生产构建中逐句自然播完八篇 50 句。另用一份含三段不同来源的 TXT 复测，两种分句方式下八句全匹配，手机可按顺序连读。教练和学员在本地模拟库另测自备课文、逐句保存和整段断句。
+- 用两个窗口连续上完五堂新课，确认黑板同步、第三课开关图菜单后保留原问题、闯关解锁和按日期回顾。比对 109 堂虚构记录的星星、徽章与解锁，确认前 55 课的文本、配图关联、原声对应和 2,140 行拼音未变。
+- [手机包子摊](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/5b1f687d610347259661fe50ea8648e1ba9db763efc9cadf6cd85304e939917d/5.23/390vi-steamed-buns.png) · [电脑图菜单](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/5b1f687d610347259661fe50ea8648e1ba9db763efc9cadf6cd85304e939917d/5.23/1320all-menu.png) · [接话示例](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/5b1f687d610347259661fe50ea8648e1ba9db763efc9cadf6cd85304e939917d/5.23/1320all-reply.png) · [菜单演示](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/5b1f687d610347259661fe50ea8648e1ba9db763efc9cadf6cd85304e939917d/5.23/390vi-walk.png) · [跟读肉夹馍](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/5b1f687d610347259661fe50ea8648e1ba9db763efc9cadf6cd85304e939917d/5.23/390vi-roujiamo.png)。
 
 ### 真人听辨与按日期复习
 

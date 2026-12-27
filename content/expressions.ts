@@ -1,3 +1,4 @@
+import { foodExpressions } from "./foodExpressions.ts";
 import { listeningExpressions } from "./listeningExpressions.ts";
 import type { Line } from "./types.ts";
 
@@ -860,6 +861,7 @@ export const EXPRESSIONS: Record<string, readonly [Expression, Expression]> = {
     },
   ],
   ...listeningExpressions,
+  ...foodExpressions,
 };
 
 /** 和课程原句分开查找，首屏及常规预习不下载口语卡。 */

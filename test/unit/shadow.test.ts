@@ -23,7 +23,7 @@ describe("影子跟读", () => {
   });
 
   it("真人分句都能查到署名、原片、时间、译文和唯一音频", () => {
-    expect(passages.map((p) => p.id)).toEqual(expect.arrayContaining(["hotpot", "tofu", "shop", "team", "shot", "cinema"]));
+    expect(passages.map((p) => p.id)).toEqual(expect.arrayContaining(["hotpot", "tofu", "shop", "team", "shot", "cinema", "cuisine", "roujiamo"]));
     const paths = new Set<string>();
     for (const p of passages) {
       expect(p.source.license).toMatch(/^CC BY [34]\.0$/);
@@ -46,7 +46,7 @@ describe("影子跟读", () => {
         expect(matchVoice(" " + l.zh)).toEqual({ passage: p, line: l });
       }
     }
-    expect(paths.size).toBeGreaterThanOrEqual(39);
+    expect(paths.size).toBeGreaterThanOrEqual(50);
   });
 
   it("自带原声可匹配同句，问句、改写或缺音都不借别句。私人示范优先", () => {

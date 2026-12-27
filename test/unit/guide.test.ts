@@ -29,7 +29,7 @@ describe("新手指引", () => {
       }
     }
     for (const role of roles) {
-      for (const query of ["听教练说", "Listen to your coach", "Nghe người hướng dẫn"]) {
+      for (const query of ["听教练说", "Listen to your coach", "Nghe người hướng dẫn", "聊中国菜", "Tầng 12", "Eight cuisines", "看图猜菜", "Đoán món ăn", "Shadow a clip"]) {
         expect(lookup(role, query)).not.toHaveLength(0);
       }
     }
@@ -44,7 +44,7 @@ describe("新手指引", () => {
   });
   it("可点击范围只有预习、只读页面和练习弹窗，输入口令后、课中和复习时不带离原页", () => {
     for (const role of roles) {
-      for (const path of ["/", "/topics", "/topics/how-was-today", "/listening", "/listening/way", "/shadow", "/shadow/shop", "/shadow/text/demo", "/shadow/lesson/demo", "/session/demo", "/growth", "/mistakes", "/updates", "/corrections"]) {
+      for (const path of ["/", "/topics", "/topics/how-was-today", "/topics/eight-cuisines", "/listening", "/listening/way", "/shadow", "/shadow/shop", "/shadow/text/demo", "/shadow/lesson/demo", "/session/demo", "/growth", "/mistakes", "/updates", "/corrections"]) {
         const steps = tour(role, path, role === "guest" && path === "/", false);
         expect(steps.length).toBeGreaterThan(1);
         for (const [i, step] of steps.entries()) {
@@ -58,7 +58,7 @@ describe("新手指引", () => {
             expect(["/shadow", "/shadow/shop"]).toContain(path);
             expect(steps[i + 1]?.path).toBe(path);
           }
-          if (step.try?.opens === "dialog") expect(["#coach-practice", "#picture-talk"]).toContain(step.target);
+          if (step.try?.opens === "dialog") expect(["#coach-practice", "#picture-talk", "#cuisine-menu"]).toContain(step.target);
           if (step.try?.opens === "page") {
             expect(["/topics", "/topics/how-was-today", "/mistakes", "/growth", "/"]).toContain(steps[i + 1]?.path);
             expect(step.target).toMatch(/a\[href|\.browse-link|\.wordmark/);

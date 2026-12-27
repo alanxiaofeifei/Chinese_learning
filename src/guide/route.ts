@@ -1,3 +1,4 @@
+import { foodClips } from "../../content/foodClips.ts";
 import type { Line } from "../../content/types.ts";
 import { type Audience, words as t } from "./lang.ts";
 
@@ -105,6 +106,18 @@ export function tour(role: Audience, entry: string, landing: boolean, protectInp
       t("点图放大，再点图里的数字。自己先说一句，再看示例。点 × 回来继续。",
         "Open the picture, tap a number and try a sentence before checking the example. Close with × to continue.",
         "Mở tranh, bấm vào một số rồi tự nói trước khi xem câu mẫu. Bấm × để tiếp tục."), popup(t("看图说话", "Open picture", "Mở tranh")));
+    if (path === "/topics/eight-cuisines") {
+      add("#cuisine-menu", t("点一道菜试着接话", "Pick a dish and reply", "Chọn món rồi thử đối đáp"),
+        t("打开图菜单。点菜看口味，先说一句，再看接话示例。打开「看图猜菜」可以藏起菜名。关掉菜单回来。",
+          "Open the menu. Pick a dish, try a reply and reveal the example. Turn on Guess the dish to hide names. Close the menu to return.",
+          "Mở thực đơn, chọn món, thử trả lời rồi xem câu mẫu. Bật Đoán món ăn để ẩn tên món. Đóng thực đơn để quay lại."), popup(t("打开图菜单", "Open menu", "Mở thực đơn")));
+    }
+    if (foodClips.has(path.slice(topics.length + 1))) {
+      add("#food-voices", t("听听他们怎么说", "Listen to real voices", "Nghe người thật nói"),
+        t("选一段采访或做菜示范。点一句跟着说，练完点「回到本课」，就能继续看图聊。",
+          "Pick an interview or cooking clip. Tap a line to shadow it, then use Back to lesson to pick up where you left off.",
+          "Chọn đoạn phỏng vấn hoặc hướng dẫn nấu ăn. Bấm một câu để nói đuổi, rồi chọn Quay lại bài học để trò chuyện tiếp."));
+    }
     if (role !== "guest") {
       add(nav + ' a[href="/mistakes"]', t("课后点这里", "After class, open Review", "Sau giờ học, vào Ôn tập"),
         t("点顶部的复习入口，试试怎么把一句话说得更自然。", "Tap Review in the top menu and try rephrasing a sentence.",
