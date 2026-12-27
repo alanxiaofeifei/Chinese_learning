@@ -123,10 +123,10 @@ export function tour(role: Audience, entry: string, landing: boolean, protectInp
       title: t("试一张复习卡", "Try a practice card", "Thử một thẻ ôn tập"),
       detail: t("试着改小窗里的句子，再翻答案。示例不记分。", "Try the sentence in this box, then check the answer. This example isn’t scored.", "Thử sửa câu trong khung này rồi xem đáp án. Ví dụ này không tính điểm."),
     });
-    add(".board-history h2, #all-notes", t("找板书、例句和反馈", "Find boards and examples", "Tìm bảng và câu ví dụ"),
-      t("有板书的课按日期列在这里。打开回顾，点一句看例句。学员想问 AI 时，选一句，确认后才发送。",
-        "Lessons with boards appear here by date. Open one to find examples. Learners can ask AI about a line only after confirming.",
-        "Buổi có ghi bảng được xếp theo ngày. Mở lại để xem ví dụ. Học viên chọn một câu để hỏi AI rồi xác nhận thì mới gửi."));
+    add("#review-dates", t("按日期找板书和错句", "Review by date", "Ôn theo ngày"),
+      t("选有圆点的日期，看当天的板书、反馈和例句。加练不计分。学员问 AI 时，选一句，确认后才发送。",
+        "Pick a date with a dot for boards, feedback and examples. Extra practice is ungraded. Learners confirm before sharing a line with AI.",
+        "Chọn ngày có chấm để xem bảng, nhận xét và ví dụ. Luyện thêm không tính điểm. Học viên xác nhận trước khi gửi câu cho AI."));
     if (entry !== notes) {
       add(nav + ' a[href="/growth"]', t("去看以前的自己", "See your progress", "Xem mình đã tiến bộ ra sao"),
         t("点「成长」找以前的课、星星和每月录音。", "Open Progress for past lessons, stars and monthly recordings.", "Bấm Tiến bộ để xem buổi học cũ, sao và bản thu hằng tháng."),

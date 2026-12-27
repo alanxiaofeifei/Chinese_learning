@@ -11,7 +11,8 @@ export function ReleaseNotes() {
       <p>课前先读<Link to="/#prep"><Ui inline zh="今晚的备课卡" en="Lesson plan" vi="Soạn bài" /></Link>，挑一两句常错的说法。十层楼共 50 个话题，生活 30 个，工作 20 个。</p>
       <p>想猜一句歇后语，去<Link to="/topics#natural-expressions"><Ui inline zh="地道说法" en="Expressions" vi="Cách nói tự nhiên" /></Link>按类别挑。开聊时也可以练本课两张卡。先猜，再看例句。黑板上单独写下想练的词，学员回看时就能换个听众再说一遍。</p>
       <p>开聊时勾上自然用到的目标句。遇到以前记过的错句，点“又犯了”。纠错后还有时间，可以把同一件事讲三遍，每次短一点。</p>
-      <p>收工前写一句反馈，最多选三句留到明天。<Link to="/mistakes"><Ui inline zh="错句本" en="Notebook" vi="Sổ ôn tập" /></Link>每天最多复习 15 句，先自己说，再翻答案听示范。满 30 条错句能做五分钟小练，满 100 条可以搜索。</p>
+      <p>收工前写一句反馈，最多选三句留到明天。<Link to="/mistakes"><Ui inline zh="错句本" en="Notebook" vi="Sổ ôn tập" /></Link>每天最多评分 15 句，先自己说，再翻答案听示范。满 30 条错句能做五分钟小练，满 100 条可以搜索。</p>
+      <p>周末补课时，点「今晚」的日期或在错句本<Link to="/mistakes#review-dates"><Ui inline zh="按日期复习" en="Review by date" vi="Ôn theo ngày" /></Link>。有圆点的日期可以翻卡、找课堂反馈和黑板。点“更早”“更晚”换一天，自由加练不限次数。</p>
       <h3>最值得留下的两分钟</h3>
       <p>请学员今晚在<Link to="/growth#monthly-title"><Ui inline zh="成长页" en="Progress" vi="Tiến bộ" /></Link>录第一次月度独白。以后每月回答同一个问题，放在一起听。睡前作业在每场<Link to="/growth#lesson-history"><Ui inline zh="回顾" en="History" vi="Xem lại" /></Link>里，最长 30 秒。两种录音都能先在手机上试听，再决定要不要保存。</p>
       <p>录音只有登录的两个人能听，保存后只有录音本人能删除。每周一自动备份数据库，保留最近 12 份。备份状态在成长页顶部，已经删除的声音找不回来。</p>

@@ -1,0 +1,139 @@
+.notebook-cover { flex-wrap: wrap; }
+.notebook-cover > :nth-child(2) { flex: 1 1 10rem; }
+.notebook-dates { display: flex; align-items: stretch; flex-wrap: wrap; gap: 0.5rem; }
+.notebook-dates > * { flex: auto; }
+.day-review { overflow-wrap: anywhere; }
+.day-switch {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--dusk);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 0.45rem clamp(0.4rem, 1vw, 1rem);
+  margin: 1rem 0 1.25rem;
+}
+main .day-switch h2[id] {
+  margin: 0;
+  font-size: clamp(1.04rem, 3.45vw, 1.7rem);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  scroll-margin-top: 18rem;
+}
+.day-switch h2:focus-visible, .day-switch a:focus-visible { outline-color: var(--lamp); }
+.day-switch a {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  text-align: center;
+  padding: 0.3rem 0.7rem;
+  line-height: 1.25;
+  min-width: 0;
+  min-height: 2.75rem;
+  border-radius: 0.55rem;
+  color: var(--dusk-ink);
+  background: var(--window);
+  text-decoration: none;
+}
+.day-switch a:hover { box-shadow: inset 0 0 0 1px currentColor; }
+.day-switch a time { display: block; color: var(--lamp); font-size: 0.9rem; font-weight: 600; }
+.day-switch .day-newer { justify-self: end; }
+.no-day {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: var(--gap-l) var(--gap);
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: var(--gap);
+}
+.no-day .icon { width: 2.25rem; height: 2.25rem; color: var(--action); }
+.day-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+.day-practice, .day-recaps { min-width: 0; }
+.day-review h3 { margin: 0; font-size: 1.15rem; }
+.day-recaps h3 { margin-bottom: 0.65rem; }
+.day-lesson {
+  padding: var(--gap);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin-bottom: 1rem;
+}
+.day-lesson > a {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+.day-lesson > a .icon { margin-left: auto; }
+.day-lesson > a:hover strong { text-decoration: underline; }
+.day-lesson strong { display: block; font-size: 1rem; margin-bottom: 0.25rem; }
+.day-lesson :is(.scene-art, .art-fallback) { width: min(27%, 6rem); border-radius: 0.4rem; }
+.day-lesson > details { margin-top: 0.65rem; border-top: 1px solid var(--line); }
+.day-lesson > details > summary {
+  cursor: pointer;
+  padding-top: 0.7rem;
+  min-height: 2.75rem;
+  font-weight: 600;
+  color: var(--action);
+}
+.day-lesson blockquote { font-size: 1rem; margin-block: 0.6rem; white-space: pre-wrap; }
+.practice-heading, .pick-card, .day-actions, .day-return, .day-return a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.practice-heading, .day-return { justify-content: space-between; flex-wrap: wrap; }
+.practice-heading > span { font-weight: 700; color: var(--good); font-variant-numeric: tabular-nums; }
+.day-practice .muted { font-size: 0.9rem; }
+.pick-card { margin-top: 0.75rem; }
+.pick-card select {
+  font: inherit;
+  min-width: 0;
+  flex: 1;
+  text-overflow: ellipsis;
+  color: var(--ink);
+  background: var(--surface);
+  min-height: 2.75rem;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  padding: 0.35rem;
+}
+.day-practice .review-stack { margin-top: 0.6rem; }
+.day-practice .review-card { margin: 0; padding: clamp(1rem, 3vw, 1.75rem); }
+.day-actions { margin-top: 0.65rem; }
+.day-actions button { flex: 1; padding-inline: 0.45rem; }
+.day-continue {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  width: 100%;
+  margin-top: 0.65rem;
+  color: var(--good);
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 8%, var(--surface));
+  font-weight: 650;
+}
+.day-return { border-top: 1px solid var(--line); margin-top: 1.5rem; padding-top: 0.85rem; }
+.day-return a { min-height: 2.75rem; }
+@media (min-width: 56rem) {
+  .day-columns { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; }
+}
+@media (max-width: 37rem) {
+  .notebook-dates { width: 100%; }
+  .day-switch a { padding: 0.38rem; gap: 0.2rem; }
+  .day-switch a .icon { width: 1rem; }
+  .day-lesson { padding: 0.8rem; }
+}
+@media (max-width: 23rem) {
+  .day-switch a .icon { display: none; }
+  .day-switch a { min-width: min(44px, 100%); justify-content: center; }
+  main .day-switch h2[id] { font-size: 1rem; }
+  .day-lesson > a .icon { display: none; }
+}

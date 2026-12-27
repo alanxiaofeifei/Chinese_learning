@@ -2,12 +2,21 @@
 
 更新时间为 2026 年 12 月 27 日（越南时间）。
 
-**阶段 1 至 5 和收尾已完成。课后改进做到 5.19，开课时间为晚上六点半。** [打开网站](https://chinese.alanzhu.dev) · [教练查看最近更新](https://chinese.alanzhu.dev/updates) · [上线总结和验收](REPORT.md)
+**阶段 1 至 5 和收尾已完成。课后改进做到 5.20，开课时间为晚上六点半。** [打开网站](https://chinese.alanzhu.dev) · [教练查看最近更新](https://chinese.alanzhu.dev/updates) · [上线总结和验收](REPORT.md)
 
-**下一步**　按 5.20 把听辨引入五节图文课，练学生和客户都会用的澄清、复述和确认。越南语只做了[试课规划](VIETNAMESE-PLAN.md)，等负责人明确说开始。阶段 6 未开始。
+**下一步**　按 5.21 把听辨引入五节图文课，练学生和客户都会用的澄清、复述和确认。越南语只做了[试课规划](VIETNAMESE-PLAN.md)，等负责人明确说开始。阶段 6 未开始。
+
+## 按日期复习
+
+- 5.20 优先处理课堂反馈。在[今晚](https://chinese.alanzhu.dev/)点“这周”任一天，或者在[错句本](https://chinese.alanzhu.dev/mistakes#review-dates)点“按日期复习”。学员的“复习”也有同一个日历。能翻月、直接选有资料的月份、点最近三个日期。选中日期后用“更早”“更晚”跳过空白日。
+- 同一天的多堂课分别列出，展开看板书和反馈，点图回顾整堂课。未评分、已练过、已经掌握、又犯和带走的目标句都可选句翻卡。跨零点跟随上课日期，课外记录按当地日期。重复选择的目标句每次上课都能找到，一天里同一张卡只出现一次。
+- 加练不设次数限制，没有评分请求。沿用已有库里的原到期日，补评后原来那天也能找到。非常早的评分没有原到期日就不推算。无数据库迁移，不改现有学习记录、复习间隔或星星。最后一张下面点“接着练”就能换到下一天。见[练法](METHOD.md#按日期补练)。
+- 本地 `npm run check` 通过 385 项应用与接口测试和 44 项脚本测试，首屏脚本 gzip 124.68 KB。Chromium 和 WebKit 各通过 51 项相关测试。增加“接着练”后，两者及 Firefox 各重跑 4 项日期测试通过。
+- 用虚构记录对照 89 天的 44 堂课和 852 次卡片归档，两种身份都能逐日找到。核对包括深色、大字、长原话和同日两课的 169 个布局状态，修复窄屏旧句溢出、读屏标签和开发模式重复读取板书。见[本周](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/ee47b1d822babf3f01739db0e63a2152e037a789ece8cdf03e0d64d426082d44/5.20/week.png)、[选日期](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/ee47b1d822babf3f01739db0e63a2152e037a789ece8cdf03e0d64d426082d44/5.20/calendar.png)、[接着练](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/ee47b1d822babf3f01739db0e63a2152e037a789ece8cdf03e0d64d426082d44/5.20/next.png)、[错句和黑板](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/ee47b1d822babf3f01739db0e63a2152e037a789ece8cdf03e0d64d426082d44/5.20/board.png)。
 
 ## 听真人说
 
+- [#55](https://github.com/alanxiaofeifei/Chinese_learning/pull/55) 合并后[检查和发布](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/52059464939)通过。三个浏览器配置各 126 项通过，线上版本 `a3d56c5`、数据库和教练只读登录正常。移动 WebKit 从正式站逐段播完 17 段原声。另用正式站静态文件和虚构课堂核对三种身份的听辨、慢放、对照和关窗返回，没有读取学习记录。
 - 5.19 在[话题](https://chinese.alanzhu.dev/topics)、复习页、每课预习和第二步开聊都能打开。课内自动选一题，关闭后回到原题。先听后看，可慢放、选答案、看原话、自己接话再对照示例。可从[你好](https://chinese.alanzhu.dev/listening/hello)、[七八件](https://chinese.alanzhu.dev/listening/days)或[记者和导演说同一件事](https://chinese.alanzhu.dev/listening/fire)开始。
 - 四组共 16 题。中国新闻社的街访、运动员和导演采访等共 16 段视频，另有一条词典录音。全是实录。教练可核对[素材、许可、时间点和练法](LISTENING.md)。点播放才取本站文件。无新服务，无 AI 请求，无录音或写库，不改进度、星星和现有课的内容。
 - 逐段核听后修剪了开头带入的前一音，按实录保留了约数、语气词、重复和停顿。修正“得来两次”“接触不到”“收到通知了”等注音。增加 17 条 WebVTT 字幕、四种播放格式和音高示意，按录音测得的数值绘制“你好”。

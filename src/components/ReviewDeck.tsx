@@ -1,8 +1,8 @@
 import { Ui } from "./Ui.tsx";
-import { Examples } from "./Examples.tsx";
+import { Examples, NoteExamples } from "./Examples.tsx";
 import { useDisplay } from "../display.tsx";
 import { NoteAudio } from "./ExampleAudio.tsx";
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
 import { topicById } from "../../content/index.ts";
 import { DAILY_LIMIT, reviewQueue } from "../../shared/review.ts";
 import { MISTAKE_KINDS, type Mistake, type Rating } from "../../shared/types.ts";
@@ -98,18 +98,8 @@ function ReviewCard({ mistake: m, left, leave, onKeyboard }: {
   leave: (card: Outgoing) => void;
   onKeyboard: (id: string | null) => void;
 }) {
-  const { snap, act } = useData();
-  const { display } = useDisplay();
-  const topic = m.targetTopicId ? topicById.get(m.targetTopicId) : undefined;
-  const phrase = topic?.phrases.find((p) => p.zh === m.better);
-  const [shown, setShown] = useState(false);
+  const { act } = useData();
   const [saving, setSaving] = useState(false);
-  const prompt = useId();
-  const answer = useRef<HTMLParagraphElement>(null);
-  useLayoutEffect(() => {
-    if (shown) answer.current?.focus({ preventScroll: true });
-  }, [shown]);
-
   async function rate(rating: Rating, keyboard: boolean) {
     onKeyboard(keyboard ? m.id : null);
     setSaving(true);
@@ -120,13 +110,44 @@ function ReviewCard({ mistake: m, left, leave, onKeyboard }: {
   }
 
   return (
-    <article className={shown ? "review-card revealed" : "review-card"}>
-      <p className="muted">今天还剩 {left} 句 · {phrase ? "目标句" : MISTAKE_KINDS[m.kind]}
+    <RecallCard mistake={m} header={
+      <p className="muted">今天还剩 {left} 句 · {m.targetTopicId ? "目标句" : MISTAKE_KINDS[m.kind]}
         <Gloss line={{
-          en: (phrase ? "Target phrase · " : "") + left + " left today, up to " + DAILY_LIMIT + " a day",
-          vi: (phrase ? "Câu mẫu · " : "") + "Hôm nay còn " + left + " câu, tối đa " + DAILY_LIMIT + " câu mỗi ngày",
+          en: (m.targetTopicId ? "Target phrase · " : "") + left + " left today, up to " + DAILY_LIMIT + " a day",
+          vi: (m.targetTopicId ? "Câu mẫu · " : "") + "Hôm nay còn " + left + " câu, tối đa " + DAILY_LIMIT + " câu mỗi ngày",
         }} />
       </p>
+    }>
+      <div className="ratings">
+        {RATINGS.map((r) => (
+          <button key={r.rating} type="button" className={`rate ${r.rating}`} disabled={saving} onClick={(event) => rate(r.rating, event.detail === 0)}>
+            <Ui zh={r.label} en={r.en} vi={r.vi} />
+            <small>{r.hint}</small>
+          </button>
+        ))}
+      </div>
+    </RecallCard>
+  );
+}
+
+/** 今日评分和按日期加练共用题面、答案和示范音。加练时不传评分按钮。 */
+export function RecallCard({ mistake: m, header, children }: {
+  mistake: Mistake; header: ReactNode; children?: ReactNode;
+}) {
+  const { snap } = useData();
+  const { display } = useDisplay();
+  const topic = m.targetTopicId ? topicById.get(m.targetTopicId) : undefined;
+  const phrase = topic?.phrases.find((p) => p.zh === m.better);
+  const [shown, setShown] = useState(false);
+  const prompt = useId();
+  const answer = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => {
+    if (shown) answer.current?.focus({ preventScroll: true });
+  }, [shown]);
+
+  return (
+    <article className={shown ? "review-card revealed" : "review-card"}>
+      {header}
       {phrase ? (
         <p id={prompt} className="review-said review-prompt">
           {/* 两种译文都关闭时依然需要一条外语题面，不能提前露出中文答案。 */}
@@ -150,16 +171,10 @@ function ReviewCard({ mistake: m, left, leave, onKeyboard }: {
             ? <FlagLine topic={topic} lineKey={"phrase-" + topic.phrases.indexOf(phrase)} />
             : <FlagMistake mistake={m} />}
           {shown && <NoteAudio note={m} />}
-          <div className="ratings">
-            {RATINGS.map((r) => (
-              <button key={r.rating} type="button" className={`rate ${r.rating}`} disabled={saving} onClick={(event) => rate(r.rating, event.detail === 0)}>
-                <Ui zh={r.label} en={r.en} vi={r.vi} />
-                <small>{r.hint}</small>
-              </button>
-            ))}
-          </div>
-          {shown && snap?.role === "learner" && <Examples corrections={[m]}
-            topicId={m.targetTopicId ?? snap.sessions.find((s) => s.id === m.sessionId)?.topicId} />}
+          {children}
+          {shown && snap?.role === "learner" && (children
+            ? <Examples corrections={[m]} topicId={m.targetTopicId ?? snap.sessions.find((s) => s.id === m.sessionId)?.topicId} />
+            : <NoteExamples mistake={m} topicId={m.targetTopicId ?? snap.sessions.find((s) => s.id === m.sessionId)?.topicId} />)}
         </div>
       </div>
     </article>
