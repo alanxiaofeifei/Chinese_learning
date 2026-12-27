@@ -2,9 +2,20 @@
 
 更新时间为 2026 年 12 月 27 日（越南时间）。
 
-**阶段 1 至 5 和收尾已完成。课后改进做到 5.21，开课时间为晚上六点半。** [打开网站](https://chinese.alanzhu.dev) · [教练查看最近更新](https://chinese.alanzhu.dev/updates) · [上线总结和验收](REPORT.md)
+**阶段 1 至 5 和收尾已完成。课后改进做到 5.22，开课时间为晚上六点半。** [打开网站](https://chinese.alanzhu.dev) · [教练查看最近更新](https://chinese.alanzhu.dev/updates) · [上线总结和验收](REPORT.md)
 
-**下一步**　本轮开发完成。建议上课试一遍[视频会断音](https://chinese.alanzhu.dev/topics/broken-call)，周末从[复习日历](https://chinese.alanzhu.dev/mistakes#review-dates)补两天的课。越南语只做了[试课规划](VIETNAMESE-PLAN.md)，等负责人明确说开始。阶段 6 未开始。
+**下一步**　5.22 后接着做 5.23 餐饮文化课和新手指引入口。越南语只做了[试课规划](VIETNAMESE-PLAN.md)，等负责人明确说开始。阶段 6 未开始。
+
+## 中文影子跟读
+
+- [点一句试试](https://chinese.alanzhu.dev/shadow)。共六篇、39 句真人原声，含重庆火锅和麻婆豆腐。选三遍或循环，调到 0.6–1.25 倍，留 0–5 秒模仿，或全文连读。播放中突出正在听的句子，显示轮次和留白倒计时。[原片、许可和剪辑说明](SHADOW.md)
+- 登录后能粘贴课文或选 TXT，自动分句后可手调。匹配原声或添加获准分享的真人示范，可逐句录、选文件或给整段打断点。试听后点保存，另一方就能回听。只为缺音的行补录，不合成。预习的问句、目标句和「跟读本课」共用录音。
+- 迁移 0008 只加课文表，旧库数据和进度不变。导出升到 v6，v1–v5 仍可恢复。内容仅登录后按篇加载，音频在私有桶里。整篇可由导入者在各自移除录音后删除。
+- 新手指引和「查找功能」有快捷入口。跟读页可看聚光演示，哪怕上次选了循环，也只试播一句。[手机深色](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/93abeb00934a521f35ba059c36cbaa47d583a645b4c5ba72a817cad1c9563a8a/5.22/mobile.png)、[换课文](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/93abeb00934a521f35ba059c36cbaa47d583a645b4c5ba72a817cad1c9563a8a/5.22/shelf.png)、[导入](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/93abeb00934a521f35ba059c36cbaa47d583a645b4c5ba72a817cad1c9563a8a/5.22/import.png)、[电脑三语](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/93abeb00934a521f35ba059c36cbaa47d583a645b4c5ba72a817cad1c9563a8a/5.22/desktop.png)、[越南语指引](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/93abeb00934a521f35ba059c36cbaa47d583a645b4c5ba72a817cad1c9563a8a/5.22/guide.png)。
+- 本地 `npm run check` 通过 450 项应用及接口测试、46 项脚本测试。首屏脚本 gzip 127.31 KB。对生产构建按序完整播放六篇 39 句。Chromium 通过 62 项相关回归。WebKit 复测六项跟读与双端录音，按每句完整播放结束核实次数。用本地虚构课堂检查 320 至 1360 像素的三语、深浅色和操作提示。
+- [首轮 CI](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/52131408664) 在小屏三语课堂中发现新增跟读入口使菜单换行，挡住换题按钮。已把课堂菜单排为一行，并预载月度题和内置跟读的拼音，避免注音晚到时把录音按钮挤走。保留原视口断言，新增同排和拼音检查。两种浏览器各复测 5 项通过。[320 像素课堂](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/362e76929b1225f1a4777023c126580c307032942cb94361fd78ca847e6f3057/5.22/board.png) · [带待改入口](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/362e76929b1225f1a4777023c126580c307032942cb94361fd78ca847e6f3057/5.22/board375.png)。
+- [第二轮 CI](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/52133194012) 的 WebKit 和常规 Chromium 各通过 151 项，减少动效时从最近更新跳到楼层后按回车有一次没进预习。复现布局效果重跑把键盘焦点从链接抢回楼层的问题，同一次导航只定位一次。新增立即移焦后直接按回车的测试，修复前失败，修复后减少动效下 8 项通过。
+- 开发前已核对上一版 5.21 合并提交 `b5842cd` 的[发布检查](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/52072215708)通过。
 
 ## 听清再确认
 
@@ -202,7 +213,7 @@
 | 动效 | 切页、标题跟进、换题、目标句勾选、记错句、复习、收工、解锁和手机同步，可减少动效 | 真机验证 |
 | 数据 | 场次、板书、听感、错句、复发、复习明细、教练导出、本地恢复、成长统计、图表、备课卡和周小结、每周自动备份 | 持续观察定时任务 |
 | 内容 | 55 个图文话题、165 个看图问题、310 句目标句、110 张口语卡、9 段默片练习、三语、拼音、逐句标记和教练待改清单 | 母语者及业内人士校对 |
-| 声音 | 17 段实录与 16 道听辨题、五组课堂对照句、睡前作业、教练真人示范、两分钟每月独白对照 | 真机录音质量 |
+| 声音 | 6 篇共 39 句影子跟读、导入课文和配音、17 段实录与 16 道听辨题、五组课堂对照句、睡前作业、教练真人示范、两分钟每月独白对照 | 真机录音质量 |
 | 质量 | 私有 R2 备份、发布演练、线上检查、演示数据和浏览器测试 | 真机和共享屏幕验证 |
 
 ## 等负责人
@@ -216,7 +227,7 @@
 
 ## 体积基线
 
-5.21 首屏脚本 gzip 126.85 KB，低于 130 KB 的上限。5.20 为 124.68 KB，5.19 为 124.04 KB。听力题和音视频按需取用。介绍片首次点击前不下载播放器、视频或对白，三版各提供 MP4 和 WebM，每个文件小于 2 MB。5.16 首屏脚本为 120.65 KB。5.15 本地构建通过。按 `node scripts/size.mjs` 的方式计算 gzip 大小，首屏 JS 为 118.56 KB，CSS 为 11.61 KB，按需拼音词典为 144.33 KB。口语卡入口为 0.97 KB，题库为 50.05 KB，练习界面为 1.94 KB 脚本和 1.51 KB 样式。看图问题另加载 37.81 KB 脚本和 1.30 KB 样式。黑板、例句卡和提问弹窗的脚本分别为 1.59、45.92、3.07 KB。命中口语卡词目时再加载 12.45 KB 的复习脚本及预设注音，复用同一份口语卡题库。点击播放后只下载所选片段的一种格式，单个视频小于 2 MB。
+5.22 首屏脚本 gzip 127.31 KB，低于 130 KB 的上限。5.21 为 126.85 KB。5.20 为 124.68 KB，5.19 为 124.04 KB。听力题和音视频按需取用。介绍片首次点击前不下载播放器、视频或对白，三版各提供 MP4 和 WebM，每个文件小于 2 MB。5.16 首屏脚本为 120.65 KB。5.15 本地构建通过。按 `node scripts/size.mjs` 的方式计算 gzip 大小，首屏 JS 为 118.56 KB，CSS 为 11.61 KB，按需拼音词典为 144.33 KB。口语卡入口为 0.97 KB，题库为 50.05 KB，练习界面为 1.94 KB 脚本和 1.51 KB 样式。看图问题另加载 37.81 KB 脚本和 1.30 KB 样式。黑板、例句卡和提问弹窗的脚本分别为 1.59、45.92、3.07 KB。命中口语卡词目时再加载 12.45 KB 的复习脚本及预设注音，复用同一份口语卡题库。点击播放后只下载所选片段的一种格式，单个视频小于 2 MB。
 
 ## 怎么更新这份文档
 

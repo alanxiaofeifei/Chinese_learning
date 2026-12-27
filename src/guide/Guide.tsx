@@ -6,6 +6,7 @@ import { Invitation, playFromGuide } from "../intro/Intro.tsx";
 import { Icon } from "../components/Icon.tsx";
 import { languages, type Language, useDisplay } from "../display.tsx";
 import { type Audience, labels, preferred, skipKey, skipped, words } from "./lang.ts";
+import { Shortcuts } from "./Shortcuts.tsx";
 import "./guide.css";
 
 const Walk = lazy(() => import("./Walk.tsx").catch(() => ({ default: LostWalk })));
@@ -90,6 +91,7 @@ function Welcome({ role, lang, close, show, tools, reminder, watch }: Controls &
           <button className="primary" type="button" onClick={() => show("walk")}>{labels.hand[lang]} <Icon name="arrow" /></button>
           <button type="button" onClick={() => show("list")}><Icon name="book" />{labels.list[lang]}</button>
         </div>
+        <Shortcuts lang={lang} close={close} show={show} />
       </div>
       {reminder}
     </Dialog>

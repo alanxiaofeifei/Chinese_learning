@@ -10,6 +10,13 @@ const read = (text: string) =>
 describe("自动注音：标错会教错人", () => {
   it.each([
     ["你好", "nǐ hǎo"],
+    ["我要教大家", "wǒ yào jiāo dà jiā"],
+    ["教室", "jiào shì"],
+    ["切成一点二厘米", "qiē chéng yī diǎn èr lí mǐ"],
+    ["一切", "yí qiè"],
+    ["我记得当时", "wǒ jì de dāng shí"],
+    ["不断地", "bú duàn de"],
+    ["达不到", "dá bu dào"],
     ["冲你招手", "chòng nǐ zhāo shǒu"],
     ["想不起", "xiǎng bu qǐ"],
     ["聊过", "liáo guo"],

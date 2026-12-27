@@ -1,3 +1,5 @@
+import { monthlyPrompt as prompt } from "../../content/voiceCopy.ts";
+import type { Syllable } from "../../content/types.ts";
 import { useText } from "./Ui.tsx";
 import { useState } from "react";
 import { monthlySlot } from "../../shared/voice.ts";
@@ -5,11 +7,8 @@ import type { Snapshot } from "../../shared/types.ts";
 import { Voice } from "./Voice.tsx";
 import { Gloss, Zh } from "./Zh.tsx";
 
-const prompt = {
-  zh: "说说最近让你印象最深的一件事。当时发生了什么？你怎么做的？现在回头看呢？",
-  en: "What stood out to you recently? What happened, what did you do and how do you see it now?",
-  vi: "Gần đây, việc gì khiến bạn nhớ nhất? Chuyện gì đã xảy ra, bạn đã làm gì và bây giờ bạn nghĩ sao?",
-};
+// 录音按钮在题目下方，不能等词典下载后再改变它的位置。
+const reading: Syllable[] = import.meta.env.MONTHLY_PROMPT_READINGS;
 const label = { zh: "每月独白", en: "Monthly story", vi: "Chuyện kể hằng tháng" };
 
 export function MonthlyVoice({ snap }: { snap: Snapshot }) {
@@ -26,7 +25,7 @@ export function MonthlyVoice({ snap }: { snap: Snapshot }) {
       <h2 id="monthly-title" tabIndex={-1}>每月两分钟 · 同一个话题
         <Gloss line={{ en: "Two minutes a month, same prompt", vi: "Mỗi tháng hai phút, cùng một chủ đề" }} />
       </h2>
-      <p className="lead"><Zh>{prompt.zh}</Zh></p>
+      <p className="lead"><Zh preset={reading}>{prompt.zh}</Zh></p>
       <Gloss line={prompt} />
       <div className="recording-pair" onPlayCapture={(event) => {
         // 两段交替听，保留另一段的位置，避免两个人声叠在一起。

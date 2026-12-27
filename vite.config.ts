@@ -1,6 +1,8 @@
 import { cloudflare } from "@cloudflare/vite-plugin";
 import react from "@vitejs/plugin-react";
 import { TOPICS } from "./content/index.ts";
+import { monthlyPrompt } from "./content/voiceCopy.ts";
+import { passages } from "./content/shadow.ts";
 import { EXPRESSIONS } from "./content/expressions.ts";
 import { expressionIndex, expressionTexts } from "./shared/expressionReview.ts";
 import { practiceTexts } from "./shared/examples.ts";
@@ -25,6 +27,8 @@ export default defineConfig({
     "import.meta.env.LATEST_CHANGE": JSON.stringify(latestChange),
     "import.meta.env.TOPIC_PREVIEWS": JSON.stringify(previews),
     // 按需加载的例句卡只带可用的读音和同话题备选句，不加载整本词典和全套教案。
+    "import.meta.env.MONTHLY_PROMPT_READINGS": JSON.stringify(annotate(monthlyPrompt.zh)),
+    "import.meta.env.SHADOW_READINGS": JSON.stringify(buildReadings(passages.flatMap((p) => p.lines.map((l) => l.zh)), annotate)),
     "import.meta.env.PRACTICE_READINGS": JSON.stringify(buildReadings(practiceTexts(TOPICS), annotate)),
     // 先在本地按词目匹配。只有命中时才加载三语卡片和这两百条例句的注音。
     "import.meta.env.EXPRESSION_TERMS": JSON.stringify([...expressionIndex(cards)]),

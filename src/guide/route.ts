@@ -12,8 +12,8 @@ export interface Step {
   target: string;
   title: Line;
   detail: Line;
-  /** 只让用户操作站内浏览链接、看图和虚构的试带课堂。 */
-  try?: { label: Line; opens: "page" | "dialog" };
+  /** 只让用户操作站内浏览链接、看图、单句试听和虚构的试带课堂。 */
+  try?: { label: Line; opens: "page" | "dialog" | "sample" };
   demo?: boolean;
 }
 const link = (label: Line) => ({ label, opens: "page" as const });
@@ -49,12 +49,12 @@ export function tour(role: Audience, entry: string, landing: boolean, protectInp
   } else {
     add(nav, t("先认顶部菜单", "Find your way around", "Làm quen với thanh trên cùng"),
       role === "guest" ? t("点左上角图标回登录页。点「话题」挑图练口语。", "The icon at the top left takes you to sign-in. Topics opens the picture lessons.", "Bấm biểu tượng góc trên bên trái để đăng nhập. Mục Chủ đề giúp bạn chọn tranh luyện nói.")
-        : role === "learner" ? t("「今晚」上课，「话题」学新课，「复习」看板书和错句，「成长」找过去的课。",
-          "Tonight is for class. Topics has new lessons. Review holds notes and corrections. Progress has past lessons.",
-          "Tối nay để vào lớp. Chủ đề để học bài mới. Ôn tập có bảng và câu đã sửa. Tiến bộ lưu các buổi đã học.")
-          : t("「今晚」备课和开聊，「话题」选课，「错句本」复习，「成长」看记录。「最近更新」介绍新功能。",
-            "Prepare on Tonight, pick a lesson in Topics, practise in Review and see past lessons in Progress. Updates explains new features.",
-            "Soạn bài ở Tối nay, chọn bài ở Chủ đề, ôn câu ở Ôn tập, xem lại buổi học ở Tiến bộ. Cập nhật giới thiệu tính năng mới."));
+        : role === "learner" ? t("「今晚」上课，「话题」学新课，「复习」看板书和错句，「跟读」模仿真人，「成长」找过去的课。",
+          "Tonight is for class. Topics has new lessons. Review has notes and corrections. Shadow has real voices. Progress has past lessons.",
+          "Tối nay để vào lớp. Chủ đề để học bài mới. Ôn tập có bảng và câu đã sửa. Nói đuổi để bắt chước giọng thật. Tiến bộ lưu các buổi đã học.")
+          : t("「今晚」备课和开聊，「话题」选课，「错句本」复习，「跟读」练原声，「成长」看记录。「最近更新」介绍新功能。",
+            "Prepare on Tonight, pick a lesson in Topics, use Review for corrections, Shadow for real voices and Progress for past lessons. Updates explains new features.",
+            "Soạn bài ở Tối nay, chọn bài ở Chủ đề, ôn ở Ôn tập, luyện giọng ở Nói đuổi, xem bài cũ ở Tiến bộ. Cập nhật giới thiệu tính năng mới."));
     add(".site-header .toggles", t("想看哪种提示？", "Choose your hints", "Chọn gợi ý bạn cần"),
       t("拼音、英文 EN、越南语 VI 可以分别开关。只看越南语译文，就关掉 EN，保留 VI。",
         "Pinyin, EN and VI work independently. For Vietnamese translations only, turn off EN and leave VI on.",
@@ -92,9 +92,9 @@ export function tour(role: Audience, entry: string, landing: boolean, protectInp
 
   if (path === topics) {
     add(".map-title", t("选图、看短片、学表达", "Pictures, clips and phrases", "Tranh, phim và cách nói"),
-      t("点「听真人说」听采访，「短片接话」猜下一句，「地道说法」学表达。每扇窗都是一课。",
-        "Try Real voices for interviews, Film clips to guess the next line or Expressions for useful phrases. Each window is a lesson.",
-        "Chọn Nghe người thật để nghe phỏng vấn, Phim ngắn để đoán câu tiếp hoặc Cách nói tự nhiên để học cách diễn đạt. Mỗi cửa sổ là một bài."));
+      t("点「影子跟读」逐句模仿，「听真人说」听采访，「短片接话」猜下一句，「地道说法」学表达。每扇窗都是一课。",
+        "Try Shadowing to repeat each line, Real voices for interviews, Film clips to guess the next line or Expressions for useful phrases. Each window is a lesson.",
+        "Chọn Nói đuổi để nhại từng câu, Nghe người thật để nghe phỏng vấn, Phim ngắn để đoán câu tiếp hoặc Cách nói tự nhiên để học cách diễn đạt. Mỗi cửa sổ là một bài."));
     add('.building a[href="' + sample + '"]', t("点这张图预习", "Open this picture", "Bấm vào tranh để xem bài"),
       t("先试聊聊今天过得怎么样。预习随时能看，不会开课，也不记分。", "Try talking about your day. Previewing won’t start a class or change a score.",
         "Thử kể về ngày hôm nay. Xem trước không mở lớp hay tính điểm."), link(t("看这一课", "Preview", "Xem bài")));
@@ -139,6 +139,37 @@ export function tour(role: Audience, entry: string, landing: boolean, protectInp
       t("在这里选一晚看反馈和作业。往上还有每月录音，可以对比自己前后的发音。",
         "Choose a date to find feedback and homework. Above this list, compare your monthly recordings.",
         "Chọn một buổi để xem nhận xét và bài tập. Ở phía trên, hãy so sánh giọng nói qua các tháng."));
+  }
+  if (path === "/shadow" || path.startsWith("/shadow/")) {
+    const original = !path.startsWith("/shadow/lesson/") && !path.startsWith("/shadow/text/");
+    add(".shadow-pick", t("从一段原声开始", "Pick a real voice", "Chọn một giọng thật"),
+      t("点「换课文」挑采访或做菜示范。展开「跟读提示与来源」可看原片。",
+        "Switch text to choose an interview or a cooking demo. Tips & credits links to the source.",
+        "Bấm Đổi bài để chọn phỏng vấn hoặc cách nấu ăn. Mở Cách luyện và nguồn để xem bản gốc."));
+    add(".shadow-play", t("落后半拍，跟着说", "Follow a beat behind", "Nói chậm hơn nửa nhịp"),
+      original ? t("点亮起来的第一句，听一次，模仿说话人的语气。换句时直接点另一句。",
+        "Tap the first line to hear it once and copy the speaker’s tone. Tap any other line to switch.",
+        "Bấm câu đầu để nghe một lần rồi bắt chước ngữ điệu. Muốn đổi câu thì bấm câu khác.")
+        : t("点一句听示范。「待配音」表示还缺真人录音，全文连读会跳过。可先换到有原声的课文。",
+          "Tap a line to listen. Play all skips lines marked Needs audio. Switch to a recorded text to practise now.",
+          "Bấm câu để nghe. Đọc cả bài sẽ bỏ qua câu chưa có âm thanh. Có thể đổi sang bài có giọng thật để tập ngay."),
+      original ? { label: t("听一句", "Play one", "Nghe một câu"), opens: "sample" } : undefined);
+    add(".shadow-mode", t("重复几遍？", "How many times?", "Lặp mấy lần?"),
+      t("选「3 遍」让每句读三次。选「循环」再点一句，就能一直听这句。",
+        "Choose 3 times to repeat each line three times. Choose Loop and tap a line to keep repeating it.",
+        "Chọn 3 lần để nghe mỗi câu ba lần. Chọn Lặp mãi rồi bấm câu muốn nghe liên tục."));
+    add(".shadow-ranges", t("留时间模仿", "Make room to speak", "Dành thời gian nói theo"),
+      t("语速可调 0.6 到 1.25 倍。间隔设为 2 秒，利用停顿自己说一遍。想紧跟原声就调到 0 秒。",
+        "Adjust speed from 0.6× to 1.25×. Try a 2-second gap to repeat aloud, or 0 seconds to follow closely.",
+        "Chọn tốc độ 0,6 đến 1,25 lần. Thử nghỉ 2 giây để tự nói lại hoặc chọn 0 giây để nói sát theo."));
+    add(".shadow-transport", t("连起来读", "Listen all the way through", "Nghe cả bài"),
+      t("点「全文连读」自动换句。循环时读完回到第一句。播放栏可以暂停、继续或停止。",
+        "Play all moves through the lines. Loop returns to the first line at the end. Pause, resume or stop on this bar.",
+        "Đọc cả bài tự chuyển câu. Khi lặp, hết bài sẽ về câu đầu. Dùng thanh này để tạm dừng, nghe tiếp hoặc dừng hẳn."));
+    add(".shadow-import", t("用自己的课文", "Bring your own text", "Luyện với bài của bạn"),
+      t("登录后粘贴中文或选 TXT，检查分句再保存。点一句录或选真人录音。整段录音用「给整篇配音」分句。",
+        "Sign in, paste Chinese or choose a TXT file, check the breaks and save. Record or attach each line, or split a full recording.",
+        "Đăng nhập, dán tiếng Trung hoặc chọn TXT, kiểm tra chỗ ngắt rồi lưu. Thu hay thêm giọng thật từng câu, hoặc tách bản ghi cả bài."));
   }
   if (path === "/listening" || path.startsWith("/listening/")) {
     add(".listen-pick", t("挑一段原声", "Pick a clip", "Chọn đoạn nghe"),

@@ -56,6 +56,25 @@ const sections = [
     ],
   },
   {
+    title: t("影子跟读", "Shadowing", "Nói đuổi"),
+    items: [
+      item(t("换课文、原声与来源", "Switch text and credits", "Đổi bài và nguồn"),
+        t("点「跟读」或新手指引的快捷入口。在「换课文」选一段真人原声，点「跟读提示与来源」看原视频。", "Choose Shadow in the menu or Shadowing in the tour. Switch text has real speakers. Open Tips & credits for the original video.", "Mở Nói đuổi ở thanh trên hoặc lối tắt trong Hướng dẫn. Bấm Đổi bài để chọn giọng thật. Mở Cách luyện và nguồn để xem video gốc.")),
+      item(t("单句、三遍与无限循环", "One line, 3 times and Loop", "Từng câu, 3 lần và lặp mãi"),
+        t("点一句播放，落后半拍跟着说。选「3 遍」每句重复三次，选「循环」一直重复，换句直接点下一句。", "Tap a line and follow a beat behind. Choose 3 times or Loop to keep repeating. Tap another line to switch.", "Bấm một câu rồi nói đuổi chậm hơn nửa nhịp. Chọn 3 lần hoặc Lặp mãi. Bấm câu khác để đổi.")),
+      item(t("语速与间隔", "Speed and gap", "Tốc độ và khoảng nghỉ"),
+        t("拖动滑块调语速（0.6 到 1.25 倍）和停顿（0 到 5 秒）。先听慢速，再回到原速。设置会记在当前浏览器。", "Drag to change speed (0.6–1.25×) and gap (0–5 seconds). Start slow and return to normal. This browser remembers your settings.", "Kéo để đổi tốc độ (0,6–1,25 lần) và khoảng nghỉ (0–5 giây). Nghe chậm rồi trở lại tốc độ thường. Trình duyệt này ghi nhớ lựa chọn.")),
+      item(t("全文连读、暂停与停止", "Play all, pause and stop", "Đọc cả bài, tạm dừng và dừng hẳn"),
+        t("从第一句开始连读，自动跳过待配音的句子。循环时整篇重来。双竖线暂停，三角继续，方块停止。", "Play from the beginning, skipping lines with no audio. Loop repeats the text. Pause with the two bars, resume with the triangle or stop with the square.", "Nghe từ đầu, tự bỏ qua câu chưa có tiếng. Lặp mãi sẽ phát lại cả bài. Hai vạch để tạm dừng, tam giác để nghe tiếp, ô vuông để dừng.")),
+      item(t("导入课文、TXT 和分句", "Import text, TXT files and breaks", "Nhập bài, tệp TXT và ngắt câu"),
+        t("粘贴中文或选 UTF-8 文本。先按标点分句，再手动调整为每行一句。保存后双方在「换课文」能看到。只有导入者能删空录音的课文。", "Paste Chinese or choose a UTF-8 text file. Split at punctuation and edit to one line per sentence. Both can find it in Switch text. The importer can delete it once recordings are removed.", "Dán tiếng Trung hoặc chọn tệp UTF-8. Tách theo dấu câu rồi chỉnh mỗi dòng một câu. Cả hai vào Đổi bài để tìm. Người nhập có thể xóa bài sau khi gỡ hết bản ghi."), "member"),
+      item(t("添加真人录音、给整篇配音", "Record, attach or split a recording", "Thu âm, thêm hoặc tách bản ghi cả bài"),
+        t("点待配音的句子，录下或选获准分享的真人示范，试听再保存。也能选整篇录音，每句结束点「在这里断句」，最后一句自动结束。只补空位。", "Tap a missing line, record or choose an authorised human voice, preview and save. For a full recording, mark each break except the final one. Existing recordings stay.", "Bấm câu chưa có tiếng, thu hoặc chọn giọng thật được phép chia sẻ. Nghe thử rồi lưu. Với bản thu cả bài, đánh dấu cuối từng câu trừ câu cuối. Bản ghi cũ được giữ nguyên."), "member"),
+      item(t("跟读本课", "Shadow this lesson", "Nói đuổi bài này"),
+        t("从话题预习打开本课的问句和目标句。教练可逐句配音，已有示范直接播放。", "Open a topic preview to practise its questions and phrases. The coach can add recordings. Existing examples are ready to play.", "Mở phần xem trước chủ đề để luyện câu hỏi và câu mẫu. Người hướng dẫn có thể thêm giọng. Câu đã thu phát được ngay."), "member"),
+    ],
+  },
+  {
     title: t("课堂与黑板", "Class and blackboard", "Lớp học và bảng"),
     items: [
       item(t("试带 1 分钟", "1-min practice", "Dạy thử 1 phút"),

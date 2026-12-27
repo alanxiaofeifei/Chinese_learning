@@ -1,3 +1,5 @@
+import { questionSlot } from "../shared/shadow.ts";
+import type { Role } from "../shared/types.ts";
 import { topicById } from "../content/index.ts";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
@@ -10,7 +12,20 @@ export const recordings = new Hono<AppEnv>();
 const VOICE_QUOTA = 4_000_000_000;
 const objectKey = (id: string) => "private/" + id + ".wav";
 
-async function targetFor(slot: string, env: Env) {
+async function targetFor(slot: string, env: Env, role: Role) {
+  const line = /^shadow\/([a-f0-9-]{36})\/(0|[1-9]\d{0,2})$/.exec(slot);
+  if (line) {
+    // 两端可以给空白句配音，但只可替换自己的声音。课文不可编辑，序号在创建时固定。
+    return {
+      owner: role, seconds: MAX_SECONDS,
+      check: "EXISTS (SELECT 1 FROM shadow_texts WHERE id = ? AND json_array_length(lines) > ?) AND NOT EXISTS (SELECT 1 FROM recordings WHERE slot = ? AND owner <> ?)",
+      values: [line[1]!, Number(line[2]), slot, role],
+    };
+  }
+  const question = /^question\/([0-9a-z-]+)\//.exec(slot);
+  if (question && topicById.get(question[1]!)?.openers.some((q) => questionSlot(question[1]!, q.zh) === slot)) {
+    return { owner: "coach", seconds: MAX_SECONDS, check: "? = 1", values: [1] };
+  }
   const current = localDate(new Date(), env.APP_TIMEZONE).slice(0, 7);
   if (slot === monthlySlot(current)) {
     return { owner: "learner", seconds: 120, check: "? = 1", values: [1] };
@@ -59,7 +74,7 @@ recordings.post("/", bodyLimit({
 }), async (c) => {
   const slot = c.req.header("X-Voice-Slot") ?? "";
   const before = c.req.header("X-Replaces") ?? "";
-  const target = await targetFor(slot, c.env);
+  const target = await targetFor(slot, c.env, c.get("role"));
   if (!target) return c.json({ error: "找不到录音位置" }, 400);
   if (c.get("role") !== target.owner || c.req.header("X-Voice-Consent") !== CONSENT_VERSION) {
     return c.json({ error: "请由录音本人确认同意" }, 403);

@@ -1,5 +1,6 @@
 import { readStatus, WEEKLY_STATUS } from "../shared/weekly.ts";
 import { reviewTips } from "./reviewTips.ts";
+import { shadow } from "./shadow.ts";
 import { recordings } from "./recordings.ts";
 import { homeworkSlot, mistakeSlot } from "../shared/voice.ts";
 import { Hono } from "hono";
@@ -29,7 +30,7 @@ app.get("/health", async (c) => {
   const version = c.env.APP_VERSION;
   try {
     // 同时检查绑定和核心表，绝不取回学习内容。
-    await c.env.DB.prepare("SELECT sessions.id, sessions.board_text, sessions.board_revision, mistakes.id, reviews.id, recordings.id FROM sessions, mistakes, reviews, recordings LIMIT 0").all();
+    await c.env.DB.prepare("SELECT sessions.id, sessions.board_text, sessions.board_revision, mistakes.id, reviews.id, recordings.id, shadow_texts.lines FROM sessions, mistakes, reviews, recordings, shadow_texts LIMIT 0").all();
     return c.json({ version, database: true });
   } catch {
     return c.json({ version, database: false }, 503);
@@ -91,6 +92,7 @@ app.post("/logout", (c) => {
 
 app.use(requireLogin);
 app.route("/recordings", recordings);
+app.route("/shadow", shadow);
 app.route("/review-tip", reviewTips);
 app.get("/me", (c) => c.json({ role: c.get("role") }));
 

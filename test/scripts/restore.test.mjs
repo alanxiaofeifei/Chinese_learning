@@ -116,3 +116,19 @@ test("录音上线前的 JSON 仍能导入，录音目录能完整往返", () =>
   source.close();
   target.close();
 });
+
+test("旧版备份没有跟读表可以恢复，新版保留课文、分句和归属", () => {
+  const source = database();
+  const old = dump(source);
+  old.format = "chinese-learning-v5";
+  delete old.tables.shadow_texts;
+  restore(source, old);
+  assert.deepEqual(dump(source).tables.shadow_texts, []);
+  source.exec(`INSERT INTO shadow_texts VALUES ('test','learner','早茶','["这是什么？","虾饺。"]','2026-12-27T00:00:00Z')`);
+  const current = dump(source);
+  const target = database();
+  restore(target, current);
+  assert.deepEqual(dump(target), current);
+  source.close();
+  target.close();
+});

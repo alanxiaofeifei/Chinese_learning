@@ -1,3 +1,4 @@
+import { ShadowLink } from "../components/ShadowLink.tsx";
 import { ListeningButton } from "../components/ListeningButton.tsx";
 import { Ui, useText } from "../components/Ui.tsx";
 import { ExpressionButton } from "../components/ExpressionButton.tsx";
@@ -18,7 +19,7 @@ export function TopicsPage() {
     <>
       <div className="map-title">
         <h1><Ui zh="看图选话题" en="Choose a topic" vi="Chọn chủ đề" /></h1>
-        <ListeningButton />
+        <ListeningButton /> <ShadowLink />
         <FilmButton />
         <ExpressionButton />
         {snap?.role === "coach" && <Link to="/corrections"><Ui zh={`待改清单（${snap.issues?.length ?? 0}）`} en="Reports" vi="Danh sách lỗi" /></Link>}

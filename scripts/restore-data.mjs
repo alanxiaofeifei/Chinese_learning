@@ -36,6 +36,9 @@ function upgrade(input) {
       },
     };
   }
+  if (input?.format === "chinese-learning-v5" && input.tables) {
+    input = { ...input, format: "chinese-learning-v6", tables: { shadow_texts: [], ...input.tables } };
+  }
   return input;
 }
 

@@ -134,3 +134,31 @@ test("在校对清单按准确的对照句和读音定位，不重算成别的�
   await expect(page.locator("main")).toContainText("hěn hǎo → hén hǎo");
   await expect(page.locator("main")).toContainText(floor11[0]!.contrast![1].reply.vi);
 });
+
+test("从更新跳到楼层，立刻移到第一张图后，页面定位不会再抢走键盘焦点", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 670 });
+  await page.route("**/api/state", (route) => route.fulfill({ json: { ...demoState(), role: "coach" } }));
+  await page.addInitScript(() => {
+    // 模拟到达楼层就把焦点送到第一张图的键盘辅助工具。只动一次。
+    let jumped = false;
+    document.addEventListener("focusin", (event) => {
+      const floor = event.target;
+      if (jumped || !(floor instanceof HTMLElement) || floor.id !== "floor-11") return;
+      jumped = true;
+      floor.querySelector("a")!.focus({ preventScroll: true });
+    });
+  });
+  await page.goto("/updates");
+  await page.getByRole("link", { name: "去十一楼练听辨" }).click();
+  const first = page.locator("#floor-11 .window").first();
+  await expect(first).toBeVisible();
+  await page.evaluate(async () => {
+    const doc = document as Document & { activeViewTransition?: { finished: Promise<unknown> } };
+    await doc.activeViewTransition?.finished;
+    await new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+  });
+  await expect(first).toBeFocused();
+  // 直接按回车，不让定位器代替用户重新选中链接。
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".topic-copy")).toContainText(floor11[0]!.title.vi);
+});

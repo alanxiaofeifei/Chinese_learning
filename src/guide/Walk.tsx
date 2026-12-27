@@ -185,7 +185,7 @@ export default function Walk({ role, lang, show, close, tools, reminder }: Contr
           <div className="walk-nav">
             <button className="walk-back" type="button" aria-label={labels.back[lang]}
               onClick={() => index === 0 ? show("hello") : move(index - 1)}><Icon name="previous" /></button>
-            {step.try?.opens === "dialog" && <button type="button" className="link" onClick={() => move(index + 1)}>{labels.skip[lang]}</button>}
+            {(step.try?.opens === "dialog" || step.try?.opens === "sample") && <button type="button" className="link" onClick={() => move(index + 1)}>{labels.skip[lang]}</button>}
             {end && <button type="button" className="link" onClick={() => show("list")}>{labels.list[lang]}</button>}
             <button className="primary" type="button" disabled={!ready}
               onClick={() => action ? action.click() : move(index + 1)}>

@@ -171,3 +171,30 @@ html:has(.guide-modal[open]) { overflow: hidden; }
 }
 @keyframes guide-in { from { opacity: 0; translate: 0 8px; scale: 0.97; } }
 @keyframes guide-dim { from { opacity: 0; } }
+
+.guide-paths {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.89rem;
+}
+.guide-paths strong { color: var(--soft); margin-right: 0.15rem; }
+.guide-paths :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  background: var(--page);
+  color: var(--action);
+  text-decoration: none;
+  border: 1px solid var(--line);
+  padding: 0.4rem 0.65rem;
+  border-radius: 1rem;
+  font-weight: 650;
+  min-height: 2.75rem;
+}
+.guide-paths :is(a, button):hover { border-color: currentColor; }

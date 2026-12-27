@@ -1,4 +1,5 @@
 import { CONSENT_VERSION, correctionRevision, headerFor, homeworkSlot, mistakeSlot, monthlySlot, phraseSlot, VOICE_RATE, WAV_HEADER } from "../../shared/voice.ts";
+import { questionSlot, textSlot, type PrivateText } from "../../shared/shadow.ts";
 import { WEEKLY_STATUS } from "../../shared/weekly.ts";
 import { applyD1Migrations } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
@@ -37,7 +38,7 @@ let learner: string;
 
 beforeEach(async () => {
   await applyD1Migrations(env.DB, env.TEST_MIGRATIONS);
-  await env.DB.batch(["recordings", "content_issues", "topic_checks", "reviews", "mistakes", "sessions"].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
+  await env.DB.batch(["shadow_texts", "recordings", "content_issues", "topic_checks", "reviews", "mistakes", "sessions"].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
   coach ??= await login("coach-test");
   learner ??= await login("learner-test");
 });
@@ -740,5 +741,67 @@ describe("课堂黑板", () => {
     expect((await call("PUT", "/sessions/missing/board", { text: "饭", revision: 0 }, coach)).status).toBe(404);
     expect(await state(learner)).toEqual(before);
     expect((await call("PUT", path, { text: "字".repeat(4000), revision: 0 }, coach)).status).toBe(200);
+  });
+});
+
+describe("影子跟读的课文和示范", () => {
+  const book = { title: "街口的小店", lines: ["来一碗馄饨。", "好嘞！"] };
+
+  it("只有登录后才能访问共享课文，按篇取正文，支持旧备份之外的新表", async () => {
+    expect((await call("GET", "/shadow")).status).toBe(401);
+    expect((await call("POST", "/shadow", book)).status).toBe(401);
+    for (const lines of [[], ["啊", " "], ["，，"], ["一\n二"], [42], Array(301).fill("好"), ["好".repeat(12001)]]) {
+      expect((await call("POST", "/shadow", { ...book, lines }, learner)).status).toBe(400);
+    }
+    const added = await call("POST", "/shadow", book, learner);
+    expect(added.status).toBe(201);
+    const { id } = await added.json<{ id: string }>();
+    const link = "/shadow/" + id;
+    expect((await call("GET", link)).status).toBe(401);
+    expect(await (await call("GET", "/shadow", undefined, coach)).json()).toMatchObject([{ id, owner: "learner", count: 2 }]);
+    const read = await call("GET", link, undefined, coach);
+    expect(read.headers.get("Cache-Control")).toContain("no-store");
+    expect(await read.json()).toEqual({ ...book, owner: "learner", id, count: 2, recordings: [] });
+    expect(JSON.stringify(await state(coach))).not.toContain(book.title);
+    expect(await (await call("GET", "/export", undefined, coach)).text()).toContain(book.title);
+    expect((await call("DELETE", link, undefined, coach)).status).toBe(409);
+    expect((await call("DELETE", link, undefined, learner)).status).toBe(200);
+    expect((await call("GET", link, undefined, learner)).status).toBe(404);
+  });
+
+  it("两端都可配音，只能替换和删除自己的原声，课文和别人的录音不能一起删除", async () => {
+    const { id } = await (await call("POST", "/shadow", book, learner)).json<{ id: string }>();
+    const slot = textSlot(id, 0);
+    const read = async () => (await call("GET", "/shadow/" + id, undefined, learner)).json<PrivateText>();
+    expect((await sendVoice(slot, coach, "", silence(), "")).status).toBe(403);
+    expect((await sendVoice(textSlot(id, 2), coach)).status).toBe(409);
+    expect((await sendVoice(textSlot(id, -1), coach)).status).toBe(400);
+    expect((await sendVoice(slot, coach)).status).toBe(201);
+    const first = (await read()).recordings[0]!;
+    expect(first).toMatchObject({ owner: "coach", slot });
+    expect((await state(learner)).recordings).toEqual([]);
+    expect((await sendVoice(slot, learner, first.id)).status).toBe(409);
+    expect((await sendVoice(slot, coach, first.id)).status).toBe(201);
+    expect((await sendVoice(slot, coach, first.id)).status).toBe(409);
+    expect((await sendVoice(textSlot(id, 1), learner)).status).toBe(201);
+    expect((await call("DELETE", "/shadow/" + id, undefined, learner)).status).toBe(409);
+    expect((await read()).recordings).toHaveLength(2);
+    for (const r of (await read()).recordings) {
+      const audio = "/recordings/" + r.id;
+      expect((await call("GET", audio)).status).toBe(401);
+      expect((await call("GET", audio, undefined, learner)).status).toBe(200);
+      expect((await call("DELETE", audio, undefined, r.owner === "learner" ? coach : learner)).status).toBe(403);
+      expect((await call("DELETE", audio, undefined, r.owner === "learner" ? learner : coach)).status).toBe(200);
+    }
+    expect((await call("DELETE", "/shadow/" + id, undefined, learner)).status).toBe(200);
+    expect((await sendVoice(slot, coach)).status).toBe(409);
+  });
+
+  it("开场问句只接受对应教练示范，不与同课目标句串音", async () => {
+    const q = questionSlot(topic.id, topic.openers[0]!.zh);
+    expect((await sendVoice(q, learner)).status).toBe(403);
+    expect((await sendVoice(questionSlot(topic.id, "课外的一句话"), coach)).status).toBe(400);
+    expect((await sendVoice(q, coach)).status).toBe(201);
+    expect((await state(learner)).recordings).toMatchObject([{ owner: "coach", slot: q }]);
   });
 });

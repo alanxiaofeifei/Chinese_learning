@@ -1,5 +1,5 @@
 import { Ui, useText } from "./components/Ui.tsx";
-import { Suspense, useLayoutEffect, useState, ViewTransition } from "react";
+import { Suspense, useLayoutEffect, useRef, useState, ViewTransition } from "react";
 import { lastSeen } from "./updates.ts";
 import { Link, NavLink, Route, Routes, useLocation, useNavigationType } from "react-router";
 import { api } from "./api.ts";
@@ -11,6 +11,7 @@ import { LandingPage } from "./pages/LandingPage.tsx";
 import { TonightPage } from "./pages/TonightPage.tsx";
 
 const CorrectionsPage = lazyPage(() => import("./pages/CorrectionsPage.tsx").then((m) => m.CorrectionsPage));
+const Shadow = lazyPage(() => import("./shadow/Shadow.tsx").then((m) => m.Shadow));
 const ListeningPage = lazyPage(() => import("./listening/Listening.tsx").then((m) => m.ListeningPage));
 const TopicsPage = lazyPage(() => import("./pages/TopicsPage.tsx").then((m) => m.TopicsPage));
 const TopicPage = lazyPage(() => import("./pages/TopicPage.tsx").then((m) => m.TopicPage));
@@ -43,6 +44,7 @@ export function App() {
             <Ui zh="话题" en="Topics" vi="Chủ đề" />
           </NavLink>
           {snap && <NavLink to="/mistakes"><Ui zh={snap.role === "learner" ? "复习" : "错句本"} en="Review" vi="Ôn tập" /></NavLink>}
+          {snap && <NavLink to="/shadow"><Ui zh="跟读" en="Shadow" vi="Nói đuổi" /></NavLink>}
           {snap && <NavLink to="/growth"><Ui zh="成长" en="Progress" vi="Tiến bộ" /></NavLink>}
           {snap?.role === "coach" && !!snap.issues?.length && (
             <NavLink to="/corrections"><Ui zh={"待改 " + snap.issues.length} en="Reports" vi="Báo lỗi" /></NavLink>
@@ -75,6 +77,7 @@ export function App() {
           <main>
             <PagePosition key={snap?.role} />
             <Routes>
+              <Route path="/shadow/:passage?" element={<Shadow />} />
               <Route path="/listening/:lesson?" element={<ListeningPage />} />
               <Route path="/topics" element={<TopicsPage />} />
               <Route path="/topics/:id" element={<TopicPage />} />
@@ -83,6 +86,8 @@ export function App() {
                   <Route path="/" element={<TonightPage snap={snap} />} />
                   <Route path="/session/:id" element={<SessionPage snap={snap} />} />
                   <Route path="/mistakes" element={<MistakesPage snap={snap} />} />
+                  <Route path="/shadow/text/:text" element={<Shadow />} />
+                  <Route path="/shadow/lesson/:topic" element={<Shadow />} />
                   <Route path="/growth" element={<GrowthPage snap={snap} />} />
                   {snap.role === "coach" && <Route path="/corrections" element={<CorrectionsPage snap={snap} />} />}
                   {snap.role === "coach" && <Route path="/updates" element={<UpdatesPage seen={seen} markSeen={markSeen} />} />}
@@ -113,9 +118,14 @@ export function App() {
 function PagePosition() {
   const location = useLocation();
   const navigation = useNavigationType();
+  const positioned = useRef<typeof location | null>(null);
   useLayoutEffect(() => {
+    // 过渡结束时布局效果可能重跑。不要抢走已经移到楼层里某张图上的焦点。
+    if (positioned.current === location) return;
+    positioned.current = location;
     const target = location.hash && document.getElementById(location.hash.slice(1));
     if (target) {
+      if (target.contains(document.activeElement) && target !== document.activeElement) return;
       target.focus({ preventScroll: true });
       target.scrollIntoView({ block: "start" });
     } else if (navigation !== "POP") {

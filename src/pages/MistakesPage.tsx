@@ -1,3 +1,4 @@
+import { ShadowLink } from "../components/ShadowLink.tsx";
 import { ListeningButton } from "../components/ListeningButton.tsx";
 import { Ui } from "../components/Ui.tsx";
 import { dayFromHash } from "../../shared/reviewDays.ts";
@@ -56,7 +57,7 @@ function DefaultReview({ snap }: { snap: Snapshot }) {
       <ReviewDeck />
       <BoardHistory snap={snap} />
       <Drill snap={snap} />
-      <div className="row"><ListeningButton /></div>
+      <div className="row"><ListeningButton /> <ShadowLink /></div>
 
       <h2 id="all-notes" tabIndex={-1}>
         全部 {snap.mistakes.length} 句，已掌握 {mastered} 句

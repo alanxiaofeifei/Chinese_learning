@@ -454,7 +454,7 @@ picture:has(.scene-art) { display: contents; }
   align-items: center;
   gap: 0.5rem 1rem;
 }
-.map-title a:not(.listen-entry) { margin-left: auto; }
+.map-title a:not(.listen-entry, .shadow-entry) { margin-left: auto; }
 .lesson-extras { display: flex; flex-wrap: wrap; margin-top: 0.75rem; gap: 0.6rem; }
 .listen-entry:is(.button, button) {
   color: var(--good);
@@ -494,10 +494,20 @@ picture:has(.scene-art) { display: contents; }
 @media (max-width: 38rem) {
   .map-title { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
   .map-title h1 { grid-row: 1; align-self: center; }
-  .map-title a:not(.listen-entry) { grid-area: 1 / 2; align-self: center; }
-  .map-title .listen-entry { grid-column: 1 / -1; }
+  .map-title a:not(.listen-entry, .shadow-entry) { grid-area: 1 / 2; align-self: center; }
+  .map-title :is(.listen-entry, .shadow-entry) { padding-inline: 0.3rem; }
+  .map-title :is(.listen-entry, .shadow-entry) .icon { display: none; }
+  .map-title:not(:has(a[href='/corrections'])) h1 { grid-column: 1 / -1; }
   .lesson-extras > * { flex: 1 1 8rem; padding-inline: 0.4rem; }
   .lesson-extras .icon { display: none; }
   .map-title button { padding-inline: 0.35rem; }
   .map-title button .icon { display: none; }
+}
+
+.shadow-entry.button {
+  color: var(--action); background: color-mix(in srgb, var(--action) 9%, var(--surface));
+  border-color: transparent; padding: .35rem .75rem; font-size: .925rem; font-weight: 650;
+}
+@media (max-width: 38rem) {
+  .map-title .shadow-entry.button { padding-inline: .25rem; }
 }
