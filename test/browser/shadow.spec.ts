@@ -232,3 +232,16 @@ test("粘贴自备课文时只借用完全匹配的原声，不上传正文到�
   await expect(audio(page)).toHaveAttribute("src", "/shadow/hotpot-3.mp3");
   expect(calls).toEqual(["/api/shadow"]);
 });
+
+test("手机没加载完整拼音词典时，固定题目和内置跟读第一帧就有注音", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.route("**/pinyin.ts*", (r) => r.abort());
+  await login(page, "learner");
+  await page.goto("/growth");
+  await expect(page.locator(".monthly-voice .lead rt").first()).toHaveText("shuō");
+  await page.goto("/shadow/tofu");
+  await expect(page.locator(".shadow-word rt")).not.toHaveCount(0);
+  await expect(lines(page).nth(1).locator("ruby").filter({ hasText: "教" }).locator("rt")).toHaveText("jiāo");
+  await page.locator(".toggles button").first().click();
+  await expect(page.locator(".shadow-word rt")).toHaveCount(0);
+});

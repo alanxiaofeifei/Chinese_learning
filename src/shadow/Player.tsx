@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { practicePinyin, type Readings } from "../../shared/practicePinyin.ts";
 import { Link, useLocation } from "react-router";
 import { useData } from "../data.tsx";
 import { referenceTrack } from "../components/Player.tsx";
@@ -9,6 +10,8 @@ import { SceneArt } from "../components/SceneArt.tsx";
 import { idle, readOptions, settingsKey, ShadowPlayer, type Options } from "./playback.ts";
 import type { Deck } from "./deck.ts";
 import type { Passage } from "../../content/shadow.ts";
+
+const nativeReadings: Readings = import.meta.env.SHADOW_READINGS;
 
 function Credit({ p }: { p: Passage }) {
   const { author, title, license, commons, youtube } = p.source;
@@ -207,7 +210,7 @@ export function Practice({ deck, open, edit, pick }: {
                 </span>
                 <span className="shadow-word">
                   <span className="sr-only">{src ? text("播放", "Play", "Phát") : text("查看录音", "Audio", "Âm thanh")} {i + 1} · </span>
-                  <Zh>{zh}</Zh>
+                  <Zh preset={!deck.book && !deck.lesson ? practicePinyin(zh, nativeReadings) : undefined}>{zh}</Zh>
                   {translation && <Gloss line={translation} />}
                   {!src && <span className="shadow-missing"><Ui inline zh="待配音" en="Needs audio" vi="Chưa có âm thanh" /></span>}
                 </span>

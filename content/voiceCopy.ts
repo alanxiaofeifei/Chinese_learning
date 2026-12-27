@@ -1,5 +1,11 @@
 import type { Line } from "./types.ts";
 
+export const monthlyPrompt: Line = {
+  zh: "说说最近让你印象最深的一件事。当时发生了什么？你怎么做的？现在回头看呢？",
+  en: "What stood out to you recently? What happened, what did you do and how do you see it now?",
+  vi: "Gần đây, việc gì khiến bạn nhớ nhất? Chuyện gì đã xảy ra, bạn đã làm gì và bây giờ bạn nghĩ sao?",
+};
+
 export const consent: Line = {
   zh: "只有登录的教练和学员能听到。录完先在这台设备试听，点保存后才上传到 Cloudflare R2 私有存储。以后回到这里点“删除录音”，文件就会从存储里删除。请避开姓名和单位信息。",
   en: "Only the signed-in coach and learner can listen. Preview on this device. Save uploads the file to private Cloudflare R2 storage. Return here and choose Delete recording to remove the file from storage. Leave out names and workplace details.",
