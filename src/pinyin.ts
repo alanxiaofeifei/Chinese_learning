@@ -202,6 +202,58 @@ customPinyin({
   测过: "cè guo",
   收集过: "shōu jí guo",
 
+  // 全站教材校对修正的多音字、语气词、动态助词“过”与口语轻声（只覆盖明确词组）。
+  教对方: "jiāo duì fāng",
+  炸春卷: "zhá chūn juǎn",
+  懒觉: "lǎn jiào",
+  有点闷: "yǒu diǎn mèn",
+  划痕: "huá hén",
+  便宜点儿呗: "pián yi diǎn r bei",
+  热乎: "rè hu",
+  那阵子: "nà zhèn zi",
+  周六一起: "zhōu liù yì qǐ",
+  芝麻: "zhī ma",
+  有收到嗎: "yǒu shōu dào ma",
+  只点头: "zhǐ diǎn tóu",
+  没时间: "méi shí jiān",
+  适合同事: "shì hé tóng shì",
+  坐坐: "zuò zuo",
+  想想: "xiǎng xiang",
+  舅舅: "jiù jiu",
+  出过糗: "chū guo qiǔ",
+  只听过: "zhǐ tīng guo",
+  改过: "gǎi guo",
+  开过: "kāi guo",
+  师傅: "shī fu",
+  窗户: "chuāng hu",
+  比画: "bǐ hua",
+  橘子: "jú zi",
+  大爷: "dà ye",
+  认识这: "rèn shi zhè",
+  认不出: "rèn bu chū",
+  拍不清: "pāi bu qīng",
+  看不出: "kàn bu chū",
+  用不惯: "yòng bu guàn",
+  挪不开: "nuó bu kāi",
+  对不上: "duì bu shàng",
+  一定都: "yí dìng dōu",
+  帽子: "mào zi",
+  带杯茶呗: "dài bēi chá bei",
+  文件夹: "wén jiàn jiā",
+  当作: "dàng zuò",
+  喜欢: "xǐ huan",
+  走啦: "zǒu la",
+  本调: "běn diào",
+  只往: "zhǐ wǎng",
+  低低地: "dī dī de",
+  保留一声: "bǎo liú yī shēng",
+  短短地: "duǎn duǎn de",
+  收不到: "shōu bu dào",
+  别只抓: "bié zhǐ zhuā",
+  多配合一点: "duō pèi hé yì diǎn",
+  倒入: "dào rù",
+  切这个瓜: "qiē zhè ge guā",
+
   // 五、六楼的多音字、台湾写法和口语轻声。只覆盖明确的词组。
   只想: "zhǐ xiǎng",
   只试: "zhǐ shì",
@@ -278,11 +330,13 @@ customPinyin({
 const DE2_WORDS = ["难得", "值得", "获得", "取得", "得到", "得出", "得知", "得分", "得意", "得罪", "心得", "所得", "不得不", "不得了", "笑不得"];
 /** “得”前面是这些字，或者在句首，读 děi（必须）。 */
 const BEFORE_DEI = "我你您他她它们就也还都总定必";
-const DEI_PHRASES = ["得走", "得进站", "得多久", "得加班", "得货比三家", "得吃多少", "得接着做", "得去接人", "得学学", "得保留", "得来两次", "得再确认"];
+const DEI_PHRASES = ["得走", "得进站", "得多久", "得加班", "得货比三家", "得吃多少", "得接着做", "得去接人", "得学学", "得保留", "得来两次", "得再确认", "得等到"];
 
 function readDe(text: string, i: number): string {
   // “看得到”的“得”和“得到消息”的“得”用法不同。
   if (i > 0 && "看听收".includes(text[i - 1]!) && text[i + 1] === "到") return "de";
+  // 语法标题““得”和“不”放在哪儿”里的“得”指可能补语，读轻声 de。
+  if (text.includes("“得”和“不”") && text[i - 1] === "“" && text[i + 1] === "”") return "de";
   const inWord = DE2_WORDS.some((w) => {
     const start = i - w.indexOf("得");
     return start >= 0 && text.startsWith(w, start);
@@ -293,15 +347,24 @@ function readDe(text: string, i: number): string {
   return prev === undefined || /\P{Script=Han}/u.test(prev) || BEFORE_DEI.includes(prev) ? "děi" : "de";
 }
 
-/** 儿化音写成 r；“女儿”“儿子”里是独立音节，照旧。 */
+/** 儿化音写成 r；“女儿”“儿子”“儿化”及单引“「儿」”里是独立音节，照旧。 */
 function isErhua(text: string, i: number): boolean {
-  return i > 0 && !"女婴幼孤".includes(text[i - 1]!) && !"子女童歌".includes(text[i + 1] ?? " ");
+  if (i <= 0) return false;
+  const prev = text[i - 1]!;
+  const next = text[i + 1] ?? " ";
+  if (prev === "「" && next === "」") return false;
+  return !"女婴幼孤".includes(prev) && !"子女童歌化".includes(next);
 }
 
 export function annotate(text: string): Syllable[] {
   return pinyin(text, { type: "all" }).map(({ origin, pinyin: reading, isZh }, i) => {
     if (!isZh) return { char: origin, reading: null };
     if (origin === "得") return { char: origin, reading: readDe(text, i) };
+    if (origin === "数" && (text.startsWith("单数「一」", i - 1) || text.startsWith("第二位数“一", i - 3))) {
+      return { char: origin, reading: "shǔ" };
+    }
+    if (origin === "呗" && text[i - 1] === "“" && text[i + 1] === "”") return { char: origin, reading: "bei" };
+    if (origin === "了" && text[i - 1] === "「" && text[i + 1] === "」") return { char: origin, reading: "le" };
     if (origin === "儿" && isErhua(text, i)) return { char: origin, reading: "r" };
     return { char: origin, reading };
   });

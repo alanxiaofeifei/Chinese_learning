@@ -86,17 +86,17 @@ export const cultureScenes = {
       {
         x: 38, y: 60,
         question: l("你是主人，倒茶前先问哪句话？", "As host, what do you ask before pouring?", "Là chủ nhà, trước khi rót trà bạn hỏi gì?"),
-        example: l("这是刚泡的茶，给您来一点儿？", "This tea's freshly brewed. Would you like some?", "Trà vừa pha xong, anh dùng một chút nhé?"),
+        example: l("这是刚泡的茶，给您来一点儿？", "This tea's freshly brewed. Would you like some?", "Trà vừa pha xong, anh chị dùng một chút nhé?"),
       },
       {
         x: 75, y: 51,
         question: l("猜猜这个手势的意思，再替客人说出来。", "What does the gesture mean? Speak for the guest.", "Đoán ý của cử chỉ này rồi nói thay vị khách."),
-        example: l("够了够了，谢谢您，我慢慢喝。", "That's plenty, thank you. I'll take my time.", "Đủ rồi, cảm ơn chị. Tôi uống từ từ thôi."),
+        example: l("够了够了，谢谢您，我慢慢喝。", "That's plenty, thank you. I'll take my time.", "Đủ rồi, cảm ơn anh chị. Tôi uống từ từ thôi."),
       },
       {
         x: 89, y: 80,
         question: l("这杯水有点凉，客人怎么开口换一杯？", "The water is a little cold. How could the guest ask for another glass?", "Nước hơi lạnh, khách xin đổi ly khác thế nào?"),
-        example: l("麻烦您，方便给我换杯温水吗？", "Excuse me, could I have some warm water instead?", "Phiền chị đổi cho tôi ly nước ấm được không ạ?"),
+        example: l("麻烦您，方便给我换杯温水吗？", "Excuse me, could I have some warm water instead?", "Phiền anh chị đổi cho tôi ly nước ấm được không ạ?"),
       },
     ],
   },
@@ -408,7 +408,7 @@ export const cultureScenes = {
       {
         x: 79, y: 31,
         question: l("轮到撑伞的人说话了，怎么表示体谅？", "Now speak for the person with the umbrella. Show some understanding.", "Đến lượt người cầm ô nói. Bạn thể hiện sự thông cảm ra sao?"),
-        example: l("辛苦了！雨这么大，您先在这儿躲一躲吧。", "Thanks for coming in this rain! Why don't you shelter here for a while?", "Cảm ơn anh, vất vả quá! Mưa to thế này, anh trú ở đây một lát đi."),
+        example: l("辛苦了！雨这么大，您先在这儿躲一躲吧。", "Thanks for coming in this rain! Why don't you shelter here for a while?", "Cảm ơn anh chị, vất vả quá! Mưa to thế này, anh chị trú ở đây một lát đi."),
       },
     ],
   },
@@ -446,7 +446,7 @@ export const cultureScenes = {
       {
         x: 31, y: 43,
         question: l("扮演店员，先问一句了解顾客的需求。", "Play the salesperson. Start by asking about the customer's needs.", "Đóng vai nhân viên, hỏi một câu để biết khách cần gì."),
-        example: l("您是打算带出门用，还是主要在家看视频？", "Will you carry it around or mostly watch videos at home?", "Anh định mang đi dùng hay chủ yếu xem video ở nhà ạ?"),
+        example: l("您是打算带出门用，还是主要在家看视频？", "Will you carry it around or mostly watch videos at home?", "Anh chị định mang đi dùng hay chủ yếu xem video ở nhà ạ?"),
       },
       {
         x: 49, y: 50,

@@ -205,7 +205,7 @@ export const floor1: Topic[] = [
     followUps: ["那边那台是新设备吗？", "一天能出多少？", "你中文说得真好，在哪儿学的？"],
     phrases: [
       l("一路辛苦了，先喝口水再进去吧。", "You must be tired from the trip, have some water before we go in.", "Đi đường vất vả rồi, uống miếng nước rồi hãy vào."),
-      l("麻烦您换一下防静电服和鞋套。", "Could you please change into the ESD coat and shoe covers.", "Phiền anh/chị thay áo chống tĩnh điện và bọc giày giúp."),
+      l("麻烦您换一下防静电服和鞋套。", "Could you please change into the ESD coat and shoe covers?", "Phiền anh/chị thay áo chống tĩnh điện và bọc giày giúp."),
       l("我带您从头走一遍。", "I'll walk you through from the start.", "Tôi dẫn anh/chị đi một vòng từ đầu."),
       l("这边请，小心台阶。", "This way please, mind the step.", "Mời đi lối này, cẩn thận bậc thềm."),
       l("这个我得确认一下，回头给您准确的答复。", "Let me check that and get back to you with an exact answer.", "Cái này tôi cần xác nhận lại rồi sẽ trả lời chính xác cho anh/chị."),

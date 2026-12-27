@@ -2,9 +2,17 @@
 
 更新时间为 2026 年 12 月 28 日（越南时间）。
 
-**阶段 1 至 5 和收尾已完成。课后改进做到 5.23，开课时间为晚上六点半。** [打开网站](https://chinese.alanzhu.dev) · [教练查看最近更新](https://chinese.alanzhu.dev/updates) · [上线总结和验收](REPORT.md)
+**阶段 1 至 5 和收尾已完成。课后改进做到 5.24，开课时间为晚上六点半。** [打开网站](https://chinese.alanzhu.dev) · [教练查看最近更新](https://chinese.alanzhu.dev/updates) · [上线总结和验收](REPORT.md)
 
-**下一步**　中文跟读和餐饮课两项已完成。下次按真实课堂反馈继续，关注手机跟读和客户点餐练习。越南语只做了[试课规划](VIETNAMESE-PLAN.md)，等负责人明确说开始。阶段 6 未开始。
+**下一步**　全站教材已完成逐课 AI 校对并按课撤下默认「还没校对」提示。下次按真实课堂反馈继续；教练真人确认流程保持不变。越南语只做了[试课规划](VIETNAMESE-PLAN.md)，等负责人明确说开始。阶段 6 未开始。
+
+## 全站教材 AI 校对（5.24）
+
+- **性质说明**：本次为 **AI 校对**，不是真人母语专家签审。校对范围覆盖 12 层 60 课、340 句目标句、180 个看图题、120 张口语卡、16 道真人听辨、8 篇 50 句跟读及 8 道菜图菜单。**未在无扬声器环境进行 MP3/MP4 人耳审听。**
+- **数据保护与内容统计**：完整保留全部话题 `id`、数组顺序、`phrases[].zh`、`transcript.zh`、跟读时间戳及原字段 `unreviewed: true`。共修改 `content/` 下 11 个文件、27 行内容（ZH 1 / EN 4 / VI 22 / TW 0），涉及 12 个话题、2 篇听辨（`pause`、`sale`）与 1 段跟读（`hotpot`）。唯一中文改动为 `polite-words` 看图问题中的「这顿咖啡」→「这杯咖啡」；英文统一美式拼写与标点；越南语修正不明确性别处为 `anh/chị` 或 `anh chị` 并理顺少数问句/祝福语。图片核验 `festivals.webp` 后保留 `bà` 原译。
+- **拼音规则**：`src/pinyin.ts` 新增 52 条 `customPinyin` 词组修正、`DEI_PHRASES` 新增 `"得等到"`、`isErhua` 豁免 `化` / `「儿」`，并在 `annotate()` 中加入带上下文的精准规则：`单数「一」` 与 `第二位数“一` 读 `shǔ`（避免误注「单数和复数」「密码第二位数」等一般用法），`“呗”` 读 `bei`，`「了」` 读 `le`。
+- **AI 校对与教练确认分离**：新增 `content/aiProofread.ts` 记录 60 课 AI 校对清单，不改动线上 `topic_checks`。`needsCheck` 判定顺序为：已真人确认 → 有新待改反馈时重新提醒 → 已 AI 校对时撤下默认「还没校对」提示 → 未来新增话题默认仍显示「还没校对」。教练端仍保留待改计数与确认按钮，学员端不显示确认入口。
+- **验证结果**：`npm run check` 全绿（Vitest 21 个文件 558 项、脚本测试 47 项）。`npm run build && node scripts/size.mjs` 首屏脚本 gzip **123.75 KB**（≤ 130 KB）。Playwright 回归 `proofread.spec.ts`、`floors.spec.ts`、`updates.spec.ts` 共 **13 passed**。
 
 ## 5.23 吃什么，怎么和客户聊
 

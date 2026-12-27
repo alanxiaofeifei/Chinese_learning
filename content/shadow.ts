@@ -13,7 +13,7 @@ const excerpts = [
     tip: t("两位重庆食客。听第一位说“哎呀”，再跟第二位数“一星期几次”。", "Two diners in Chongqing. Copy the first diner’s 哎呀, then the second diner’s weekly count.", "Hai thực khách ở Trùng Khánh. Bắt chước tiếng 哎呀 của người đầu, rồi nghe người sau nói mỗi tuần ăn mấy lần."),
     source: { author: "中国新闻网", title: "重庆部分火锅店恢复堂食 食客称感觉太棒了", commons: 90472715, youtube: "X5WqFaXnGeI", license: "CC BY 4.0" },
     lines: [
-      say(63.85, 66.1, "一个多月、两个月没吃火锅，是非常的难受。", "Going a month or two without hot pot was really tough.", "Hơn một tháng, gần hai tháng không được ăn lẩu, khó chịu lắm."),
+      say(63.85, 66.1, "一个多月、两个月没吃火锅，是非常的难受。", "Going a month or two without hot pot was really tough.", "Hơn một tháng, hai tháng không được ăn lẩu, khó chịu lắm."),
       say(66.1, 68.25, "今天终于可以尝到火锅的感觉。", "Today I finally get to enjoy hot pot again.", "Hôm nay cuối cùng cũng được ăn lẩu lại rồi."),
       say(68.25, 69.43, "哎呀，太棒了！", "Oh, it’s fantastic!", "Ôi, tuyệt quá!"),
       say(69.53, 73.29, "嗯，作为一个重庆人呢，嗯，以前哈，", "Well, as someone from Chongqing, I used to…", "Ừm, là người Trùng Khánh thì… hồi trước ấy mà,"),

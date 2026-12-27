@@ -17,7 +17,7 @@ test("保留原六层地图与两场闯关的预习，课后亮起六楼第五�
   await expect(page.locator(".window.boss.lit")).toHaveCount(6);
   const boss = topics.at(-1)!;
   await original.first().locator(".window.boss").click();
-  await expect(page.locator(".proof-status")).toContainText("还没校对");
+  await expect(page.locator(".proof-status")).toHaveCount(0);
   await expect(page.locator(".topic")).toContainText(boss.title.vi);
   await expect(page.locator(".topic")).toContainText(boss.scene.en);
   await expect(page.locator(".topic")).toContainText("出貨時間");
@@ -145,4 +145,24 @@ test("六十扇窗都在夜景里，最后一课点亮顶楼右边一扇，和�
   expect(Math.abs(last.height - neighbor.height)).toBeLessThan(1);
   expect(last.x).toBeGreaterThan(neighbor.right);
   expect((last.y - street.y) / street.height).toBeCloseTo((35 + 9 * 6 / 12) / 238, 2);
+});
+
+test("已完成 AI 校对的话题收到新待改反馈时重新显示提醒和待改链接", async ({ page }) => {
+  const topic = TOPICS[0]!;
+  const sample = {
+    ...demoState(),
+    role: "coach",
+    issues: [{
+      id: "demo-issue-1",
+      topicId: topic.id,
+      lineKey: "phrase:0",
+      part: "vi",
+      markedBy: "learner",
+      markedAt: "2026-12-27T10:00:00Z",
+    }],
+  };
+  await page.route("**/api/state", (r) => r.fulfill({ json: sample }));
+  await page.goto("/topics/" + topic.id);
+  await expect(page.locator(".proof-status")).toContainText("还没校对");
+  await expect(page.locator(".proof-status a[href='/corrections']")).toContainText("待改 1 处");
 });
