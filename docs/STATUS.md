@@ -13,6 +13,7 @@
 - 加练不设次数限制，没有评分请求。沿用已有库里的原到期日，补评后原来那天也能找到。非常早的评分没有原到期日就不推算。无数据库迁移，不改现有学习记录、复习间隔或星星。最后一张下面点“接着练”就能换到下一天。见[练法](METHOD.md#按日期补练)。
 - 本地 `npm run check` 通过 385 项应用与接口测试和 44 项脚本测试，首屏脚本 gzip 124.68 KB。Chromium 和 WebKit 各通过 51 项相关测试。增加“接着练”后，两者及 Firefox 各重跑 4 项日期测试通过。
 - 用虚构记录对照 89 天的 44 堂课和 852 次卡片归档，两种身份都能逐日找到。核对包括深色、大字、长原话和同日两课的 169 个布局状态，修复窄屏旧句溢出、读屏标签和开发模式重复读取板书。见[本周](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/ee47b1d822babf3f01739db0e63a2152e037a789ece8cdf03e0d64d426082d44/5.20/week.png)、[选日期](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/ee47b1d822babf3f01739db0e63a2152e037a789ece8cdf03e0d64d426082d44/5.20/calendar.png)、[接着练](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/ee47b1d822babf3f01739db0e63a2152e037a789ece8cdf03e0d64d426082d44/5.20/next.png)、[错句和黑板](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/ee47b1d822babf3f01739db0e63a2152e037a789ece8cdf03e0d64d426082d44/5.20/board.png)。
+- [首轮检查](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/52063409458)发现小屏三语课堂的保存状态换行过多，挤到下方换题按钮。在 320 × 670 的 WebKit 用宽字体复现，让保存状态单独占一行。保留原完整可见断言，增加宽字距和放大按钮断言。Chromium 与 WebKit 各重跑 16 项相关检查通过。见[三语小屏](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/d603b24bc9e711f2ef550d57e1259751efb431058ad2f4c71681d79a8e394d9f/5.20/compact.png)。
 
 ## 听真人说
 
