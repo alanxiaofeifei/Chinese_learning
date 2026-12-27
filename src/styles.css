@@ -202,7 +202,8 @@ textarea {
   position: absolute;
   opacity: 0;
 }
-.chip span,
+.chip > .ui-label { flex-direction: column; justify-content: center; text-align: center; }
+.chip > span,
 .chip-button {
   display: inline-flex;
   align-items: center;
@@ -402,6 +403,9 @@ h1 .zh-ruby rt {
   font-size: 0.925rem;
 }
 .floor-jump strong { color: var(--ink); }
+@media (width > 40rem) {
+  .floor-jump a:last-child:nth-child(5n+1) { grid-column: 1 / -1; }
+}
 .floor-jump a:hover { border-color: var(--action); }
 .floor:focus-visible { outline-color: var(--dusk-ink); outline-offset: -4px; }
 .floor {
@@ -1226,6 +1230,7 @@ thead th {
     margin-inline: -0.75rem;
   }
   .floor-jump { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .floor-jump a:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .floor-jump a { flex-direction: row; gap: 0.38rem; min-height: 44px; }
   .map-guide .gloss, .map-intro .gloss { display: block; }
   :is(.map-guide, .map-intro) .gloss > span { margin-left: 0; margin-right: 0.5em; }

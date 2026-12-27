@@ -17,9 +17,16 @@ interface Upgrade {
   why: Omit<Line, "zh">;
 }
 
+/** 课堂上由真人说的备选句。sound 写常见听感，保留字典读音与实际说法的区别。 */
+export interface Contrast {
+  cue: Line & { sound: string };
+  clue: Line;
+  reply: Line;
+}
+
 export interface Topic {
   id: string;
-  floor: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+  floor: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
   kind: "life" | "work";
   /** 每层最后一个：角色扮演闯关任务。 */
   boss?: true;
@@ -29,6 +36,7 @@ export interface Topic {
   scene: Line;
   /** 选聊的文化背景或有日期的新闻材料。原文只在点链接时打开。 */
   background?: Line;
+  contrast?: [Contrast, Contrast];
   source?: { name: Line; url: string };
   /** 教练开场问的问题，从容易到难。 */
   openers: Line[];

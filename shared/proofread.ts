@@ -11,7 +11,7 @@ export const issueParts = {
 export const PRIVATE_NOTE = "@note";
 
 export type Part = keyof typeof issueParts;
-export type Source = Pick<Phrase, "zh"> & Partial<Phrase>;
+export type Source = Pick<Phrase, "zh"> & Partial<Phrase> & { sound?: string };
 
 export interface ContentIssue {
   id: string;
@@ -25,6 +25,11 @@ export interface ContentIssue {
 /** 与页面和校对清单共用。只接受确实存在的行、语言和拼音。 */
 export function sourceLine(topic: Topic, key: string): Source | undefined {
   if (key === "title" || key === "scene" || key === "background" || key === "homework") return topic[key];
+  const pair = /^(hear|clue|reply)-([01])$/.exec(key);
+  if (pair) {
+    const part = topic.contrast?.[Number(pair[2])];
+    return pair[1] === "hear" ? part?.cue : pair[1] === "clue" ? part?.clue : part?.reply;
+  }
   const match = /^(opener|follow|phrase|from|to)-(0|[1-9]\d*)$/.exec(key);
   if (!match) return undefined;
   const i = Number(match[2]);

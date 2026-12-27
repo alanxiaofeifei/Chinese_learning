@@ -95,7 +95,7 @@ export function MarkLine({ topicId, lineKey, line }: { topicId: string; lineKey:
         <dialog ref={dialog} className="flag-dialog" aria-labelledby={title} onCancel={(event) => { event.preventDefault(); closeDialog(); }}>
           <div>
             <h2 id={title}>哪里不对？<Gloss line={{ en: "What needs checking?", vi: "Phần nào cần sửa?" }} /></h2>
-            <p><Zh>{line.zh}</Zh></p>
+            {line.sound ? <p><span lang="zh-CN">{line.zh}</span> <span lang="zh-Latn">{line.sound}</span></p> : <p><Zh>{line.zh}</Zh></p>}
             {line.en && <p lang="en">{line.en}</p>}
             {line.vi && <p lang="vi">{line.vi}</p>}
             {line.tw && <p lang="zh-TW">{line.tw}</p>}

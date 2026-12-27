@@ -22,11 +22,20 @@
 - 可以请学员用英语连读、弱读或自己日常说的越南语举例，再问“哪一小段变短了，意思还在吗”。普通话有自己的声调和音组规律。不要根据母语或国籍预判某个人一定会读错什么。
 - 听不懂还可能因为不熟悉词义、语速、口音、背景噪声、网络断续或信息不足。工期、件数、肯定和否定都不能凭猜测填上。最实用的考题是对方说完，你能不能复述一句、问清一个关键点。
 
+## 和学员熟悉的语言对照
+
+教练可以先问“你接电话时，哪个词说得特别快”。英语里，试着自然说 *I can hear you* 和 *Yes, I can*，听两次 *can* 的时长和重音。越南语里，让学员先按平常习惯说一句，再把需要确认的词强调一遍。说快时，有的音会变短。只凭耳朵听起来短，不能断定少了一个音。
+
+接着回到[视频会](https://chinese.alanzhu.dev/topics/broken-call)。“听得见”和“听不见”的中间音都可能很短，意思却相反。通话有噪声时，问“您那边有声音吗”，或在聊天框发一句请对方确认。特别强调否定时，“不”也可以读重。
+
 ## 依据
 
 教材和论文用于核实规律，站内的练习、接话情境和译文另写。没有搬运教材录音。浏览器自带的语音合成可能会把连读切得很整齐，也可能误读多音字。这组练习全部使用录到的声音，不把合成语音用于听辨或评分。
 
 - Sheree Willis、Yan Li，[《听一听》第 22 课](https://opentext.ku.edu/tingyiting/chapter/lesson22/)直接对照了“你好”的本调与实际读法。[第 23 课](https://opentext.ku.edu/tingyiting/chapter/lesson23/)讲“一、不”，[第 18 课](https://opentext.ku.edu/tingyiting/chapter/lesson18/)讲儿化，[第 21 课](https://opentext.ku.edu/tingyiting/chapter/lesson21/)讲双音节里的轻声。
+- Chinese Grammar Wiki 的[可能补语](https://resources.allsetlearning.com/chinese/grammar/Potential_complement)、[正反问句](https://resources.allsetlearning.com/chinese/grammar/Affirmative-negative_question)和[相邻数词表示约数](https://resources.allsetlearning.com/chinese/grammar/Approximating_with_sequential_numbers)，分别对应通话、点单与订花。
+- British Council，[Connected speech – part 1](https://www.teachingenglish.org.uk/professional-development/teachers/knowing-subject/articles/connected-speech) 解释英语弱读如何受重音影响。
+- Marc Brunelle、Daryl Chow、Nguyễn Thụy Nhã Uyên（2015），[越南语音节时长、词频和词类](https://www.internationalphoneticassociation.org/icphs-proceedings/ICPhS2015/Papers/ICPHS0341.pdf)。两次电视采访和四场对话共 64,639 个音节。研究发现虚词平均短于实词，语段边界前可以拉长。样本来自越南南部，不能据此规定其他地区的读法。
 - Jianfen Cao（2012），[三声中的突出和分组](https://www.isca-archive.org/speechprosody_2012/cao12_speechprosody.pdf)。较长的音组涉及韵律结构。
 - Jingyi Sun 等（2025），[自发言语中轻声的声调环境和结构](https://www.isca-archive.org/interspeech_2025/sun25e_interspeech.html)。轻声并没有一个放之四海皆准的固定调高。
 - Wei-Bin Liang、Chung-Hsien Wu、Yu-Kai Kang（2008），[自然会话中的音节压缩和时长](https://www.isca-archive.org/iscslp_2008/liang08b_iscslp.pdf)。这项语音识别研究提供了缩合的实证例子，语料范围有限，不据此规定学习者的朗读方式。

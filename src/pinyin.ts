@@ -60,6 +60,35 @@ customPinyin({
   周五一定: "zhōu wǔ yí dìng",
   收到通知了: "shōu dào tōng zhī le",
 
+  // 听清再确认。可能补语里的“不”按口语轻读，否定单独重读时仍可读全声。
+  冲你招手: "chòng nǐ zhāo shǒu",
+  想不起: "xiǎng bu qǐ",
+  聊过: "liáo guo",
+  碰过面: "pèng guo miàn",
+  听听: "tīng ting",
+  试试: "shì shi",
+  只占: "zhǐ zhàn",
+  只匆匆: "zhǐ cōng cōng",
+  只适合: "zhǐ shì hé",
+  只发十箱: "zhǐ fā shí xiāng",
+  冰量: "bīng liàng",
+  勺子: "sháo zi",
+  差不多: "chà bu duō",
+  差不离: "chà bu lí",
+  数一下: "shǔ yí xià",
+  系红丝带: "jì hóng sī dài",
+  听不见: "tīng bu jiàn",
+  听不清: "tīng bu qīng",
+  听不懂: "tīng bu dǒng",
+  听不到: "tīng bu dào",
+  看不清: "kàn bu qīng",
+  打不开: "dǎ bu kāi",
+  没收到: "méi shōu dào",
+  重发: "chóng fā",
+  声音调大: "shēng yīn tiáo dà",
+  刚数过: "gāng shǔ guo",
+  没量过: "méi liáng guo",
+
   // 口语卡中的谐音、多音字和轻声。
   连轴转: "lián zhóu zhuàn",
   百闻不如一见: "bǎi wén bù rú yí jiàn",
@@ -217,6 +246,8 @@ const BEFORE_DEI = "我你您他她它们就也还都总定必";
 const DEI_PHRASES = ["得加班", "得货比三家", "得吃多少", "得接着做", "得去接人", "得学学", "得保留", "得来两次", "得再确认"];
 
 function readDe(text: string, i: number): string {
+  // “看得到”的“得”和“得到消息”的“得”用法不同。
+  if (i > 0 && "看听收".includes(text[i - 1]!) && text[i + 1] === "到") return "de";
   const inWord = DE2_WORDS.some((w) => {
     const start = i - w.indexOf("得");
     return start >= 0 && text.startsWith(w, start);

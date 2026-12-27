@@ -28,6 +28,11 @@ describe("新手指引", () => {
         }
       }
     }
+    for (const role of roles) {
+      for (const query of ["听教练说", "Listen to your coach", "Nghe người hướng dẫn"]) {
+        expect(lookup(role, query)).not.toHaveLength(0);
+      }
+    }
     expect(lookup("coach", "下载记录")).not.toHaveLength(0);
     expect(lookup("learner", "下载记录")).toHaveLength(0);
     expect(lookup("learner", "hoi AI")).toEqual(lookup("learner", "Hỏi AI"));

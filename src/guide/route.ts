@@ -154,7 +154,7 @@ export function tour(role: Audience, entry: string, landing: boolean, protectInp
         "Review, talk, correct and wrap up. Choose a step as you go. After class, revisit your stars and feedback.",
         "Ôn tập, trò chuyện, sửa câu và kết thúc. Bấm vào bước đang học. Sau buổi học, xem lại sao và nhận xét."));
     add(".board-bar, .lesson-cue, .live-head, .recap h2, main .empty", t("课堂黑板", "The blackboard", "Bảng trong lớp"),
-      t("教练写下临时想到的句子，学员自动看到。点「放大」看大字。下课后，在「复习」按日期找板书。",
+      t("教练写下临时想到的句子，学员自动看到。点「放大黑板」看大字。下课后，在「复习」按日期找板书。",
         "The coach can jot down a sentence and the learner sees it. Enlarge it for sharing. Find saved boards under Review by date.",
         "Người hướng dẫn viết câu lên bảng, học viên sẽ thấy ngay. Có thể phóng to. Sau giờ học, tìm bảng theo ngày ở mục Ôn tập."));
   }

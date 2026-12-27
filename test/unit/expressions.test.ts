@@ -8,7 +8,11 @@ describe("地道说法", () => {
 
   it("每课两张，六类都有可选内容，词目不会互相覆盖", () => {
     expect(Object.keys(EXPRESSIONS)).toEqual(TOPICS.map((t) => t.id));
-    expect(new Set(cards.map((c) => c.term)).size).toBe(100);
+    const old = TOPICS.filter((t) => t.floor <= 10).flatMap((t) => EXPRESSIONS[t.id]!);
+    expect(new Set(old.map((c) => c.term)).size).toBe(100);
+    expect(old.filter((c) => c.kind === "成语")).toHaveLength(22);
+    expect(new Set(cards.map((c) => c.term)).size).toBe(110);
+    expect(cards.filter((c) => c.kind === "成语")).toHaveLength(24);
     expect(Object.keys(kinds)).toEqual(["习语", "成语", "俗语", "歇后语", "流行表达", "网络用语"]);
     for (const kind of Object.keys(kinds)) expect(cards.filter((c) => c.kind === kind).length).toBeGreaterThanOrEqual(10);
     for (const { id } of TOPICS) expect(EXPRESSIONS[id]).toHaveLength(2);
