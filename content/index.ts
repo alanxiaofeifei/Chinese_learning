@@ -10,6 +10,7 @@ import { floor8 } from "./topics/floor8.ts";
 import { floor9 } from "./topics/floor9.ts";
 import { floor10 } from "./topics/floor10.ts";
 import { floor11 } from "./topics/floor11.ts";
+import { floor12 } from "./topics/floor12.ts";
 
 export const FLOORS: { floor: Topic["floor"]; name: Line }[] = [
   { floor: 1, name: { zh: "下班进门", en: "Coming home", vi: "Về đến nhà" } },
@@ -23,8 +24,9 @@ export const FLOORS: { floor: Topic["floor"]; name: Line }[] = [
   { floor: 9, name: { zh: "科技数码", en: "Everyday tech", vi: "Công nghệ đời thường" } },
   { floor: 10, name: { zh: "新闻与世界", en: "World in the news", vi: "Thế giới qua tin tức" } },
   { floor: 11, name: { zh: "听清再确认", en: "Listen and confirm", vi: "Nghe kỹ rồi xác nhận" } },
+  { floor: 12, name: { zh: "聊中国菜", en: "Chinese food", vi: "Chuyện món Hoa" } },
 ];
 
-export const TOPICS: Topic[] = [...floor1, ...floor2, ...floor3, ...floor4, ...floor5, ...floor6, ...floor7, ...floor8, ...floor9, ...floor10, ...floor11];
+export const TOPICS: Topic[] = [...floor1, ...floor2, ...floor3, ...floor4, ...floor5, ...floor6, ...floor7, ...floor8, ...floor9, ...floor10, ...floor11, ...floor12];
 
 export const topicById = new Map(TOPICS.map((t) => [t.id, t]));

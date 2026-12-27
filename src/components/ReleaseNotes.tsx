@@ -8,7 +8,8 @@ export function ReleaseNotes() {
       <h3>今晚可以直接用</h3>
       <p>头一次带课，可以先在<Link to="/#coach-practice"><Ui inline zh="今晚页试带 1 分钟" en="1-min practice" vi="Dạy thử 1 phút" /></Link>。试带不会开课。正式上课接通视频，共享屏幕，再点“开聊”。</p>
       <p>想换个聊法时，打开<Link to="/topics/how-was-today#picture-talk"><Ui inline zh="橘猫图" en="Cat picture" vi="Tranh mèo" /></Link>再点数字，或者选一段<Link to="/topics#short-films"><Ui inline zh="默片" en="Clips" vi="Phim câm" /></Link>轮流接话。关掉窗口就能接着聊。</p>
-      <p>课前先读<Link to="/#prep"><Ui inline zh="今晚的备课卡" en="Lesson plan" vi="Soạn bài" /></Link>，挑一两句常错的说法。十一层楼共 55 个话题，生活 33 个，工作 22 个。</p>
+      <p>课前先读<Link to="/#prep"><Ui inline zh="今晚的备课卡" en="Lesson plan" vi="Soạn bài" /></Link>，挑一两句常错的说法。十二层楼共 60 个话题，生活 36 个，工作 24 个。</p>
+      <p>跟着<Link to="/shadow/hotpot"><Ui inline zh="重庆食客" en="Chongqing diners" vi="Thực khách Trùng Khánh" /></Link>练一句，去<Link to="/topics#floor-12"><Ui inline zh="十二楼" en="Floor 12" vi="Tầng 12" /></Link>聊口味、面点和家乡菜。打开<Link to="/topics/eight-cuisines#cuisine-menu"><Ui inline zh="八大菜系图菜单" en="Eight cuisines" vi="Tám trường phái ẩm thực" /></Link>猜菜名，试着问一句，再听对方怎么接。</p>
       <p>到<Link to="/topics#floor-11"><Ui inline zh="十一楼" en="Floor 11" vi="Tầng 11" /></Link>练听力。先听一小段真人原声，再展开「听教练说，选一句」。教练任选一句，学员先接话，再对照。最后演一通电话，确认周五是发货还是到货。</p>
       <p>想猜一句歇后语，去<Link to="/topics#natural-expressions"><Ui inline zh="地道说法" en="Expressions" vi="Cách nói tự nhiên" /></Link>按类别挑。开聊时也可以练本课两张卡。先猜，再看例句。黑板上单独写下想练的词，学员回看时就能换个听众再说一遍。</p>
       <p>开聊时勾上自然用到的目标句。遇到以前记过的错句，点“又犯了”。纠错后还有时间，可以把同一件事讲三遍，每次短一点。</p>

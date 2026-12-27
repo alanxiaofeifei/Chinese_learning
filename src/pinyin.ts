@@ -3,6 +3,34 @@ import { customPinyin, pinyin } from "pinyin-pro";
 
 /** 词库认错的词在这里纠正。改完跑 npm test，例句在 test/unit/pinyin.test.ts。 */
 customPinyin({
+  // 菜名、多音字和口语轻声。夹馍、切菜、油炸的读法跟着做法走。
+  白切鸡: "bái qiē jī",
+  鳜鱼: "guì yú",
+  炸得酥脆: "zhá de sū cuì",
+  切好花纹: "qiē hǎo huā wén",
+  铺在鱼头: "pū zài yú tóu",
+  长出一层: "zhǎng chū yì céng",
+  撒着葱花: "sǎ zhe cōng huā",
+  坛子: "tán zi",
+  卷着葱花: "juǎn zhe cōng huā",
+  牛肉卷: "niú ròu juǎn",
+  点心: "diǎn xin",
+  筋道: "jīn dao",
+  辣子: "là zi",
+  肚子: "dù zi",
+  垫垫: "diàn dian",
+  肉夹馍: "ròu jiā mó",
+  夹的是: "jiā de shì",
+  给您夹: "gěi nín jiā",
+  地道: "dì dao",
+  地道战: "dì dào zhàn",
+  一种菜系: "yì zhǒng cài xì",
+  肉末了吗: "ròu mò le ma",
+  辣着了: "là zháo le",
+  分不出: "fēn bu chū",
+  别饿着: "bié è zháo",
+  待会儿: "dāi huì r",
+
   // 跟读时能看见的提示要与厨房示范、采访中的词义相符。
   教大家: "jiāo dà jiā",
   切成: "qiē chéng",
@@ -250,7 +278,7 @@ customPinyin({
 const DE2_WORDS = ["难得", "值得", "获得", "取得", "得到", "得出", "得知", "得分", "得意", "得罪", "心得", "所得", "不得不", "不得了", "笑不得"];
 /** “得”前面是这些字，或者在句首，读 děi（必须）。 */
 const BEFORE_DEI = "我你您他她它们就也还都总定必";
-const DEI_PHRASES = ["得加班", "得货比三家", "得吃多少", "得接着做", "得去接人", "得学学", "得保留", "得来两次", "得再确认"];
+const DEI_PHRASES = ["得走", "得进站", "得多久", "得加班", "得货比三家", "得吃多少", "得接着做", "得去接人", "得学学", "得保留", "得来两次", "得再确认"];
 
 function readDe(text: string, i: number): string {
   // “看得到”的“得”和“得到消息”的“得”用法不同。

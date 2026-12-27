@@ -1,3 +1,4 @@
+import { CuisineButton, FoodVoices } from "../components/CuisineButton.tsx";
 import { ShadowLink } from "../components/ShadowLink.tsx";
 import { ListeningButton } from "../components/ListeningButton.tsx";
 import { Ui } from "../components/Ui.tsx";
@@ -70,7 +71,9 @@ export function TopicPage() {
         <ScenePicture topic={topic} />
       </div>
       <CheckTopic topic={topic} />
+      {topic.id === "eight-cuisines" && <CuisineButton />}
       <TopicBackground key={topic.id} topic={topic} />
+      {topic.floor === 12 && <FoodVoices topicId={topic.id} />}
       <div className="lesson-extras">
         <ListeningButton key={topic.id} topicId={topic.id} />
         {snap && <ShadowLink lesson={topic.id} />}

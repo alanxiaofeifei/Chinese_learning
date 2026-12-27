@@ -25,7 +25,8 @@ export interface Deck {
 }
 
 const art: Record<string, string> = {
-  hotpot: "boss-client-dinner", tofu: "what-to-eat", shot: "three-hosts", team: "pin-trade", shop: "live-shop", cinema: "shadow-play",
+  hotpot: "hotpot-client", tofu: "eight-cuisines", cuisine: "tea-house", roujiamo: "boss-xian-snacks",
+  shot: "three-hosts", team: "pin-trade", shop: "live-shop", cinema: "shadow-play",
 };
 
 export const cover = (p: Passage) => art[p.id] ?? "conversation";

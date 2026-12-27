@@ -26,7 +26,7 @@ export interface Contrast {
 
 export interface Topic {
   id: string;
-  floor: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
+  floor: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
   kind: "life" | "work";
   /** 每层最后一个：角色扮演闯关任务。 */
   boss?: true;
@@ -60,5 +60,4 @@ export type TopicPreview = Pick<Topic, "id" | "title" | "floor" | "kind" | "boss
   scene: Line;
   /** 每个字只传读音，标题本身已有汉字。字母、空格和符号用 null 占位。 */
   titlePinyin: (string | null)[];
-  phrases: string[];
 };

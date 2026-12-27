@@ -59,8 +59,8 @@ test("登录页、导航和预习随语言开关变化，保留已输入的口�
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   expect(await page.evaluate(() => localStorage.getItem("display"))).toBeNull();
   await topic.click();
-  await expect(page.locator(".floor:not(#floor-11) .window")).toHaveCount(50);
-  await expect(page.locator(".window")).toHaveCount(55);
+  await expect(page.locator(".floor:nth-last-child(-n+10) .window")).toHaveCount(50);
+  await expect(page.locator(".window")).toHaveCount(60);
   await languages(topic, "Topics", "Chủ đề");
   await vietnamese(page).click();
   await expect(topic).toHaveAccessibleName("话题 Topics");
@@ -92,8 +92,8 @@ test("学员从首页直达学习和复习，越南语可以单独保留，不�
   await languages(page.locator('nav a[href="/"]'), "Tonight", "Tối nay");
   await languages(page.locator('nav a[href="/growth"]'), "Progress", "Tiến bộ");
   await learn.click();
-  await expect(page.locator(".floor:not(#floor-11) .window")).toHaveCount(50);
-  await expect(page.locator(".window")).toHaveCount(55);
+  await expect(page.locator(".floor:nth-last-child(-n+10) .window")).toHaveCount(50);
+  await expect(page.locator(".window")).toHaveCount(60);
   await expect(page.locator(".floor-jump a").last().locator("[lang=vi]")).toBeVisible();
   await fits(page);
   await page.locator('nav a[href="/"]').click();

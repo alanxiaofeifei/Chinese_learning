@@ -3,7 +3,7 @@ import { lineParts, sourceLine } from "../../shared/proofread.ts";
 import { FLOORS, TOPICS } from "../../content/index.ts";
 
 describe("话题内容", () => {
-  it("保留前六层和文化四层，十一层合计五十五个话题，每层三节生活、两节工作", () => {
+  it("保留前六层和文化四层，十二层合计六十个话题，每层三节生活、两节工作", () => {
     const original = TOPICS.filter((t) => t.floor <= 6);
     expect(FLOORS.slice(0, 6).map((f) => f.floor)).toEqual([1, 2, 3, 4, 5, 6]);
     expect(original).toHaveLength(30);
@@ -14,15 +14,19 @@ describe("话题内容", () => {
     expect(throughTen).toHaveLength(50);
     expect(throughTen.filter((t) => t.kind === "life")).toHaveLength(30);
     expect(throughTen.filter((t) => t.kind === "work")).toHaveLength(20);
-    expect(FLOORS.map((f) => f.floor)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
-    expect(TOPICS).toHaveLength(55);
-    expect(TOPICS.filter((t) => t.kind === "life")).toHaveLength(33);
-    expect(TOPICS.filter((t) => t.kind === "work")).toHaveLength(22);
+    const throughEleven = TOPICS.filter((t) => t.floor <= 11);
+    expect(throughEleven).toHaveLength(55);
+    expect(throughEleven.filter((t) => t.kind === "life")).toHaveLength(33);
+    expect(throughEleven.filter((t) => t.kind === "work")).toHaveLength(22);
+    expect(FLOORS.map((f) => f.floor)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    expect(TOPICS).toHaveLength(60);
+    expect(TOPICS.filter((t) => t.kind === "life")).toHaveLength(36);
+    expect(TOPICS.filter((t) => t.kind === "work")).toHaveLength(24);
     for (const { floor, name } of FLOORS) {
       expect(TOPICS.filter((t) => t.floor === floor)).toHaveLength(5);
       expect(name.zh && name.en && name.vi).toBeTruthy();
     }
-    for (const n of [5, 6, 7, 8, 9, 10, 11]) {
+    for (const n of [5, 6, 7, 8, 9, 10, 11, 12]) {
       expect(TOPICS.filter((t) => t.floor === n).map((t) => t.kind)).toEqual(["life", "life", "life", "work", "work"]);
     }
   });
@@ -32,8 +36,11 @@ describe("话题内容", () => {
     const culture = more.filter((t) => t.floor <= 10);
     expect(culture).toHaveLength(20);
     expect(new Set(culture.flatMap((t) => t.phrases.map((p) => p.zh))).size).toBe(120);
-    expect(more).toHaveLength(25);
-    expect(new Set(more.flatMap((t) => t.phrases.map((p) => p.zh))).size).toBe(150);
+    const throughEleven = more.filter((t) => t.floor <= 11);
+    expect(throughEleven).toHaveLength(25);
+    expect(new Set(throughEleven.flatMap((t) => t.phrases.map((p) => p.zh))).size).toBe(150);
+    expect(more).toHaveLength(30);
+    expect(new Set(more.flatMap((t) => t.phrases.map((p) => p.zh))).size).toBe(180);
     for (const t of more) {
       expect(t.phrases).toHaveLength(6);
       expect(t.background?.zh && t.background.en && t.background.vi).toBeTruthy();

@@ -1,3 +1,4 @@
+import { CuisineButton } from "../components/CuisineButton.tsx";
 import { ListeningButton } from "../components/ListeningButton.tsx";
 import { Ui, useText } from "../components/Ui.tsx";
 import { ExpressionButton } from "../components/ExpressionButton.tsx";
@@ -227,6 +228,7 @@ function Talk({ topic, coach, index, setIndex, phrases, next }: {
           </div>
           <ScenePicture topic={topic} />
         </div>
+        {topic.id === "eight-cuisines" && <CuisineButton />}
         <TopicBackground topic={topic} />
         <div className="lesson-extras">
           <ListeningButton key={topic.id} topicId={topic.id} />

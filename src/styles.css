@@ -387,7 +387,7 @@ h1 .zh-ruby rt {
 .map-guide p { margin-top: var(--gap-s); }
 .floor-jump {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--gap-s);
 }
 .floor-jump a {
@@ -404,7 +404,7 @@ h1 .zh-ruby rt {
 }
 .floor-jump strong { color: var(--ink); }
 @media (width > 40rem) {
-  .floor-jump a:last-child:nth-child(5n+1) { grid-column: 1 / -1; }
+  .floor-jump a:last-child:nth-child(4n+1) { grid-column: 1 / -1; }
 }
 .floor-jump a:hover { border-color: var(--action); }
 .floor:focus-visible { outline-color: var(--dusk-ink); outline-offset: -4px; }

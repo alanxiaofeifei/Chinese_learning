@@ -182,8 +182,9 @@ html:has(.guide-modal[open]) { overflow: hidden; }
   border-top: 1px solid var(--line);
   font-size: 0.89rem;
 }
-.guide-paths strong { color: var(--soft); margin-right: 0.15rem; }
+.guide-paths strong { color: var(--soft); flex-basis: 100%; }
 .guide-paths :is(a, button) {
+  flex: 1 1 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;

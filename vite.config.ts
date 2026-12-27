@@ -13,10 +13,9 @@ import { latestChange } from "./content/changelog.ts";
 import { defineConfig } from "vite";
 
 const cards = Object.values(EXPRESSIONS).flat();
-const previews: TopicPreview[] = TOPICS.map(({ id, title, floor, kind, boss, unreviewed, scene, phrases }) => ({
+const previews: TopicPreview[] = TOPICS.map(({ id, title, floor, kind, boss, unreviewed, scene }) => ({
   // 标题固定，构建时按同一套规则注音。首页不必为几个字下载整本词典。
   id, title, titlePinyin: annotate(title.zh).map((s) => s.reading), floor, kind, boss, unreviewed, scene,
-  phrases: phrases.map(({ zh }) => zh),
 }));
 
 export default defineConfig({
@@ -26,6 +25,8 @@ export default defineConfig({
     "import.meta.env.APP_VERSION": JSON.stringify(process.env.GITHUB_SHA ?? "local"),
     "import.meta.env.LATEST_CHANGE": JSON.stringify(latestChange),
     "import.meta.env.TOPIC_PREVIEWS": JSON.stringify(previews),
+    // 备课才需要上次未用的目标句。登录页和学员首页不用下载所有楼层的完整句子。
+    "import.meta.env.PREP_PHRASES": JSON.stringify(Object.fromEntries(TOPICS.map(({ id, phrases }) => [id, phrases.map(({ zh }) => zh)]))),
     // 按需加载的例句卡只带可用的读音和同话题备选句，不加载整本词典和全套教案。
     "import.meta.env.MONTHLY_PROMPT_READINGS": JSON.stringify(annotate(monthlyPrompt.zh)),
     "import.meta.env.SHADOW_READINGS": JSON.stringify(buildReadings(passages.flatMap((p) => p.lines.map((l) => l.zh)), annotate)),

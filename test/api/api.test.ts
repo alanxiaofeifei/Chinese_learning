@@ -387,6 +387,24 @@ describe("话题校对", () => {
     expect(snap.reviewCount).toBe(before.reviewCount);
   });
 
+  it("八大菜系图菜单能独立标记和复查，不接受错课、错行或不存在的译文", async () => {
+    const before = await state(coach);
+    const path = "/topics/eight-cuisines/issues";
+    for (const [lineKey, part] of [["ask-8", "zh"], ["dish-01", "en"], ["answer-1", "tw"], ["id-3", "vi"]]) {
+      expect((await call("POST", path, { lineKey, part }, learner)).status).toBe(400);
+    }
+    const issue = { lineKey: "dish-3", part: "pinyin" };
+    expect((await call("POST", "/topics/steamed-buns/issues", issue, learner)).status).toBe(400);
+    expect((await call("POST", path, issue, learner)).status).toBe(200);
+    expect((await call("POST", path, { lineKey: "answer-7", part: "vi" }, coach)).status).toBe(200);
+    const after = await state(coach);
+    expect(after.issues).toHaveLength(2);
+    expect(after.issues).toContainEqual(expect.objectContaining({ ...issue, topicId: "eight-cuisines", markedBy: "learner" }));
+    expect(after.sessions).toEqual(before.sessions);
+    expect(after.mistakes).toEqual(before.mistakes);
+    expect(after.reviewCount).toBe(before.reviewCount);
+  });
+
   it("两人都能标记口语卡，词目只标汉字和读音，练习不进入课堂成绩", async () => {
     const path = "/topics/pin-trade/issues";
     const before = await state(learner);
