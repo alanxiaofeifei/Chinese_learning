@@ -25,19 +25,19 @@ export const contrasts = {
     {
       cue: { ...l("女儿那杯带走。", "My daughter’s drink is to go.", "Ly của con gái tôi thì mang đi nhé."), sound: "nǚ’ér nà bēi dài zǒu" },
       clue: l("听“女儿”里的两拍。说到“带走”时，你要换哪种杯子？", "Listen for two beats in 女儿. When you hear 带走, which cup do you need?", "Nghe hai nhịp trong 女儿. Nghe đến 带走 thì cần đổi sang loại ly nào?"),
-      reply: l("好的，我给您盖好盖子。", "Of course. I’ll put the lid on securely.", "Vâng, tôi đậy nắp kỹ cho chị nhé."),
+      reply: l("好的，我给您盖好盖子。", "Of course. I’ll put the lid on securely.", "Vâng, tôi đậy nắp kỹ cho anh chị nhé."),
     },
   ],
   "flower-count": [
     {
       cue: { ...l("七八枝。", "Seven or eight stems.", "Bảy tám cành."), sound: "qī bā zhī" },
       clue: l("连着报相邻的两个数，买花时通常是在估数量。还要问清最后选几枝。", "Two neighboring numbers together usually give an estimate here. Ask for the final count.", "Trong tình huống mua hoa, hai số liền nhau thường chỉ số lượng ước chừng. Hỏi lại số chốt."),
-      reply: l("那我给您包八枝，行吗？", "Shall I wrap eight for you?", "Vậy tôi gói tám cành cho anh nhé?"),
+      reply: l("那我给您包八枝，行吗？", "Shall I wrap eight for you?", "Vậy tôi gói tám cành cho anh chị nhé?"),
     },
     {
       cue: { ...l("七十八枝。", "Seventy-eight stems.", "Bảy mươi tám cành."), sound: "qī shí bā zhī" },
       clue: l("两个数字之间多了一拍“十”。数量相差很大，一定要再确认单位。", "There’s an extra syllable, 十. That’s a big difference, so check the unit too.", "Giữa hai số có thêm một nhịp 十. Chênh lệch rất lớn nên cần xác nhận cả đơn vị."),
-      reply: l("一共七十八枝，您想分几束？", "Seventy-eight stems in total. How many bouquets would you like?", "Tổng cộng bảy mươi tám cành, anh muốn chia thành mấy bó ạ?"),
+      reply: l("一共七十八枝，您想分几束？", "Seventy-eight stems in total. How many bouquets would you like?", "Tổng cộng bảy mươi tám cành, anh chị muốn chia thành mấy bó ạ?"),
     },
   ],
   "broken-call": [

@@ -1,6 +1,7 @@
 import { Ui, useText } from "./Ui.tsx";
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router";
+import { isAiProofread } from "../../content/aiProofread.ts";
 import type { Topic } from "../../content/types.ts";
 import { issueParts, lineParts, PRIVATE_NOTE, sourceLine, type Part, type Source } from "../../shared/proofread.ts";
 import type { Mistake, Snapshot } from "../../shared/types.ts";
@@ -9,7 +10,10 @@ import { useData } from "../data.tsx";
 import { Gloss, Zh } from "./Zh.tsx";
 
 export function needsCheck(topic: Pick<Topic, "id" | "unreviewed">, snap?: Snapshot | null) {
-  return !!topic.unreviewed && !snap?.checkedTopics?.includes(topic.id);
+  if (snap?.checkedTopics?.includes(topic.id)) return false;
+  if (snap?.issues?.some((r) => r.topicId === topic.id)) return true;
+  if (isAiProofread(topic.id)) return false;
+  return !!topic.unreviewed;
 }
 
 function CheckLabel() {

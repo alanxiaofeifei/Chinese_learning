@@ -82,7 +82,7 @@ export const floor11: Topic[] = [
     followUps: ["换成你家那边的说法，店员会怎么问？", "只回答“对”，对方能知道你选哪一个吗？", "两杯都做好了，怎么问哪一杯是你的？"],
     phrases: [
       l("刚才机器太响，我没听清。", "The machine was loud. I missed that.", "Lúc nãy máy kêu to quá, mình nghe không rõ."),
-      l("您刚才是问我要不要冰吗？", "Were you asking if I wanted ice?", "Anh vừa hỏi tôi có lấy đá không ạ?"),
+      l("您刚才是问我要不要冰吗？", "Were you asking if I wanted ice?", "Anh chị vừa hỏi tôi có lấy đá không ạ?"),
       l("咖啡我在这儿喝。", "I’ll have the coffee here.", "Mình uống cà phê ở đây."),
       l("另一杯麻烦您帮我打包。", "Could I get the other one to go?", "Cho mình mang ly còn lại đi nhé."),
       l("冰茶少放点儿冰就行。", "Just a little ice in the tea, please.", "Trà thì cho mình ít đá thôi nhé."),

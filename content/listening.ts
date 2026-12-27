@@ -202,7 +202,7 @@ export const lessons: ListeningLesson[] = [
   },
   {
     id: "sale", unit: "rhythm", title: t("她为什么又来了", "Why come back?", "Sao cô ấy lại đến?"),
-    question: t("是哪一天让她决定再来一趟？", "Which day brought her back?", "Điều gì khiến cô ấy quay lại hôm nay?"),
+    question: t("是哪一天让她决定再来一趟？", "Which day brought her back?", "Ngày nào khiến cô ấy quyết định quay lại?"),
     options: [t("特价最后一天", "Last day of the sale", "Ngày cuối giảm giá"), t("开业第一天", "Opening day", "Ngày khai trương")], answer: 0,
     transcript: t("今天说是那个特价嘛，最后一天，所以又来的。", "I heard it was, you know, the last day of the sale, so I came back.", "Nghe nói hôm nay là cái đợt giảm giá ấy mà, ngày cuối rồi nên tôi lại đến."),
     focus: "那个…特价嘛", sound: "nàge / nèige · tèjià ma",
@@ -230,7 +230,7 @@ export const lessons: ListeningLesson[] = [
     id: "pause", unit: "rhythm", title: t("话说到一半", "An unfinished thought", "Câu nói bỏ lửng"),
     question: t("她说到「还有点」以后呢？", "What happens after 还有点?", "Sau 还有点, cô ấy nói tiếp thế nào?"),
     options: [t("马上报出件数", "She gives a quantity", "Cô ấy nói ngay số lượng"), t("停一下，换个说法", "She pauses and restarts", "Cô ấy ngừng rồi diễn đạt lại")], answer: 1,
-    transcript: t("现在要撤了，我们还有点……十几年都有感情了。", "We’re moving out now, and we feel a little… After all those years, you get attached.", "Giờ sắp phải dọn đi, chúng tôi cũng hơi… Mười mấy năm rồi, cũng gắn bó lắm."),
+    transcript: t("现在要撤了，我们还有点……十几年都有感情了。", "We’re moving out now, and we feel a little… After over ten years, you get attached.", "Giờ sắp phải dọn đi, chúng tôi cũng hơi… Mười mấy năm rồi, cũng gắn bó lắm."),
     focus: "还有点……十几年", sound: "hái yǒudiǎn … shí jǐ nián",
     tip: t("有时听不见下一个词，是因为对方把前半句留在了那里。别急着补成「不满意」。给她一点时间，听下一组话，再顺着她的感受接。",
       "Sometimes the missing word was never said. Don’t fill in ‘unhappy’ for her. Leave room for the next group of words, then respond to the feeling.",

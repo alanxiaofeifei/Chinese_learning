@@ -802,7 +802,7 @@ export const EXPRESSIONS: Record<string, readonly [Expression, Expression]> = {
       cue: l("大雨里外卖还没到，朋友正准备催单。怎么请他从送餐的人那边想一想？", "A friend wants to chase a late delivery in heavy rain. Invite them to consider the courier's situation.", "Mưa to, đồ ăn chưa tới, bạn định giục đơn. Bạn nhắc người ấy thử nghĩ từ phía người giao hàng thế nào?"),
       spoken: l("咱们换位思考一下，雨这么大，骑车也不安全啊。", "Let's put ourselves in their shoes. It's risky riding in rain like this.", "Mình thử đặt mình vào vị trí của họ xem, mưa thế này đi xe cũng nguy hiểm."),
       usage: l("从对方的位置想问题。用“咱们”一起商量，语气更柔和。", "Consider the other person's perspective. Saying “let's” softens the suggestion.", "Đặt mình vào vị trí của người khác. Rủ cùng suy nghĩ sẽ nhẹ nhàng hơn."),
-      retell: l("雨太大了，您找个安全的地方先歇会儿，我这边不急。", "The rain's heavy. Please stop somewhere safe. I'm in no hurry.", "Mưa to quá, anh cứ tìm chỗ an toàn nghỉ trước nhé, tôi không vội."),
+      retell: l("雨太大了，您找个安全的地方先歇会儿，我这边不急。", "The rain's heavy. Please stop somewhere safe. I'm in no hurry.", "Mưa to quá, anh chị cứ tìm chỗ an toàn nghỉ trước nhé, tôi không vội."),
     },
     {
       kind: "俗语", term: "远水解不了近渴", listener: "同事",

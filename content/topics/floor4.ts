@@ -47,7 +47,7 @@ export const floor4: Topic[] = [
         },
       },
     ],
-    homework: l("给中国同事录一条拜年语音，至少两句吉祥话。", "Record a New Year greeting for a Chinese colleague with at least two lucky phrases.", "Ghi một lời chúc Tết cho đồng nghiệp Trung Quốc, ít nhất hai câu may mắn."),
+    homework: l("给中国同事录一条拜年语音，至少两句吉祥话。", "Record a New Year greeting for a Chinese colleague with at least two lucky phrases.", "Ghi một lời chúc Tết cho đồng nghiệp Trung Quốc, ít nhất hai câu chúc tốt lành."),
   },
   {
     unreviewed: true,
@@ -205,7 +205,7 @@ export const floor4: Topic[] = [
     followUps: ["我不能吃辣，怎么办？", "你不喝酒，怎么推？", "你们越南人喝咖啡，是不是都很甜？"],
     phrases: [
       l("您有什么忌口的吗？", "Is there anything you don't eat?", "Anh/chị có kiêng món gì không?"),
-      l("这是我们这儿的特色，您一定得尝尝。", "This is our local speciality, you have to try it.", "Đây là đặc sản chỗ chúng tôi, anh/chị nhất định phải thử."),
+      l("这是我们这儿的特色，您一定得尝尝。", "This is our local specialty, you have to try it.", "Đây là đặc sản chỗ chúng tôi, anh/chị nhất định phải thử."),
       l("我酒量不行，以茶代酒，敬您一杯。", "I can't drink much, so let me toast you with tea.", "Tửu lượng tôi kém, xin lấy trà thay rượu kính anh/chị."),
       l("别客气，就当在自己家。", "Make yourself at home.", "Đừng khách sáo, cứ tự nhiên như ở nhà."),
       l("您大老远过来，哪能让您买单！", "You came all this way, I can't let you pay!", "Anh/chị đi xa đến đây, sao để anh/chị trả tiền được!"),
@@ -228,6 +228,6 @@ export const floor4: Topic[] = [
         },
       },
     ],
-    homework: l("录 30 秒：给中国客户介绍一道你最喜欢的越南菜。", "Record 30 seconds: introduce your favourite Vietnamese dish to a Chinese client.", "Ghi âm 30 giây: giới thiệu món Việt bạn thích nhất cho khách Trung Quốc."),
+    homework: l("录 30 秒：给中国客户介绍一道你最喜欢的越南菜。", "Record 30 seconds: introduce your favorite Vietnamese dish to a Chinese client.", "Ghi âm 30 giây: giới thiệu món Việt bạn thích nhất cho khách Trung Quốc."),
   },
 ];

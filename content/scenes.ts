@@ -107,17 +107,17 @@ export const SCENES: Readonly<Record<string, Picture>> = {
       {
         x: 20, y: 61,
         question: { zh: "客户刚到，还有点儿喘。你先怎么招呼？", en: "Your visitor just arrived and looks out of breath. How do you greet them?", vi: "Khách vừa tới, trông hơi hụt hơi. Bạn chào đón thế nào?" },
-        example: { zh: "一路辛苦了，先喝口水再进去吧。", en: "You've had a long journey. Have some water before we go in.", vi: "Anh đi đường vất vả rồi, mời anh uống chút nước rồi mình vào nhé." },
+        example: { zh: "一路辛苦了，先喝口水再进去吧。", en: "You've had a long journey. Have some water before we go in.", vi: "Anh/chị đi đường vất vả rồi, mời anh/chị uống chút nước rồi mình vào nhé." },
       },
       {
         x: 79, y: 75,
         question: { zh: "你手里拿着什么？怎么客气地请客户换上？", en: "What are you holding? How do you politely ask the visitor to put it on?", vi: "Bạn đang cầm gì? Bạn lịch sự mời khách thay đồ thế nào?" },
-        example: { zh: "麻烦您换一下防静电服和鞋套。", en: "Could you please put on an anti-static suit and shoe covers?", vi: "Phiền anh thay bộ đồ chống tĩnh điện và mang bao giày ạ." },
+        example: { zh: "麻烦您换一下防静电服和鞋套。", en: "Could you please put on an anti-static suit and shoe covers?", vi: "Phiền anh/chị thay bộ đồ chống tĩnh điện và mang bao giày ạ." },
       },
       {
         x: 44, y: 43,
         question: { zh: "客户指着玻璃门后面问「先看哪儿？」你来带路。", en: "The visitor points through the glass and asks where to start. Lead the way.", vi: "Khách chỉ qua cửa kính và hỏi xem chỗ nào trước. Mời bạn dẫn đường." },
-        example: { zh: "这边请。我带您从头走一遍，先看看来料怎么检查。", en: "This way, please. I'll take you through it from the start, beginning with incoming inspection.", vi: "Mời anh đi lối này. Tôi sẽ dẫn anh xem từ đầu, trước tiên là khâu kiểm tra nguyên liệu đầu vào." },
+        example: { zh: "这边请。我带您从头走一遍，先看看来料怎么检查。", en: "This way, please. I'll take you through it from the start, beginning with incoming inspection.", vi: "Mời anh/chị đi lối này. Tôi sẽ dẫn anh/chị xem từ đầu, trước tiên là khâu kiểm tra nguyên liệu đầu vào." },
       },
     ],
   },
@@ -207,7 +207,7 @@ export const SCENES: Readonly<Record<string, Picture>> = {
       {
         x: 24, y: 83,
         question: { zh: "客户指着裂纹问「这怎么回事？」你先怎么接？", en: "The customer points to the crack and asks what happened. How do you respond first?", vi: "Khách chỉ vết nứt và hỏi chuyện gì đã xảy ra. Bạn mở lời thế nào?" },
-        example: { zh: "您说的是这道裂纹吧？给您添麻烦了，我马上核实。", en: "You mean this crack here? I'm sorry for the trouble. I'll check right away.", vi: "Anh đang nói đến vết nứt này phải không ạ? Xin lỗi vì đã gây phiền cho anh, tôi sẽ kiểm tra ngay." },
+        example: { zh: "您说的是这道裂纹吧？给您添麻烦了，我马上核实。", en: "You mean this crack here? I'm sorry for the trouble. I'll check right away.", vi: "Anh/chị đang nói đến vết nứt này phải không ạ? Xin lỗi vì đã gây phiền cho anh/chị, tôi sẽ kiểm tra ngay." },
       },
       {
         x: 89, y: 85,
@@ -217,7 +217,7 @@ export const SCENES: Readonly<Record<string, Picture>> = {
       {
         x: 53, y: 64,
         question: { zh: "把答应客户的下一步记下来，再当面复述一遍。", en: "Note the next step you've promised, then say it back to the customer.", vi: "Ghi lại bước tiếp theo bạn đã hứa rồi nhắc lại với khách." },
-        example: { zh: "我先查这盘，今天下班之前给您一个初步答复。", en: "I'll check this tray first and get back to you with an initial update before the end of the day.", vi: "Tôi sẽ kiểm tra khay này trước và phản hồi sơ bộ cho anh trước khi tan làm hôm nay." },
+        example: { zh: "我先查这盘，今天下班之前给您一个初步答复。", en: "I'll check this tray first and get back to you with an initial update before the end of the day.", vi: "Tôi sẽ kiểm tra khay này trước và phản hồi sơ bộ cho anh/chị trước khi tan làm hôm nay." },
       },
     ],
   },
@@ -307,12 +307,12 @@ export const SCENES: Readonly<Record<string, Picture>> = {
       {
         x: 52, y: 63,
         question: { zh: "客户问「怎么知道检查过了？」你指给他看。", en: "The visitor asks how you know the checks were done. Show them.", vi: "Khách hỏi làm sao biết đã kiểm tra rồi. Bạn chỉ cho khách xem nhé." },
-        example: { zh: "您看，这一栏是检查项目，旁边是对应的记录。", en: "Here are the inspection items, with the corresponding records next to them.", vi: "Anh xem, cột này là các mục kiểm tra, bên cạnh là ghi chép tương ứng." },
+        example: { zh: "您看，这一栏是检查项目，旁边是对应的记录。", en: "Here are the inspection items, with the corresponding records next to them.", vi: "Anh/chị xem, cột này là các mục kiểm tra, bên cạnh là ghi chép tương ứng." },
       },
       {
         x: 21, y: 60,
         question: { zh: "客户想看上次的记录，你一时找不到。怎么接？", en: "The visitor wants the previous record and you can't find it right away. What do you say?", vi: "Khách muốn xem hồ sơ lần trước nhưng bạn chưa tìm thấy ngay. Bạn trả lời sao?" },
-        example: { zh: "这本里我还没找到，您稍等，我请负责的同事帮忙查一下。", en: "I haven't found it in this folder yet. Give me a moment to ask the colleague responsible.", vi: "Tôi chưa tìm thấy trong tập này. Anh chờ một chút để tôi nhờ đồng nghiệp phụ trách kiểm tra nhé." },
+        example: { zh: "这本里我还没找到，您稍等，我请负责的同事帮忙查一下。", en: "I haven't found it in this folder yet. Give me a moment to ask the colleague responsible.", vi: "Tôi chưa tìm thấy trong tập này. Anh/chị chờ một chút để tôi nhờ đồng nghiệp phụ trách kiểm tra nhé." },
       },
       {
         x: 85, y: 73,
@@ -351,7 +351,7 @@ export const SCENES: Readonly<Record<string, Picture>> = {
       },
       {
         x: 49, y: 69,
-        question: { zh: "这顿咖啡朋友已经付了，你怎么说？", en: "Your friend already paid for the coffee. How do you respond?", vi: "Bạn của bạn đã trả tiền cà phê rồi. Bạn nói gì?" },
+        question: { zh: "这杯咖啡朋友已经付了，你怎么说？", en: "Your friend already paid for the coffee. How do you respond?", vi: "Bạn của bạn đã trả tiền cà phê rồi. Bạn nói gì?" },
         example: { zh: "你也太客气了吧！说好我请的。", en: "You're too kind! I said it was my treat.", vi: "Bạn khách sáo quá! Đã bảo để tôi mời mà." },
       },
       {

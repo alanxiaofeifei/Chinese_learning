@@ -20,8 +20,8 @@ test("手机学员标记越南语，教练标拼音、复制清单、处理并�
   });
   await login(phone, "learner");
   await phone.goto(path);
-  await expect(phone.locator(".proof-status")).toContainText("还没校对");
-  await expect(phone.locator(".proof-status button")).toHaveCount(0);
+  // 第 1 课已完成 AI 校对，初始不显示默认“还没校对”标记。
+  await expect(phone.locator(".proof-status")).toHaveCount(0);
   await expect(phone.locator(".topic .flag-line")).toHaveCount(
     3 + topic.openers.length + topic.phrases.length + topic.upgrades.length * 2,
   );
@@ -37,9 +37,13 @@ test("手机学员标记越南语，教练标拼音、复制清单、处理并�
   }
   await phone.getByRole("dialog").getByRole("button", { name: /越南语/ }).click();
   await expect(phone.locator(".flag-line.marked")).toHaveCount(1);
+  // 收到新待改反馈后重新提醒，但学员不能代替教练确认或查看待改清单。
+  await expect(phone.locator(".proof-status")).toContainText("还没校对");
+  await expect(phone.locator(".proof-status button")).toHaveCount(0);
   await expect(phone.locator("a[href='/corrections']")).toHaveCount(0);
   await login(page, "coach");
   await page.goto(path);
+  await expect(page.locator(".proof-status")).toContainText("待改 1 处");
   await page.locator(".lines").first().locator(".flag-line").first().click();
   await page.getByRole("dialog").getByRole("button", { name: /拼音/ }).click();
   await expect(page.locator(".proof-status")).toContainText("待改 2 处");
@@ -62,7 +66,6 @@ test("手机学员标记越南语，教练标拼音、复制清单、处理并�
   await list.getByRole("button", { name: "已改好" }).click();
   await expect(list).toContainText("没有待改项");
   await page.goto(path);
-  await page.getByRole("button", { name: /确认校对完成/ }).click();
   await expect(page.locator(".proof-status")).toHaveCount(0);
   await phone.reload();
   await expect(phone.locator(".site-footer")).toBeVisible();

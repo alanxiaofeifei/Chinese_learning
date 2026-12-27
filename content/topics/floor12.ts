@@ -34,7 +34,7 @@ export const floor12: Topic[] = [
       l("老板，这笼包子什么馅儿的？", "Excuse me, what’s in this batch of buns?", "Cho em hỏi, bánh bao trong xửng này nhân gì vậy ạ?"),
       l("还有刚出锅的吗？", "Do you have any fresh out of the steamer?", "Còn bánh vừa hấp xong không ạ?"),
       l("来个肉包，再来个豆沙包。", "One meat bun and one red bean bun, please.", "Cho em một bánh nhân thịt với một bánh nhân đậu đỏ."),
-      l("麻烦分开装，甜的那袋打个结。", "Could you bag them separately and tie a knot in the bag with the sweet one?", "Phiền chị cho vào hai túi riêng, túi bánh ngọt thì thắt nút giúp em nhé."),
+      l("麻烦分开装，甜的那袋打个结。", "Could you bag them separately and tie a knot in the bag with the sweet one?", "Phiền anh chị cho vào hai túi riêng, túi bánh ngọt thì thắt nút giúp em nhé."),
       l("这个卷着葱花的叫花卷。", "The twist with scallions is called a huajuan.", "Cái cuộn có hành lá này gọi là huajuan."),
       l("我常买的那种，里头还有鹌鹑蛋呢。", "The kind I usually get even has a quail egg inside.", "Loại mình hay mua còn có cả trứng cút bên trong đấy."),
     ],

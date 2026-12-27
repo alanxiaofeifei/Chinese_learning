@@ -71,7 +71,7 @@ export const floor10: Topic[] = [
     followUps: ["你见过小区门口的外卖架吗？", "准时送到和路上安全冲突了怎么办？", "除了顾客和骑手，还有谁能做点什么？"],
     phrases: [
       l("我倒不是非吃这顿不可。", "It's not like I absolutely need this meal.", "Mình đâu nhất thiết phải ăn bữa này."),
-      l("您先避避雨，我不着急。", "Find some shelter first. I'm in no hurry.", "Anh cứ trú mưa trước đi ạ, tôi không vội."),
+      l("您先避避雨，我不着急。", "Find some shelter first. I'm in no hurry.", "Anh chị cứ trú mưa trước đi ạ, tôi không vội."),
       l("路上注意安全，别赶。", "Take care on the road. No need to rush.", "Đi đường cẩn thận, đừng vội nhé."),
       l("放在门口就行，我自己下去拿。", "Leave it by the entrance. I'll come down for it.", "Cứ để ở cửa, tôi tự xuống lấy."),
       l("将心比心，换我也会为难。", "Putting myself in their shoes, I'd be torn too.", "Đặt mình vào hoàn cảnh của họ, mình cũng khó xử."),
