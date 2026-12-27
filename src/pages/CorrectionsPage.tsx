@@ -13,6 +13,7 @@ import { annotate } from "../pinyin.ts";
 const places: Record<string, string> = {
   title: "标题", scene: "场景", background: "背景", homework: "睡前作业", opener: "开场问题", follow: "追问",
   term: "口语卡说法", cue: "口语卡情境", spoken: "口语卡例句", usage: "口语卡用法", retell: "换个听众",
+  hear: "听辨原话", clue: "听辨提示", reply: "接话示例",
   phrase: "目标句", from: "原话", to: "地道说法",
 };
 
@@ -29,7 +30,7 @@ function describe(issue: ContentIssue, snap: Snapshot) {
   const place = (places[key!] ?? key) + (index ? " " + (Number(index) + 1) : "");
   const label = (topic?.title.zh ?? issue.topicId) + " · " + place + " · " + issueParts[issue.part].zh;
   const detail = line && (issue.part === "pinyin"
-    ? annotate(line.zh).map((s) => s.reading ?? s.char).join(" ")
+    ? line.sound ?? annotate(line.zh).map((s) => s.reading ?? s.char).join(" ")
     : issue.part !== "zh" && line[issue.part]);
   const example = [line?.zh, detail].filter(Boolean).join("\n");
   return { label, example, note: undefined, text: [label, issue.topicId, example].join("\n") };

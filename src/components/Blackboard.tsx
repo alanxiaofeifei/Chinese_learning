@@ -19,6 +19,7 @@ export function Blackboard({ text, editor, trial, live = false }: {
   const title = name("课堂黑板", "Blackboard", "Bảng lớp");
   const expandLabel = name("放大黑板", "Expand blackboard", "Phóng to bảng");
   const [large, setLarge] = useState(false);
+  const write = trial ?? editor?.edit;
   const field = useRef<HTMLTextAreaElement>(null);
   const reading = useRef<HTMLDivElement>(null);
 
@@ -56,8 +57,14 @@ export function Blackboard({ text, editor, trial, live = false }: {
         {editor || trial ? (
           <textarea data-initial-focus={expanded || undefined} ref={expanded ? field : undefined} aria-label={title} readOnly={editor?.closing}
             placeholder={name("在这里写生词、例句或改法…", "Words or examples", "Từ hoặc câu mẫu")} spellCheck={false} rows={expanded ? 7 : Math.min(text.split("\n").length, 4)}
-            maxLength={BOARD_LIMIT} value={text} onChange={(event) => trial ? trial(event.target.value) : editor?.edit(event.target.value)}
-            onCompositionStart={() => editor?.compose(true)} onCompositionEnd={() => editor?.compose(false)}
+            maxLength={BOARD_LIMIT} value={text} onChange={(event) => write?.(event.currentTarget.value)}
+            onCompositionStart={() => editor?.compose(true)}
+            onCompositionEnd={(event) => {
+              // Firefox 可能先结束组词，再发最后一次 input。先接住整段文字，避免重绘时还原旧值。
+              const value = event.currentTarget.value;
+              if (value !== text) write?.(value);
+              editor?.compose(false);
+            }}
             onBlur={() => { if (editor && !editor.failed) void editor.flush(); }} />
         ) : (
           <div className="board-reading" role="textbox" aria-multiline="true" aria-readonly="true" aria-label={title} tabIndex={0}

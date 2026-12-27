@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { TOPICS } from "../../content/index.ts";
 import { badges, starsFor } from "../../shared/rewards.ts";
 import { addDays } from "../../shared/date.ts";
+import { reviewDays } from "../../shared/reviewDays.ts";
 import type { Snapshot } from "../../shared/types.ts";
 
 const ORIGIN = "https://example.com";
@@ -356,6 +357,35 @@ describe("错句和复习", () => {
 });
 
 describe("话题校对", () => {
+  it("听辨三处都能报错。课堂结束后当天可以加练新句和看板书，明天仍能正常复习", async () => {
+    const topicId = "broken-call";
+    const path = "/topics/" + topicId + "/issues";
+    const correction = { lineKey: "hear-1", part: "pinyin" };
+    expect((await call("POST", "/topics/how-was-today/issues", correction, learner)).status).toBe(400);
+    expect((await call("POST", path, { ...correction, lineKey: "hear-2" }, learner)).status).toBe(400);
+    expect((await call("POST", path, correction, learner)).status).toBe(200);
+    expect((await call("POST", path, { lineKey: "clue-0", part: "vi" }, coach)).status).toBe(200);
+    expect((await call("POST", path, { lineKey: "reply-1", part: "en" }, learner)).status).toBe(200);
+    const before = await state(coach);
+    expect(before.issues).toHaveLength(3);
+    expect(before.issues).toContainEqual(expect.objectContaining({ ...correction, topicId, markedBy: "learner" }));
+    expect(before.sessions).toHaveLength(0);
+    const { id } = await (await call("POST", "/sessions", { topicId }, coach)).json<{ id: string }>();
+    const base = "/sessions/" + id;
+    expect((await call("PUT", base + "/board", { text: "断断续续", revision: 0 }, coach)).status).toBe(200);
+    const phrase = "我这边看得到画面，听不到声音。";
+    expect((await call("POST", base + "/finish", { takeaways: [phrase] }, coach)).status).toBe(200);
+    const snap = await state(learner);
+    const day = reviewDays(snap).days.get(snap.sessions[0]!.heldOn)!;
+    expect(day.lessons).toMatchObject([{ id, topicId, hasBoard: true }]);
+    expect([...day.cards.values()]).toMatchObject([{
+      reason: "phrase", note: { better: phrase, dueOn: addDays(snap.takeaways![0]!.createdOn, 1), box: 0 },
+    }]);
+    expect(await (await call("GET", base + "/board", undefined, learner)).json()).toMatchObject({ text: "断断续续" });
+    expect(snap.mistakes).toEqual(before.mistakes);
+    expect(snap.reviewCount).toBe(before.reviewCount);
+  });
+
   it("两人都能标记口语卡，词目只标汉字和读音，练习不进入课堂成绩", async () => {
     const path = "/topics/pin-trade/issues";
     const before = await state(learner);

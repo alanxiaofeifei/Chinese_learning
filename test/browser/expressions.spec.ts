@@ -22,7 +22,8 @@ test("最近更新直达口语卡，手机先猜歇后语，关掉重开仍能�
   const term = box.getByRole("combobox", { name: /挑一句/ });
   const stage = box.locator(".expression-stage");
   const reveal = box.locator(".expression-actions .primary");
-  await expect(box.getByRole("status")).toHaveText("1 / 100");
+  await expect(term.locator("option:enabled")).toHaveCount(110);
+  await expect(box.getByRole("status")).toHaveText("1 / 110");
   await expect(kind.locator("option")).toHaveCount(7);
   await kind.selectOption("歇后语");
   await expect(term.locator("option")).toHaveCount(12);
@@ -58,7 +59,8 @@ test("最近更新直达口语卡，手机先猜歇后语，关掉重开仍能�
   await expect(box.locator("[lang=vi]")).toHaveCount(0);
   await kind.selectOption("成语");
   await expect(stage.locator(".expression-usage")).toHaveCount(0);
-  await expect(box.getByRole("status")).toHaveText("1 / 22");
+  await expect(term.locator("option:enabled")).toHaveCount(24);
+  await expect(box.getByRole("status")).toHaveText("1 / 24");
   expect(await box.locator(".expression-scroll").evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   expect(warnings.filter((s) => /descendant|nest|unique.*key/i.test(s))).toEqual([]);
 });

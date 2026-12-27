@@ -1,4 +1,5 @@
 import type { Phrase, Topic } from "../../content/types.ts";
+import { ContrastPractice } from "./ContrastPractice.tsx";
 import { FlagLine } from "./FlagLine.tsx";
 import { Gloss, Zh } from "./Zh.tsx";
 
@@ -21,12 +22,15 @@ export function TopicBackground({ topic }: { topic: Topic }) {
   const { background, source } = topic;
   if (!background) return null;
   const news = topic.floor === 10;
-  const label = news
-    ? { zh: "聊新闻，换成今天的事", en: "Try today's news", vi: "Thử kể một tin hôm nay" }
-    : { zh: "聊点文化背景", en: "Cultural context", vi: "Chuyện văn hóa" };
+  const label = topic.contrast
+    ? { zh: "听教练说，选一句", en: "Listen to your coach and pick a line", vi: "Nghe người hướng dẫn rồi chọn câu" }
+    : news
+      ? { zh: "聊新闻，换成今天的事", en: "Try today's news", vi: "Thử kể một tin hôm nay" }
+      : { zh: "聊点文化背景", en: "Cultural context", vi: "Chuyện văn hóa" };
   return (
     <details className="topic-background">
       <summary>{label.zh}<Gloss line={label} /></summary>
+      {topic.contrast && <ContrastPractice topic={topic} pair={topic.contrast} />}
       <div className="background-story">
         <p><Zh>{background.zh}</Zh><Gloss line={background} /></p>
         <FlagLine topic={topic} lineKey="background" />

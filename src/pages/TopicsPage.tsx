@@ -28,8 +28,8 @@ export function TopicsPage() {
       </p>
       <nav className="floor-jump" aria-label={text("按楼层找话题", "Floors", "Chọn tầng")}>
         {FLOORS.map(({ floor, name }) => (
-          <a key={floor} href={"#floor-" + floor} aria-label={text(floor + " 楼 · " + name.zh, "Floor " + floor + " · " + name.en, "Tầng " + floor + " · " + name.vi)}>
-            <strong>{floor} 楼</strong><Ui {...name} />
+          <a key={floor} href={"#floor-" + floor}>
+            <strong>{floor} 楼</strong> <Ui {...name} />
           </a>
         ))}
       </nav>

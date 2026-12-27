@@ -59,7 +59,8 @@ test("登录页、导航和预习随语言开关变化，保留已输入的口�
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   expect(await page.evaluate(() => localStorage.getItem("display"))).toBeNull();
   await topic.click();
-  await expect(page.locator(".window")).toHaveCount(50);
+  await expect(page.locator(".floor:not(#floor-11) .window")).toHaveCount(50);
+  await expect(page.locator(".window")).toHaveCount(55);
   await languages(topic, "Topics", "Chủ đề");
   await vietnamese(page).click();
   await expect(topic).toHaveAccessibleName("话题 Topics");
@@ -91,7 +92,8 @@ test("学员从首页直达学习和复习，越南语可以单独保留，不�
   await languages(page.locator('nav a[href="/"]'), "Tonight", "Tối nay");
   await languages(page.locator('nav a[href="/growth"]'), "Progress", "Tiến bộ");
   await learn.click();
-  await expect(page.locator(".window")).toHaveCount(50);
+  await expect(page.locator(".floor:not(#floor-11) .window")).toHaveCount(50);
+  await expect(page.locator(".window")).toHaveCount(55);
   await expect(page.locator(".floor-jump a").last().locator("[lang=vi]")).toBeVisible();
   await fits(page);
   await page.locator('nav a[href="/"]').click();
@@ -106,6 +108,31 @@ test("学员从首页直达学习和复习，越南语可以单独保留，不�
   await expect(page.locator(".ratings [lang=en], .site-header nav [lang=en]")).toHaveCount(0);
   await expect(page.locator(".site-footer button")).toHaveAccessibleName("退出登录 Đăng xuất");
   await fits(page);
+  expect(writes).toEqual([]);
+});
+
+test("选中纠错分类时，中英越三行共用一块选中底色", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 670 });
+  const writes = await state(page, "coach");
+  await page.goto("/mistakes");
+  const kinds = page.locator(".quick-note .chip");
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const kind of [kinds.nth(1), kinds.first()]) {
+      await kind.locator("[lang=vi]").click();
+      await expect(kind.getByRole("radio")).toBeChecked();
+      const label = kind.locator(".ui-label");
+      const background = await label.evaluate((el) => getComputedStyle(el).backgroundColor);
+      expect(background).not.toBe("rgba(0, 0, 0, 0)");
+      const lines = label.locator("[lang]");
+      await expect(lines).toHaveCount(3);
+      for (const line of await lines.all()) {
+        await expect(line).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+        await expect(line).not.toHaveCSS("color", background);
+      }
+      await fits(page);
+    }
+  }
   expect(writes).toEqual([]);
 });
 

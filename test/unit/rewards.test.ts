@@ -68,7 +68,8 @@ describe("闯关", () => {
     const earned = badges(snap, old);
     const now = badges(snap, TOPICS);
     expect(badges(snap, TOPICS.filter((t) => t.floor <= 6))).toHaveLength(16);
-    expect(now).toHaveLength(20);
+    expect(badges(snap, TOPICS.filter((t) => t.floor <= 10))).toHaveLength(20);
+    expect(now).toHaveLength(21);
     expect(now).toEqual(expect.arrayContaining(earned));
     expect(recommendTopic(TOPICS, sessions)?.id).toBe("give-and-take-compliments");
     for (const floor of [5, 6]) {
@@ -90,14 +91,28 @@ describe("闯关", () => {
     expect(badges(snap, TOPICS)).toEqual(expect.arrayContaining(badges(snap, old)));
     expect([...bestStars(sessions).values()]).toEqual(Array(30).fill(3));
     expect(recommendTopic(TOPICS, sessions)?.id).toBe("moon-festival");
-    for (const floor of [7, 8, 9, 10]) {
+    for (const floor of [7, 8, 9, 10, 11]) {
       const done = TOPICS.filter((t) => t.floor === floor && !t.boss).slice(0, 3)
         .map((t) => session(t.id, "2026-12-25"));
       expect(bossUnlocked(floor, TOPICS, bestStars([...sessions, ...done.slice(0, 2)]))).toBe(false);
-      for (const n of [7, 8, 9, 10]) {
+      for (const n of [7, 8, 9, 10, 11]) {
         expect(bossUnlocked(n, TOPICS, bestStars([...sessions, ...done]))).toBe(n === floor);
       }
     }
+  });
+
+  it("前五十课全部通关时保留旧星星、徽章和解锁状态，优先推荐十一楼的第一节", () => {
+    const old = TOPICS.filter((t) => t.floor <= 10);
+    const sessions = old.map((t) => session(t.id, "2026-12-24", {
+      reviewsCleared: true, phrasesUsed: t.phrases.slice(0, 3).map((p) => p.zh),
+    }));
+    const best = bestStars(sessions);
+    const snap = { sessions, mistakes: [], reviewCount: 0 };
+    expect([...best.values()]).toEqual(Array(50).fill(3));
+    expect(badges(snap, TOPICS)).toEqual(expect.arrayContaining(badges(snap, old)));
+    for (const t of old.filter((t) => t.boss)) expect(bossUnlocked(t.floor, TOPICS, best)).toBe(true);
+    expect(bossUnlocked(11, TOPICS, best)).toBe(false);
+    expect(recommendTopic(TOPICS, sessions)?.id).toBe("lobby-greeting");
   });
 
   it("全聊过以后推荐星最少的", () => {

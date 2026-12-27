@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { demoState } from "../demo-state.mjs";
 import type { Board } from "../../shared/types.ts";
 
@@ -56,17 +56,33 @@ test("共享标签页内放大输入，等待回执时的修改不丢。按 Esc 
   expect(await page.evaluate(() => localStorage.getItem("board:coach:demo"))).toBeNull();
 });
 
+// 直接模拟输入法写入 DOM，再逐个派发真实顺序的事件。Firefox 的 fill 会自己开始并结束组词。
+async function imeValue(field: Locator, text: string) {
+  await field.evaluate((el, value) => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(el, value);
+  }, text);
+}
+
 test("手机输入法组词时不发送，断网重载保留草稿，恢复后才允许收工", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 690 });
   await page.emulateMedia({ colorScheme: "dark" });
   const { field, log, lesson, server } = await classroom(page);
   server.online = false;
+  async function composing(text: string) {
+    await field.dispatchEvent("compositionupdate", { data: text });
+    await imeValue(field, text);
+    await field.dispatchEvent("input", { inputType: "insertCompositionText", data: text, isComposing: true });
+    await expect(field).toHaveValue(text);
+  }
+  await field.focus();
   await field.dispatchEvent("compositionstart");
-  await field.fill("jin");
+  await composing("jin");
+  await expect(page.locator(".board-bar")).toContainText("待保存");
   await page.waitForTimeout(850);
   expect(log).toHaveLength(0);
-  await field.fill("今天很忙。");
-  await field.dispatchEvent("compositionend");
+  await composing("今天很忙。");
+  expect(log).toHaveLength(0);
+  await field.dispatchEvent("compositionend", { data: "今天很忙。" });
   await expect(page.locator(".board-warning")).toBeVisible();
   await page.locator('[data-step="finish"]').click();
   await expect(page.locator(".finish .primary")).toBeDisabled();
@@ -80,6 +96,35 @@ test("手机输入法组词时不发送，断网重载保留草稿，恢复后�
   await expect(page.locator(".board-bar")).toContainText("已保存");
   expect(lesson.board).toEqual({ text: "今天很忙。", revision: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("输入法先结束组词再发 input，普通和放大的黑板都保存最后选定的整句", async ({ page }) => {
+  const { field, log, lesson } = await classroom(page);
+  async function commit(box: Locator, text: string, data: string) {
+    await box.focus();
+    await box.dispatchEvent("compositionstart");
+    await imeValue(box, text);
+    await box.dispatchEvent("compositionend", { data });
+    await expect(box).toHaveValue(text);
+    await box.dispatchEvent("input", { inputType: "insertCompositionText", data });
+    await expect(box).toHaveValue(text);
+  }
+
+  const first = "您想问的是哪一天？\n周五能发。";
+  await commit(field, first, first);
+  await expect.poll(() => lesson.board).toEqual({ revision: 1, text: first });
+  await field.dispatchEvent("compositionstart");
+  await field.dispatchEvent("compositionend", { data: "" });
+  await page.getByRole("button", { name: "放大黑板" }).click();
+  const large = page.getByRole("dialog").getByRole("textbox");
+  await expect(large).toHaveValue(first);
+  const second = first.replace("能发", "能到");
+  await commit(large, second, "到");
+  await page.keyboard.press("Escape");
+  await expect(field).toHaveValue(second);
+  await expect.poll(() => lesson.board).toEqual({ revision: 2, text: second });
+  expect(log).toEqual([{ revision: 0, text: first }, { revision: 1, text: second }]);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("board:coach:demo"))).toBeNull();
 });
 
 test("发现另一页先保存时保留两份文字，教练核对前不会覆盖", async ({ page }) => {

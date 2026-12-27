@@ -1,3 +1,4 @@
+import { listeningExpressions } from "./listeningExpressions.ts";
 import type { Line } from "./types.ts";
 
 const l = (zh: string, en: string, vi: string): Line => ({ zh, en, vi });
@@ -858,6 +859,7 @@ export const EXPRESSIONS: Record<string, readonly [Expression, Expression]> = {
       retell: l("报道统计的是乘车人次，同一名乘客往返一次会被计入两次。", "The report counts passenger trips. One passenger making a round trip counts twice.", "Bản tin tính lượt hành khách. Một người đi rồi về được tính hai lượt."),
     },
   ],
+  ...listeningExpressions,
 };
 
 /** 和课程原句分开查找，首屏及常规预习不下载口语卡。 */

@@ -41,7 +41,7 @@ export const lessons: ListeningLesson[] = [
       "Cả hai chữ đều mang thanh 3 trong từ điển. Khi nói liền một cụm, thanh đầu thường nghe gần như thanh 2. Đây là biến điệu trong tiếng Phổ thông. Đọc liền hai âm tiết, không cần ngắt."),
     situation: t("第一次接客户的电话。先打个招呼，再问对方怎么称呼。", "A new client calls. Greet them and ask how to address them.", "Khách mới gọi đến. Hãy chào và hỏi nên xưng hô thế nào."),
     reply: t("你好！请问怎么称呼您？", "Hello! How should I address you?", "Xin chào! Xin hỏi tôi nên gọi anh chị thế nào ạ?"),
-    topics: ["small-talk", "boss-line-tour", "festivals", "boss-client-dinner"],
+    topics: ["small-talk", "boss-line-tour", "festivals", "boss-client-dinner", "lobby-greeting"],
   },
   {
     id: "give", unit: "tones", title: t("赛后的感谢", "Thanks after a match", "Lời cảm ơn sau trận đấu"),
@@ -119,7 +119,7 @@ export const lessons: ListeningLesson[] = [
       "Hai âm 了 đều nhẹ. Hãy nghe xem giữa hai số có 十 không. 两三 và 七八 đều là số ước chừng. Khi nhận đơn, hãy hỏi lại số chính xác."),
     situation: t("电话里只听清「七、八」。复述两个可能的数量，请客户选一个。", "On a call you only caught seven and eight. Check both possible quantities.", "Qua điện thoại bạn chỉ nghe được bảy và tám. Hãy hỏi lại cả hai khả năng."),
     reply: t("我怕听错了，您说的是七八件，还是七十八件？", "Just to check, was that seven or eight items, or seventy-eight?", "Tôi sợ nghe nhầm, ý anh chị là bảy tám món hay bảy mươi tám món ạ?"),
-    topics: ["boss-negotiate-delivery", "online-shopping", "live-shop", "pin-trade"],
+    topics: ["boss-negotiate-delivery", "online-shopping", "live-shop", "pin-trade", "flower-count"],
   },
   {
     id: "dozen", unit: "numbers", title: t("鞋柜前的数字", "At the shoe counter", "Ở quầy giày"),
@@ -158,7 +158,7 @@ export const lessons: ListeningLesson[] = [
       "Âm 儿 hòa vào cuối 脚, không thành một nhịp riêng như 儿 trong 女儿. Cách uốn lưỡi này phổ biến ở một số vùng miền Bắc Trung Quốc. Muốn nói tiện đường, bạn cũng có thể dùng 顺路."),
     situation: t("同事说「我顺路给您捎过去」。换个说法确认一下，还要不要自己去取？", "A colleague offers to drop it off on the way. Check whether you still need to pick it up.", "Đồng nghiệp bảo tiện đường mang qua. Hãy xác nhận xem bạn còn phải tự đến lấy không."),
     reply: t("那您帮我带过来，我就不用跑一趟了，对吧？", "So you’ll bring it over and I won’t need to make the trip, right?", "Vậy anh chị mang qua giúp, tôi không phải đi lấy nữa đúng không ạ?"),
-    topics: ["childhood-back-home", "different-customs"],
+    topics: ["childhood-back-home", "different-customs", "cafe-here"],
   },
   {
     id: "reach", unit: "light", title: t("后排能碰到球吗", "In the back row", "Ở hàng sau"),
@@ -171,7 +171,7 @@ export const lessons: ListeningLesson[] = [
       "Giữa động tác và kết quả, 不 thường đọc rất nhẹ. Nghe ngay trước 到. Thử nói luân phiên 收得到 và 收不到. Chỉ một âm nhỏ đã đảo ngược ý nghĩa."),
     situation: t("线上开会卡了一下。你只听到「听…到」，怎么确认对方听得见？", "The call cuts out around 听…到. Check whether they can hear you.", "Cuộc gọi bị gián đoạn ở chỗ 听…到. Hãy hỏi xem bên kia có nghe được không."),
     reply: t("刚才卡了一下，您现在能听见我说话吗？", "The call broke up. Can you hear me now?", "Vừa rồi mạng bị đứng. Giờ anh chị nghe rõ tôi nói không ạ?"),
-    topics: ["wechat-tone", "repair-label", "rainy-delivery"],
+    topics: ["wechat-tone", "repair-label", "rainy-delivery", "broken-call"],
   },
   {
     id: "win", unit: "light", title: t("胜负揭晓前", "Before the result", "Trước khi biết kết quả"),
@@ -224,7 +224,7 @@ export const lessons: ListeningLesson[] = [
       "Chị ấy ngừng sau 如果 nhưng nói liền 的话，我就. Khi nói nhanh có âm ngắn đi. Bắt điều kiện và kết quả trước. Trong tiếng Việt hoặc tiếng Anh, bạn hay nói liền những từ nào?"),
     situation: t("客户说「如果今天确认的话，就能周五发」。复述这个条件，再问截止时间。", "A Friday shipment depends on confirmation today. Repeat the condition and ask for the cutoff.", "Muốn gửi thứ Sáu thì phải xác nhận hôm nay. Nhắc lại điều kiện rồi hỏi hạn chót."),
     reply: t("今天确认就能周五发，对吧？最晚几点给您答复？", "So if we confirm today, you can ship on Friday, right? What’s the latest we can get back to you?", "Vậy nếu xác nhận hôm nay thì thứ Sáu gửi được, đúng không ạ? Muộn nhất mấy giờ tôi cần trả lời ạ?"),
-    topics: ["how-was-today", "embarrassing-story", "when-stressed"],
+    topics: ["how-was-today", "embarrassing-story", "when-stressed", "boss-confirm-shipment"],
   },
   {
     id: "pause", unit: "rhythm", title: t("话说到一半", "An unfinished thought", "Câu nói bỏ lửng"),

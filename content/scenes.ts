@@ -1,3 +1,4 @@
+import { listeningScenes } from "./listeningScenes.ts";
 import { cultureScenes } from "./cultureScenes.ts";
 import type { Line } from "./types.ts";
 
@@ -17,6 +18,7 @@ export interface Picture {
 /** 仅在打开场景时加载。示例只是接话的一种方式，不计分。 */
 export const SCENES: Readonly<Record<string, Picture>> = {
   ...cultureScenes,
+  ...listeningScenes,
   "how-was-today": {
     caption: { zh: "夕阳照进客厅。她拎着一袋菜推开门，橘猫在脚边伸懒腰。", en: "In the evening light, she opens the door with a bag of groceries. A ginger cat stretches at her feet.", vi: "Nắng chiều chiếu vào phòng khách. Cô ấy xách túi rau mở cửa, chú mèo vàng vươn vai bên chân cô." },
     spots: [
