@@ -2,9 +2,18 @@
 
 更新时间为 2026 年 12 月 27 日（越南时间）。
 
-**阶段 1 至 5 和收尾已完成。课后改进做到 5.18，开课时间为晚上六点半。** [打开网站](https://chinese.alanzhu.dev) · [教练查看最近更新](https://chinese.alanzhu.dev/updates) · [上线总结和验收](REPORT.md)
+**阶段 1 至 5 和收尾已完成。课后改进做到 5.19，开课时间为晚上六点半。** [打开网站](https://chinese.alanzhu.dev) · [教练查看最近更新](https://chinese.alanzhu.dev/updates) · [上线总结和验收](REPORT.md)
 
-**下一步**　本轮开发和收尾完成。下次课让学员先试着自己找到「学习」和「复习」，然后在[同人展](https://chinese.alanzhu.dev/topics/pin-trade#natural-expressions)试一张卡，听听学员会怎么向家人解释“吃谷”。黑板上单独写一行“吃谷”，学员课后可以回看并换个听众再说。新闻课可换成当周有出处的消息。越南语只做了[试课规划](VIETNAMESE-PLAN.md)，等负责人明确说开始。阶段 6 未开始。
+**下一步**　按 5.20 把听辨引入五节图文课，练学生和客户都会用的澄清、复述和确认。越南语只做了[试课规划](VIETNAMESE-PLAN.md)，等负责人明确说开始。阶段 6 未开始。
+
+## 听真人说
+
+- 5.19 在[话题](https://chinese.alanzhu.dev/topics)、复习页、每课预习和第二步开聊都能打开。课内自动选一题，关闭后回到原题。先听后看，可慢放、选答案、看原话、自己接话再对照示例。可从[你好](https://chinese.alanzhu.dev/listening/hello)、[七八件](https://chinese.alanzhu.dev/listening/days)或[记者和导演说同一件事](https://chinese.alanzhu.dev/listening/fire)开始。
+- 四组共 16 题。中国新闻社的街访、运动员和导演采访等共 16 段视频，另有一条词典录音。全是实录。教练可核对[素材、许可、时间点和练法](LISTENING.md)。点播放才取本站文件。无新服务，无 AI 请求，无录音或写库，不改进度、星星和现有课的内容。
+- 逐段核听后修剪了开头带入的前一音，按实录保留了约数、语气词、重复和停顿。修正“得来两次”“接触不到”“收到通知了”等注音。增加 17 条 WebVTT 字幕、四种播放格式和音高示意，按录音测得的数值绘制“你好”。
+- 本地 `npm run check` 通过 379 项应用与接口测试及 44 项脚本测试。Chromium 分别完整播放 Ogg 和 MP4、MP3 和 WebM 两组各 17 段，移动 WebKit 按默认格式完整播放 17 段。Firefox 通过四项听力回归，Chromium 和 WebKit 各通过 39 项听力、预习、指引和介绍片等相关测试。音频视频只取当前格式，最大文件约 516 KB。
+- 核对 320 至 1280 像素下 224 个作答前后页面状态，含大字、深色和预习弹窗。修复手机选题截断、来源链接过小和窄屏视频越界。三种身份在播放页均走完六步指引并保留原题。见[实测音高](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/5260490a7b0e962d4b6a851f2c985d736442bd84065930b3f936b43caccfd17d/5.19/pitch.png)、[对照采访](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/5260490a7b0e962d4b6a851f2c985d736442bd84065930b3f936b43caccfd17d/5.19/contrast.png)、[手机听数量](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/5260490a7b0e962d4b6a851f2c985d736442bd84065930b3f936b43caccfd17d/5.19/qty.png)。
+- 前一版 [5.18 的修复发布](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/51981677075) 已通过，开发前再次核对线上版本为 `dc9f4e9`，数据库正常。
 
 ## 三语首页介绍片
 
@@ -182,7 +191,7 @@
 
 ## 体积基线
 
-5.18 首屏脚本 gzip 123.94 KB，低于 130 KB 的上限。介绍片首次点击前不下载播放器、视频或对白，三版各提供 MP4 和 WebM，每个文件小于 2 MB。5.16 首屏脚本为 120.65 KB。5.15 本地构建通过。按 `node scripts/size.mjs` 的方式计算 gzip 大小，首屏 JS 为 118.56 KB，CSS 为 11.61 KB，按需拼音词典为 144.33 KB。口语卡入口为 0.97 KB，题库为 50.05 KB，练习界面为 1.94 KB 脚本和 1.51 KB 样式。看图问题另加载 37.81 KB 脚本和 1.30 KB 样式。黑板、例句卡和提问弹窗的脚本分别为 1.59、45.92、3.07 KB。命中口语卡词目时再加载 12.45 KB 的复习脚本及预设注音，复用同一份口语卡题库。点击播放后只下载所选片段的一种格式，单个视频小于 2 MB。
+5.19 首屏脚本 gzip 124.04 KB，听力题和音视频按需取用。5.18 首屏脚本 gzip 123.94 KB，低于 130 KB 的上限。介绍片首次点击前不下载播放器、视频或对白，三版各提供 MP4 和 WebM，每个文件小于 2 MB。5.16 首屏脚本为 120.65 KB。5.15 本地构建通过。按 `node scripts/size.mjs` 的方式计算 gzip 大小，首屏 JS 为 118.56 KB，CSS 为 11.61 KB，按需拼音词典为 144.33 KB。口语卡入口为 0.97 KB，题库为 50.05 KB，练习界面为 1.94 KB 脚本和 1.51 KB 样式。看图问题另加载 37.81 KB 脚本和 1.30 KB 样式。黑板、例句卡和提问弹窗的脚本分别为 1.59、45.92、3.07 KB。命中口语卡词目时再加载 12.45 KB 的复习脚本及预设注音，复用同一份口语卡题库。点击播放后只下载所选片段的一种格式，单个视频小于 2 MB。
 
 ## 怎么更新这份文档
 

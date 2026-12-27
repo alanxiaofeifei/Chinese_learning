@@ -11,6 +11,7 @@ import { LandingPage } from "./pages/LandingPage.tsx";
 import { TonightPage } from "./pages/TonightPage.tsx";
 
 const CorrectionsPage = lazyPage(() => import("./pages/CorrectionsPage.tsx").then((m) => m.CorrectionsPage));
+const ListeningPage = lazyPage(() => import("./listening/Listening.tsx").then((m) => m.ListeningPage));
 const TopicsPage = lazyPage(() => import("./pages/TopicsPage.tsx").then((m) => m.TopicsPage));
 const TopicPage = lazyPage(() => import("./pages/TopicPage.tsx").then((m) => m.TopicPage));
 const SessionPage = lazyPage(() => import("./pages/SessionPage.tsx").then((m) => m.SessionPage));
@@ -74,6 +75,7 @@ export function App() {
           <main>
             <PagePosition key={snap?.role} />
             <Routes>
+              <Route path="/listening/:lesson?" element={<ListeningPage />} />
               <Route path="/topics" element={<TopicsPage />} />
               <Route path="/topics/:id" element={<TopicPage />} />
               {snap && (

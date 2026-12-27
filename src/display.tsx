@@ -51,7 +51,7 @@ export function DisplayProvider({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const [display, setDisplay] = useState(load);
   const [language, setLanguage] = useState(readLanguage);
-  const locale = snap === null && !/^\/topics(?:\/[^/]+)?\/*$/i.test(pathname) ? language : null;
+  const locale = snap === null && !/^\/(?:topics|listening)(?:\/[^/]+)?\/*$/i.test(pathname) ? language : null;
   useLayoutEffect(() => {
     document.documentElement.lang = !locale || locale === "zh" ? "zh-CN" : locale;
     document.title = siteNames[locale ?? "zh"];

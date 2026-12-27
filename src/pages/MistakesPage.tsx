@@ -1,3 +1,4 @@
+import { ListeningButton } from "../components/ListeningButton.tsx";
 import { Ui } from "../components/Ui.tsx";
 import { Link } from "react-router";
 import { useState } from "react";
@@ -39,6 +40,7 @@ export function MistakesPage({ snap }: { snap: Snapshot }) {
       <ReviewDeck />
       <BoardHistory snap={snap} />
       <Drill snap={snap} />
+      <div className="row"><ListeningButton /></div>
 
       <h2 id="all-notes" tabIndex={-1}>
         全部 {snap.mistakes.length} 句，已掌握 {mastered} 句

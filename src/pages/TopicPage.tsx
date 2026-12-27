@@ -1,3 +1,4 @@
+import { ListeningButton } from "../components/ListeningButton.tsx";
 import { Ui } from "../components/Ui.tsx";
 import { ExpressionButton } from "../components/ExpressionButton.tsx";
 import { ExampleAudio } from "../components/ExampleAudio.tsx";
@@ -68,7 +69,10 @@ export function TopicPage() {
       </div>
       <CheckTopic topic={topic} />
       <TopicBackground key={topic.id} topic={topic} />
-      <ExpressionButton topicId={topic.id} />
+      <div className="lesson-extras">
+        <ListeningButton key={topic.id} topicId={topic.id} />
+        <ExpressionButton topicId={topic.id} />
+      </div>
 
       <h2><Ui inline zh="会聊到的问题" en="Questions" vi="Câu hỏi" /></h2>
       <ol className="lines">

@@ -1,3 +1,4 @@
+import { ListeningButton } from "../components/ListeningButton.tsx";
 import { Ui, useText } from "../components/Ui.tsx";
 import { ExpressionButton } from "../components/ExpressionButton.tsx";
 import { Examples } from "../components/Examples.tsx";
@@ -227,7 +228,10 @@ function Talk({ topic, coach, index, setIndex, phrases, next }: {
           <ScenePicture topic={topic} />
         </div>
         <TopicBackground topic={topic} />
-        <ExpressionButton topicId={topic.id} />
+        <div className="lesson-extras">
+          <ListeningButton key={topic.id} topicId={topic.id} />
+          <ExpressionButton topicId={topic.id} />
+        </div>
         {coach && (
           <details>
             <summary><Ui inline zh="冷场了，追问一句" en="Follow-up questions" vi="Câu hỏi gợi mở" /></summary>

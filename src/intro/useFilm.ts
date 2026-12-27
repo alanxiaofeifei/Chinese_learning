@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Language } from "../display.tsx";
-import { loadMovie } from "./media.ts";
+import { loadClip } from "../loadClip.ts";
 import { matchTime } from "./timeline.ts";
 
 type Phase = "loading" | "ready" | "failed";
@@ -91,7 +91,7 @@ export function useFilm(lang: Language) {
         set("loading");
         show(false);
         finish(false);
-        await loadMovie(video, lang, signal);
+        await loadClip(video, "/guides/welcome-" + lang, signal);
         if (signal.aborted) return;
         const at = previous.ended ? video.duration : Math.min(video.duration, matchTime(previous.at, previous.lang, lang));
         video.currentTime = at;

@@ -1,9 +1,7 @@
-import type { Language } from "../display.tsx";
-
-function canDecode(video: HTMLVideoElement, signal: AbortSignal) {
+function canDecode(video: HTMLMediaElement, signal: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
     function ready() { finish(); resolve(); }
-    function failed() { finish(); reject(new Error("无法解码影片")); }
+    function failed() { finish(); reject(new Error("无法解码媒体")); }
     function finish() {
       video.removeEventListener("loadeddata", ready);
       video.removeEventListener("error", failed);
@@ -16,18 +14,21 @@ function canDecode(video: HTMLVideoElement, signal: AbortSignal) {
 }
 
 /** 静态站可能返回整段 200。用本地对象地址播放，拖动和重播都不再请求。 */
-export async function loadMovie(video: HTMLVideoElement, lang: Language, signal: AbortSignal) {
-  const formats = [
+export async function loadClip(video: HTMLMediaElement, base: string, signal: AbortSignal) {
+  const formats = video.tagName === "AUDIO" ? [
+    { ext: "ogg", type: 'audio/ogg; codecs="vorbis"' },
+    { ext: "mp3", type: "audio/mpeg" },
+  ] : [
     { ext: "mp4", type: 'video/mp4; codecs="avc1.64001f, mp4a.40.2"' },
     { ext: "webm", type: 'video/webm; codecs="vp9, opus"' },
   ];
   const playable = formats.filter(({ type }) => video.canPlayType(type));
   for (const { ext } of playable.length ? playable : formats) {
     signal.throwIfAborted();
-    const response = await fetch("/guides/welcome-" + lang + "." + ext, {
+    const response = await fetch(base + "." + ext, {
       credentials: "omit", referrerPolicy: "no-referrer", signal,
     });
-    if (!response.ok) throw new Error("影片加载失败");
+    if (!response.ok) throw new Error("片段加载失败");
     const file = await response.blob();
     signal.throwIfAborted();
     const url = URL.createObjectURL(file);
@@ -51,5 +52,5 @@ export async function loadMovie(video: HTMLVideoElement, lang: Language, signal:
       free();
     }
   }
-  throw new Error("此浏览器无法播放介绍片");
+  throw new Error("此浏览器无法播放片段");
 }
