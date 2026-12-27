@@ -270,7 +270,7 @@ describe("错句和复习", () => {
     expect(responses.map((res) => res.status).sort()).toEqual([200, 409]);
     const before = await state(coach);
     expect(before.reviews).toHaveLength(1);
-    expect(before.reviews[0]).toMatchObject({ mistakeId: id, previousBox: 4, ratedBy: "learner", reviewedOn: before.today });
+    expect(before.reviews[0]).toMatchObject({ mistakeId: id, previousBox: 4, previousDueOn: "2020-01-01", ratedBy: "learner", reviewedOn: before.today });
     expect(Date.parse(before.reviews[0]!.reviewedAt!)).toBeGreaterThan(0);
     const { id: sessionId } = await (await call("POST", "/sessions", { topicId: topic.id }, coach)).json<{ id: string }>();
     const path = `/mistakes/${id}/relapse`;

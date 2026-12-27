@@ -1,6 +1,9 @@
 import { ListeningButton } from "../components/ListeningButton.tsx";
 import { Ui } from "../components/Ui.tsx";
-import { Link } from "react-router";
+import { dayFromHash } from "../../shared/reviewDays.ts";
+import { ReviewDates } from "../components/ReviewDates.tsx";
+import { DayReview } from "../components/DayReview.tsx";
+import { Link, useLocation } from "react-router";
 import { useState } from "react";
 import { topicById } from "../../content/index.ts";
 import { retention } from "../../content/retention.ts";
@@ -16,9 +19,7 @@ import { SceneArt } from "../components/SceneArt.tsx";
 import { ReviewDeck } from "../components/ReviewDeck.tsx";
 
 export function MistakesPage({ snap }: { snap: Snapshot }) {
-  const due = snap.mistakes.filter((m) => isDue(m.dueOn, snap.today)).length;
-  const { minutes } = talkTime(snap.sessions.filter((s) => s.finishedAt));
-  const mastered = snap.mistakes.filter((m) => m.box >= MASTERED).length;
+  const date = dayFromHash(useLocation().hash);
 
   return (
     <>
@@ -27,7 +28,7 @@ export function MistakesPage({ snap }: { snap: Snapshot }) {
         <div>
           <h1>错句本</h1>
           <Gloss line={{ en: "Review notebook", vi: "Sổ ôn tập" }} />
-          {snap.mistakes.length === 0 && (
+          {!date && snap.mistakes.length === 0 && (
             <p>上课记下的错句和选中的目标句，都会在这里等你复习。
               <Gloss line={{
                 en: "Your corrections and selected phrases will appear here for review.",
@@ -36,7 +37,22 @@ export function MistakesPage({ snap }: { snap: Snapshot }) {
             </p>
           )}
         </div>
+        <div className="notebook-dates">
+          {date && <Link className="button" to="/mistakes"><Ui zh="今日复习" en="Today" vi="Ôn hôm nay" /></Link>}
+          <ReviewDates snap={snap} selected={date} />
+        </div>
       </div>
+      {date ? <DayReview key={date} date={date} snap={snap} /> : <DefaultReview snap={snap} />}
+    </>
+  );
+}
+
+function DefaultReview({ snap }: { snap: Snapshot }) {
+  const due = snap.mistakes.filter((m) => isDue(m.dueOn, snap.today)).length;
+  const { minutes } = talkTime(snap.sessions.filter((s) => s.finishedAt));
+  const mastered = snap.mistakes.filter((m) => m.box >= MASTERED).length;
+  return (
+    <>
       <ReviewDeck />
       <BoardHistory snap={snap} />
       <Drill snap={snap} />

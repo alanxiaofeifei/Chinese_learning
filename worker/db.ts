@@ -71,7 +71,7 @@ export async function loadAll(db: D1Database, role: Role, today: string) {
       FROM sessions ORDER BY started_at DESC`),
     db.prepare("SELECT * FROM mistakes WHERE deleted_at IS NULL ORDER BY created_at DESC"),
     db.prepare(`SELECT id, mistake_id AS mistakeId, rating, reviewed_on AS reviewedOn, rated_by AS ratedBy,
-      reviewed_at AS reviewedAt, previous_box AS previousBox FROM reviews WHERE undone_at IS NULL ORDER BY reviewed_on DESC, reviewed_at DESC, rowid DESC`),
+      reviewed_at AS reviewedAt, previous_box AS previousBox, previous_due_on AS previousDueOn FROM reviews WHERE undone_at IS NULL ORDER BY reviewed_on DESC, reviewed_at DESC, rowid DESC`),
     db.prepare(`SELECT id, mistake_id AS mistakeId, session_id AS sessionId, occurred_on AS occurredOn,
       occurred_at AS occurredAt, previous_box AS previousBox FROM relapses ORDER BY occurred_at DESC`),
     db.prepare(`SELECT id, kind, box, created_on AS createdOn, created_at AS createdAt, deleted_at AS deletedAt

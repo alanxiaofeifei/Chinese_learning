@@ -83,6 +83,10 @@ const sections = [
     items: [
       item(t("错句本与看答案", "Review and Show answer", "Ôn tập và Xem đáp án"),
         t("从顶部「复习」或教练的「错句本」进入。先看原话或译文，自己用中文说一次，再看答案。", "Open Review in the top menu. Read the prompt or translation. Say it in Chinese before checking the answer.", "Vào Ôn tập ở thanh trên cùng. Đọc câu gốc hoặc bản dịch. Tự nói bằng tiếng Trung rồi mới xem đáp án."), "member"),
+      item(t("按日期复习和周末加练", "Review by date", "Ôn theo ngày"),
+        t("点「今晚」本周的任一天，或在复习页点「按日期复习」。圆点表示有资料。选句翻答案，展开那天的反馈和板书。点「更早」「更晚」连续练几天。加练不记分。",
+          "Tap a day in Tonight or choose By date in Review. Dots mark study days. Pick a card, reveal it or open feedback and boards. Earlier and Later skip empty days. Extra practice is ungraded.",
+          "Bấm một ngày trong Tối nay hoặc chọn Ôn theo ngày ở mục Ôn tập. Ngày có chấm là có tài liệu. Chọn câu, mở đáp án, nhận xét hoặc bảng. Bấm Trước hoặc Sau để chuyển ngày có bài. Luyện thêm không tính điểm."), "member"),
       item(t("评分与撤销", "Rate and undo", "Đánh giá và hoàn tác"),
         t("没想起来就明天再练，提示后说对就过几天再练，脱口而出就升级。误点时立刻撤销刚才的评分。", "Forgot brings it back tomorrow. With help means a few days. Easy moves it up a level. Undo the last rating if you tapped by mistake.", "Quên thì ôn lại ngày mai. Cần gợi ý thì ôn lại sau vài ngày. Nói ngay thì lên bậc. Bấm nhầm có thể hoàn tác ngay."), "member"),
       item(t("课堂黑板与回顾", "Find a board", "Tìm lại bảng"),

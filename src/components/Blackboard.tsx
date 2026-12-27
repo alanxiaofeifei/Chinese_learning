@@ -49,7 +49,7 @@ export function Blackboard({ text, editor, trial, live = false }: {
           )}
           {!expanded && (
             <button type="button" aria-label={expandLabel} aria-haspopup="dialog" onClick={(event) => { event.currentTarget.focus(); setLarge(true); }}>
-              <Icon name="expand" /><Ui zh="放大" en="Expand" vi="Phóng to" />
+              <Icon name="expand" /><Ui zh="放大黑板" en="Expand blackboard" vi="Phóng to bảng" />
             </button>
           )}
         </div>
@@ -94,19 +94,23 @@ export function Blackboard({ text, editor, trial, live = false }: {
   );
 }
 
-export function SavedBoard({ id, practiceTopic }: { id: string; practiceTopic?: string }) {
+export function SavedBoard({ id, practiceTopic, anchor = "board" }: { id: string; practiceTopic?: string; anchor?: string }) {
   const [board, setBoard] = useState<Board | null>();
   const [attempt, retry] = useState(0);
   useEffect(() => {
     let active = true;
-    api<Board>("GET", "/sessions/" + id + "/board").then(
-      (value) => { if (active) setBoard(value); },
-      () => { if (active) setBoard(null); },
-    );
+    // 同一轮渲染里如果面板已经卸载，不再重复读取这堂课的板书。
+    queueMicrotask(() => {
+      if (!active) return;
+      api<Board>("GET", "/sessions/" + id + "/board").then(
+        (value) => { if (active) setBoard(value); },
+        () => { if (active) setBoard(null); },
+      );
+    });
     return () => { active = false; };
   }, [id, attempt]);
   return (
-    <section className="saved-board" id="board" tabIndex={-1}>
+    <section className="saved-board" id={anchor} tabIndex={-1}>
       {board ? <Blackboard text={board.text} /> : board === null ? (
         <button type="button" onClick={() => { setBoard(undefined); retry(attempt + 1); }}>
           <Ui zh="重新加载板书" en="Reload notes" vi="Tải lại bảng" />

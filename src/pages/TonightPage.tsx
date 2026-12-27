@@ -1,4 +1,5 @@
 import { Ui, useText } from "../components/Ui.tsx";
+import { ReviewDates, WeekLinks } from "../components/ReviewDates.tsx";
 import { Examples } from "../components/Examples.tsx";
 import { Link } from "react-router";
 import { lazy, Suspense, useState } from "react";
@@ -26,8 +27,6 @@ const MistakeForm = lazy(() => import("../components/MistakeForm.tsx")
 function PanelError() {
   return <p className="panel-notice" role="alert"><Ui zh="暂时没有加载好。请检查网络后刷新页面。" en="Check your connection and reload." vi="Kiểm tra kết nối mạng rồi tải lại." /></p>;
 }
-
-const WEEKDAYS = ["一", "二", "三", "四", "五", "六", "日"];
 
 export function TonightPage({ snap }: { snap: Snapshot }) {
   const coach = snap.role === "coach";
@@ -135,17 +134,11 @@ export function TonightPage({ snap }: { snap: Snapshot }) {
           </section>
         )}
         <section className="week-panel">
-          <h2><Ui inline zh="这周" en="This week" vi="Tuần này" /></h2>
-          <ol className="week">
-            {week.days.map((d, i) => (
-              <li key={d.date} className={`${d.done ? "on" : ""}${d.date === snap.today ? " today" : ""}`}>
-                <span aria-hidden="true">{WEEKDAYS[i]}</span>
-                <span className="sr-only">
-                  星期{WEEKDAYS[i]}，{d.done ? "聊了" : "没聊"}
-                </span>
-              </li>
-            ))}
-          </ol>
+          <div className="week-heading">
+            <h2><Ui zh="这周" en="This week" vi="Tuần này" /></h2>
+            <ReviewDates snap={snap} />
+          </div>
+          <WeekLinks week={week} today={snap.today} />
           <p>聊了 {week.done} 天，目标 {WEEKLY_GOAL} 天。{week.streak > 0 && `已经连续 ${week.streak} 周达标。`}
             <Gloss line={{
               en: `${week.done} / ${WEEKLY_GOAL} days` + (week.streak ? ` · ${week.streak} week streak` : ""),

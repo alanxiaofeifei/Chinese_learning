@@ -1,0 +1,82 @@
+.date-dialog {
+  width: min(27rem, 100% - 1rem);
+  background: var(--surface);
+  color: var(--ink);
+}
+.review-calendar { padding: 1.25rem clamp(0.5rem, 4vw, 1.5rem); }
+.review-calendar h2 { margin: 0 3.75rem 1rem 0.25rem; }
+.calendar-tools {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 0.65rem;
+  margin-block: 0.6rem;
+}
+.calendar-tools button { padding: 0; min-width: 2.75rem; }
+.calendar-tools select {
+  min-width: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  font-weight: 700;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+}
+.calendar-week, .calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.2rem;
+  text-align: center;
+}
+.calendar-week { margin-block: 0.75rem 0.45rem; color: var(--soft); }
+.calendar-days button {
+  position: relative;
+  padding: 0.15rem 0 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 0.55rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.calendar-days button[aria-current="date"] { border-color: var(--action); }
+.calendar-days button.available {
+  color: var(--good);
+  background: color-mix(in srgb, var(--good) 10%, var(--surface));
+  font-weight: 700;
+}
+.calendar-days button.selected { background: var(--action); color: var(--on-action); }
+.calendar-days button:focus-visible { z-index: 1; outline-offset: 0; }
+.calendar-days button.available::after, .calendar-key::before {
+  content: "";
+  width: 0.36rem;
+  height: 0.36rem;
+  background: currentColor;
+  border-radius: 50%;
+}
+.calendar-days button.available::after { position: absolute; bottom: 0.29rem; left: calc(50% - 0.18rem); }
+.calendar-key {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.6rem 0.35rem;
+  color: var(--good);
+  font-size: 0.875rem;
+}
+.calendar-key::before { flex: none; }
+.calendar-recent {
+  border-top: 1px solid var(--line);
+  padding-top: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.calendar-recent > span { width: 100%; font-size: 0.9rem; color: var(--soft); }
+.calendar-recent button {
+  flex: auto;
+  font-size: 0.875rem;
+  padding: 0.28rem;
+  font-weight: 600;
+  color: var(--action);
+  background: var(--page);
+  border-color: transparent;
+}

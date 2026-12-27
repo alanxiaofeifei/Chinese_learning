@@ -49,7 +49,7 @@ export function ScenePicture({ topic, lazy = false }: { topic: Subject; lazy?: b
   return (
     <div className="scene-picture">
       <button type="button" className="scene-open" id="picture-talk" aria-haspopup="dialog"
-        aria-label={text("看图说话，放大场景", "Picture talk", "Nói theo tranh") + " · " + topic.title.zh}
+        aria-label={text("看图说话", "Picture talk", "Nói theo tranh") + " · 放大场景 · " + topic.title.zh}
         onClick={() => setOpen(true)}>
         <SceneArt id={topic.id} lazy={lazy} />
         <span><Icon name="expand" /><Ui zh="看图说话" en="Picture talk" vi="Nói theo tranh" /></span>

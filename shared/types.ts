@@ -64,6 +64,8 @@ export interface Review {
   ratedBy: Role | null;
   reviewedAt: string | null;
   previousBox: number | null;
+  /** 有些旧评分没有记录原到期日。 */
+  previousDueOn?: string | null;
 }
 
 export interface Relapse {

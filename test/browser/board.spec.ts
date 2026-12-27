@@ -115,4 +115,9 @@ test("小屏写四行板书后，前后换题不滚走黑板", async ({ page }) 
   await page.getByRole("button", { name: "上一个" }).click();
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   await expect(field).toBeInViewport({ ratio: 1 });
+  // 三种语言全开，模拟字距略宽的系统字体，再看一次下边界。
+  await page.addStyleTag({ content: ".board-bar, .board-bar button { letter-spacing: 0.04em; }" });
+  await expect(page.locator(".board-bar button")).toHaveAccessibleName("放大黑板 · Expand blackboard · Phóng to bảng");
+  await expect(page.locator(".board-bar button")).toBeInViewport({ ratio: 1 });
+  await expect(next).toBeInViewport({ ratio: 1 });
 });
