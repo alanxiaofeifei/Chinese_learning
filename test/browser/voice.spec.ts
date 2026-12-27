@@ -356,3 +356,31 @@ test("离开时还在等授权，晚到的设备会关闭，重新录音再后�
   expect(await devices()).toEqual(["ended", "ended", "ended"]);
   expect(uploads).toBe(0);
 });
+
+test("教练从预习给开场问题录音，学员在跟读本课逐句听", async ({ page, browser, baseURL }) => {
+  await silentMicrophone(page);
+  await login(page, "coach");
+  await page.goto("/topics/lobby-greeting");
+  await page.locator(".shadow-entry").click();
+  await expect(page).toHaveURL(/shadow\/lesson\/lobby-greeting$/);
+  await page.locator(".shadow-play").first().click();
+  const control = page.locator(".shadow-dialog .voice");
+  await control.getByRole("button", { name: /录音 ·/ }).click();
+  await preview(control, true);
+  const first = await save(control);
+  await page.locator(".shadow-dialog .close-dialog").click();
+  const learner = await browser.newPage({ storageState: test.info().project.use.storageState, baseURL });
+  try {
+    await login(learner, "learner");
+    await learner.goto("/topics/lobby-greeting");
+    await learner.locator("ol.lines .example-audio summary").first().click();
+    await expect(learner.locator("ol.lines .example-audio audio").first()).toHaveAttribute("src", first);
+    await learner.locator(".shadow-entry").click();
+    await learner.locator(".shadow-play").first().click();
+    await expect(learner.locator(".shadow-desk audio")).toHaveAttribute("src", first);
+    await expect(learner.locator(".shadow-grid")).toHaveAttribute("data-stage", "ended");
+    await learner.locator(".shadow-play").nth(1).click();
+    await expect(learner.locator(".shadow-dialog")).toContainText("教练可以在这里添加示范");
+    await expect(learner.locator(".shadow-dialog .voice")).toHaveCount(0);
+  } finally { await learner.close(); }
+});

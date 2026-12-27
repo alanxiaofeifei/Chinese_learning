@@ -3,6 +3,13 @@ import { customPinyin, pinyin } from "pinyin-pro";
 
 /** 词库认错的词在这里纠正。改完跑 npm test，例句在 test/unit/pinyin.test.ts。 */
 customPinyin({
+  // 跟读时能看见的提示要与厨房示范、采访中的词义相符。
+  教大家: "jiāo dà jiā",
+  切成: "qiē chéng",
+  一点二厘米: "yī diǎn èr lí mǐ",
+  记得当时: "jì de dāng shí",
+  不断地: "bú duàn de",
+  达不到: "dá bu dào",
   只拍: "zhǐ pāi",
   只买: "zhǐ mǎi",
   你有空: "nǐ yǒu kòng",

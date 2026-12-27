@@ -77,5 +77,10 @@ export function useRecorder(owner: Role, limit: number) {
       setMessage("permission");
     }
   }
-  return { mode, seconds, preview, message, setMessage, discard, request, start, stop: () => stop.current?.() };
+  function previewFile(wav: Blob, previous: string) {
+    setMessage(undefined);
+    setPreview({ url: URL.createObjectURL(wav), wav, previous });
+    setMode("preview");
+  }
+  return { mode, seconds, preview, message, setMessage, discard, request, start, previewFile, stop: () => stop.current?.() };
 }

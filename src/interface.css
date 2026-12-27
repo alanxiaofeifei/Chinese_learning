@@ -136,6 +136,9 @@
   .site-header nav:has(> :only-child) { margin-left: 0; }
   .site-header nav:has(> :nth-child(5)) { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .site-header nav:has(> :nth-child(6)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .site-header nav:has(> :nth-child(7)) { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .site-header nav:has(> :nth-child(7)) > a { grid-column: span 3; }
+  .site-header nav:has(> :nth-child(7)) > a:nth-child(n + 5) { grid-column: span 4; }
   .site-header .fresh { position: absolute; top: -0.2rem; right: -0.45rem; }
   .floor-jump a { padding: 0.5rem; flex-direction: column; text-align: center; }
   .ratings { gap: 0.35rem; }

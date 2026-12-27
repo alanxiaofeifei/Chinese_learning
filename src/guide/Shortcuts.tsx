@@ -1,0 +1,22 @@
+import { useState } from "react";
+import { Link, useLocation } from "react-router";
+import { Icon } from "../components/Icon.tsx";
+import type { Controls } from "./Guide.tsx";
+import { words as t } from "./lang.ts";
+
+export function Shortcuts({ lang, close, show }: Pick<Controls, "lang" | "close" | "show">) {
+  const { pathname } = useLocation();
+  // 上课或填写口令时，保留当前标签页和未完成的输入。
+  const [keepPage] = useState(() => pathname.startsWith("/session/") || Boolean(document.querySelector<HTMLInputElement>("#passcode")?.value));
+  const target = keepPage ? "_blank" : undefined;
+  const here = pathname === "/shadow" || pathname.startsWith("/shadow/");
+  return (
+    <div className="guide-paths">
+      <strong>{t("快捷入口", "Shortcuts", "Lối tắt")[lang]}</strong>
+      {here ? <button type="button" onClick={() => show("walk")}><Icon name="repeat" />
+        {t("跟读演示", "Shadowing tour", "Cách nói đuổi")[lang]}</button>
+        : <Link to="/shadow" onClick={close} target={target} rel="noopener"><Icon name="repeat" />
+          {t("影子跟读", "Shadowing", "Nói đuổi")[lang]}</Link>}
+    </div>
+  );
+}

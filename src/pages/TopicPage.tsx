@@ -1,7 +1,9 @@
+import { ShadowLink } from "../components/ShadowLink.tsx";
 import { ListeningButton } from "../components/ListeningButton.tsx";
 import { Ui } from "../components/Ui.tsx";
 import { ExpressionButton } from "../components/ExpressionButton.tsx";
 import { ExampleAudio } from "../components/ExampleAudio.tsx";
+import { questionSlot } from "../../shared/shadow.ts";
 import { phraseSlot } from "../../shared/voice.ts";
 import { CheckTopic, FlagLine } from "../components/FlagLine.tsx";
 import { ScenePicture } from "../components/SceneArt.tsx";
@@ -71,6 +73,7 @@ export function TopicPage() {
       <TopicBackground key={topic.id} topic={topic} />
       <div className="lesson-extras">
         <ListeningButton key={topic.id} topicId={topic.id} />
+        {snap && <ShadowLink lesson={topic.id} />}
         <ExpressionButton topicId={topic.id} />
       </div>
 
@@ -81,6 +84,7 @@ export function TopicPage() {
             <Zh>{o.zh}</Zh>
             <Gloss line={o} />
             <FlagLine topic={topic} lineKey={"opener-" + i} />
+            <ExampleAudio text={o.zh} slot={questionSlot(topic.id, o.zh)} />
           </li>
         ))}
       </ol>

@@ -37,11 +37,14 @@ describe("新手指引", () => {
     expect(lookup("learner", "下载记录")).toHaveLength(0);
     expect(lookup("learner", "hoi AI")).toEqual(lookup("learner", "Hỏi AI"));
     expect(lookup("learner", "问 AI")).not.toHaveLength(0);
+    expect(lookup("guest", "影子跟读")).not.toHaveLength(0);
+    expect(lookup("learner", "Noi duoi")).not.toHaveLength(0);
+    expect(lookup("coach", "split a recording")).not.toHaveLength(0);
     expect(lookup("guest", "保存录音")).toHaveLength(0);
   });
   it("可点击范围只有预习、只读页面和练习弹窗，输入口令后、课中和复习时不带离原页", () => {
     for (const role of roles) {
-      for (const path of ["/", "/topics", "/topics/how-was-today", "/listening", "/listening/way", "/session/demo", "/growth", "/mistakes", "/updates", "/corrections"]) {
+      for (const path of ["/", "/topics", "/topics/how-was-today", "/listening", "/listening/way", "/shadow", "/shadow/shop", "/shadow/text/demo", "/shadow/lesson/demo", "/session/demo", "/growth", "/mistakes", "/updates", "/corrections"]) {
         const steps = tour(role, path, role === "guest" && path === "/", false);
         expect(steps.length).toBeGreaterThan(1);
         for (const [i, step] of steps.entries()) {
@@ -49,6 +52,11 @@ describe("新手指引", () => {
             expect(step.title[key].trim()).toBeTruthy();
             expect(step.detail[key].trim()).toBeTruthy();
             if (step.try) expect(step.try.label[key].trim()).toBeTruthy();
+          }
+          if (step.try?.opens === "sample") {
+            expect(step.target).toBe(".shadow-play");
+            expect(["/shadow", "/shadow/shop"]).toContain(path);
+            expect(steps[i + 1]?.path).toBe(path);
           }
           if (step.try?.opens === "dialog") expect(["#coach-practice", "#picture-talk"]).toContain(step.target);
           if (step.try?.opens === "page") {

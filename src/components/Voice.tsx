@@ -1,9 +1,9 @@
 import { useText } from "./Ui.tsx";
-import { useState } from "react";
+import { useLayoutEffect, useState, type ReactNode } from "react";
 import { consent, voiceMessages } from "../../content/voiceCopy.ts";
 import type { Line } from "../../content/types.ts";
 import type { Role } from "../../shared/types.ts";
-import { CONSENT_VERSION, correctionRevision, VOICE_RATE, WAV_HEADER } from "../../shared/voice.ts";
+import { CONSENT_VERSION, correctionRevision, VOICE_RATE, WAV_HEADER, type Recording } from "../../shared/voice.ts";
 import { api, ApiError } from "../api.ts";
 import { useData } from "../data.tsx";
 import { clockLabel } from "../useCountdown.ts";
@@ -19,9 +19,13 @@ interface Props {
   correction?: string;
   canRecord?: boolean;
   reference: string;
+  /** 导入课文的录音目录按篇单独取，不传到每次首页轮询。 */
+  external?: { record?: Recording; refresh: () => Promise<void> };
+  filePicker?: (ready: (wav: Blob) => void) => ReactNode;
+  onStatus?: (value: "idle" | "draft" | "busy") => void;
 }
 
-async function upload(slot: string, previous: string, wav: Blob, correction?: string) {
+export async function upload(slot: string, previous: string, wav: Blob, correction?: string) {
   return fetch("/api/recordings", {
     method: "POST",
     headers: {
@@ -43,12 +47,15 @@ export function Voice(props: Props) {
   return <VoiceControl key={props.slot} {...props} />;
 }
 
-function VoiceControl({ owner, slot, reference, seconds: limit, label, correction, canRecord = true }: Props) {
+function VoiceControl({ owner, slot, reference, seconds: limit, label, correction, canRecord = true, external, filePicker, onStatus }: Props) {
   const { snap, act } = useData();
   const [busy, setBusy] = useState(false);
   const mic = useRecorder(owner, limit);
   const { mode, preview, message, setMessage, discard } = mic;
-  const record = snap?.recordings?.find((r) => r.slot === slot);
+  useLayoutEffect(() => {
+    onStatus?.(busy ? "busy" : mode === "recording" || mode === "preview" ? "draft" : "idle");
+  }, [mode, busy, onStatus]);
+  const record = external ? external.record : snap?.recordings?.find((r) => r.slot === slot);
   const previous = record?.id ?? "";
   const mine = snap?.role === owner;
   const caption = referenceTrack(reference, preview ? (preview.wav.size - WAV_HEADER) * 500 / VOICE_RATE : record?.durationMs);
@@ -66,6 +73,7 @@ function VoiceControl({ owner, slot, reference, seconds: limit, label, correctio
       throw e;
     }));
     if (done) {
+      await external?.refresh();
       discard();
       setMessage("saved");
     } else setMessage(conflict ? "conflict" : "failed");
@@ -79,6 +87,7 @@ function VoiceControl({ owner, slot, reference, seconds: limit, label, correctio
       "\n从存储中永久删除这条录音？\nPermanently delete this recording?\nXóa vĩnh viễn bản ghi này?" + warning)) return;
     setBusy(true);
     const ok = await act(() => api("DELETE", "/recordings/" + record.id));
+    if (ok) await external?.refresh();
     setMessage(ok ? "deleted" : "removeFailed");
     setBusy(false);
   }
@@ -97,6 +106,7 @@ function VoiceControl({ owner, slot, reference, seconds: limit, label, correctio
               <Player key={record.id} recording={record} label={name + " · " + record.recordedOn + " · " + (record.durationMs / 1000).toFixed(1) + " s"} caption={caption} />
             </>
           )}
+          {mine && canRecord && !busy && filePicker?.((wav) => mic.previewFile(wav, previous))}
           {mine && (
             <div className="row">
               {canRecord && <button type="button" disabled={busy} onClick={() => mic.request(previous)}>
