@@ -1,5 +1,5 @@
 import { Ui, useText } from "./components/Ui.tsx";
-import { Suspense, useLayoutEffect, useState, ViewTransition } from "react";
+import { Suspense, useLayoutEffect, useRef, useState, ViewTransition } from "react";
 import { lastSeen } from "./updates.ts";
 import { Link, NavLink, Route, Routes, useLocation, useNavigationType } from "react-router";
 import { api } from "./api.ts";
@@ -118,9 +118,14 @@ export function App() {
 function PagePosition() {
   const location = useLocation();
   const navigation = useNavigationType();
+  const positioned = useRef<typeof location | null>(null);
   useLayoutEffect(() => {
+    // 过渡结束时布局效果可能重跑。不要抢走已经移到楼层里某张图上的焦点。
+    if (positioned.current === location) return;
+    positioned.current = location;
     const target = location.hash && document.getElementById(location.hash.slice(1));
     if (target) {
+      if (target.contains(document.activeElement) && target !== document.activeElement) return;
       target.focus({ preventScroll: true });
       target.scrollIntoView({ block: "start" });
     } else if (navigation !== "POP") {
