@@ -4,7 +4,9 @@
 
 [打开网站](https://chinese.alanzhu.dev) · [教练查看最近更新](https://chinese.alanzhu.dev/updates) · [验收和合并记录](STATUS.md)
 
-**晚上六点半开聊。上课前，先在[试带 1 分钟](https://chinese.alanzhu.dev/#coach-practice)里写两行字。** 第二步有黑板，第四步能预览反馈例句。正式课堂用 Google Meet 共享这一个 Chrome 标签页就能边聊边写。阶段 1 到 5 的 29 个编号项、收尾和 14 项课后改进均已完成。
+**晚上六点半开聊。上课前，先在[试带 1 分钟](https://chinese.alanzhu.dev/#coach-practice)里写两行字。** 第二步有黑板，第四步能预览反馈例句。正式课堂用 Google Meet 共享这一个 Chrome 标签页就能边聊边写。阶段 1 到 5 的 29 个编号项、收尾和 15 项课后改进均已完成。
+
+[听真人说](https://chinese.alanzhu.dev/listening)把真实采访和给客户的回复放在一起。先听原声，揭晓再看原片。第一题看“你好”的实际音高，第七题听“七八件”，第十三题对照播报和现场。点击 0.8× 可以慢放，听懂后换自己的话接。预习和开聊都能就地打开。详见[练法和原片出处](LISTENING.md)。
 
 想先看看怎么上课，可以在[登录页](https://chinese.alanzhu.dev/)点封面，或从欢迎弹窗直接播放四十秒的介绍片。右上角换语言，配音和字幕会跟着换。没听清就点书本看对白，选一句再听。教练在[最近更新](https://chinese.alanzhu.dev/updates)里展开「看首页介绍片」即可预览三版，还能直接[聊聊片中的猫](https://chinese.alanzhu.dev/topics/ai-photo)。
 

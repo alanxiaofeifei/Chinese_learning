@@ -36,7 +36,7 @@ describe("新手指引", () => {
   });
   it("可点击范围只有预习、只读页面和练习弹窗，输入口令后、课中和复习时不带离原页", () => {
     for (const role of roles) {
-      for (const path of ["/", "/topics", "/topics/how-was-today", "/session/demo", "/growth", "/mistakes", "/updates", "/corrections"]) {
+      for (const path of ["/", "/topics", "/topics/how-was-today", "/listening", "/listening/way", "/session/demo", "/growth", "/mistakes", "/updates", "/corrections"]) {
         const steps = tour(role, path, role === "guest" && path === "/", false);
         expect(steps.length).toBeGreaterThan(1);
         for (const [i, step] of steps.entries()) {

@@ -92,9 +92,9 @@ export function tour(role: Audience, entry: string, landing: boolean, protectInp
 
   if (path === topics) {
     add(".map-title", t("选图、看短片、学表达", "Pictures, clips and phrases", "Tranh, phim và cách nói"),
-      t("点「短片接话」练下一句，点「地道说法」学口语。下面按楼层分主题，每扇窗都是一课。",
-        "Use clips to practise the next line, or Expressions for everyday phrases. Each floor has a theme. Each window is a lesson.",
-        "Xem phim để tập nói tiếp hoặc mở Cách nói tự nhiên để học khẩu ngữ. Mỗi tầng có một chủ đề, mỗi cửa sổ là một bài."));
+      t("点「听真人说」听采访，「短片接话」猜下一句，「地道说法」学表达。每扇窗都是一课。",
+        "Try Real voices for interviews, Film clips to guess the next line or Expressions for useful phrases. Each window is a lesson.",
+        "Chọn Nghe người thật để nghe phỏng vấn, Phim ngắn để đoán câu tiếp hoặc Cách nói tự nhiên để học cách diễn đạt. Mỗi cửa sổ là một bài."));
     add('.building a[href="' + sample + '"]', t("点这张图预习", "Open this picture", "Bấm vào tranh để xem bài"),
       t("先试聊聊今天过得怎么样。预习随时能看，不会开课，也不记分。", "Try talking about your day. Previewing won’t start a class or change a score.",
         "Thử kể về ngày hôm nay. Xem trước không mở lớp hay tính điểm."), link(t("看这一课", "Preview", "Xem bài")));
@@ -139,6 +139,14 @@ export function tour(role: Audience, entry: string, landing: boolean, protectInp
       t("在这里选一晚看反馈和作业。往上还有每月录音，可以对比自己前后的发音。",
         "Choose a date to find feedback and homework. Above this list, compare your monthly recordings.",
         "Chọn một buổi để xem nhận xét và bài tập. Ở phía trên, hãy so sánh giọng nói qua các tháng."));
+  }
+  if (path === "/listening" || path.startsWith("/listening/")) {
+    add(".listen-pick", t("挑一段原声", "Pick a clip", "Chọn đoạn nghe"),
+      t("点题目看四组练习。左右箭头换题，回到话题页可以挑一堂课。", "Tap the title for four groups of lessons. Use the arrows to switch, or go back to Topics to choose a class.", "Bấm tên bài để xem bốn nhóm. Dùng mũi tên để đổi bài hoặc quay lại Chủ đề để chọn lớp."));
+    add(".listen-controls", t("先听原速", "Start at normal speed", "Nghe tốc độ thường trước"),
+      t("点黄色按钮播放或暂停。还没听清就打开 0.8×，再听一次。", "The yellow button plays and pauses. Switch on 0.8× for a slower listen.", "Nút màu vàng để phát hoặc tạm dừng. Bật 0,8× để nghe chậm hơn."));
+    add(".listen-exercise", t("猜一猜，再接话", "Listen, guess and respond", "Nghe, đoán rồi đáp lại"),
+      t("选一个答案，或直接看原话。再听一遍，试着接话，最后才看示例。不计分。", "Pick an answer or reveal the line. Replay, try a reply, then look at the example. No scores.", "Chọn đáp án hoặc xem lời thoại. Nghe lại, tự trả lời rồi mới xem câu mẫu. Không tính điểm."));
   }
   if (path.startsWith("/session/")) {
     add("#lesson, #night-result, main .empty", t("课堂的四个步骤", "Four steps in class", "Bốn bước trong lớp"),

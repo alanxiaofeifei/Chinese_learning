@@ -55,6 +55,11 @@ customPinyin({
   查过了: "chá guo le",
   看过: "kàn guo",
 
+  // 真人听辨里的可能补语、连说和句末助词。
+  接触不到: "jiē chù bu dào",
+  周五一定: "zhōu wǔ yí dìng",
+  收到通知了: "shōu dào tōng zhī le",
+
   // 口语卡中的谐音、多音字和轻声。
   连轴转: "lián zhóu zhuàn",
   百闻不如一见: "bǎi wén bù rú yí jiàn",
@@ -209,7 +214,7 @@ customPinyin({
 const DE2_WORDS = ["难得", "值得", "获得", "取得", "得到", "得出", "得知", "得分", "得意", "得罪", "心得", "所得", "不得不", "不得了", "笑不得"];
 /** “得”前面是这些字，或者在句首，读 děi（必须）。 */
 const BEFORE_DEI = "我你您他她它们就也还都总定必";
-const DEI_PHRASES = ["得加班", "得货比三家", "得吃多少", "得接着做", "得去接人", "得学学", "得保留"];
+const DEI_PHRASES = ["得加班", "得货比三家", "得吃多少", "得接着做", "得去接人", "得学学", "得保留", "得来两次", "得再确认"];
 
 function readDe(text: string, i: number): string {
   const inWord = DE2_WORDS.some((w) => {
