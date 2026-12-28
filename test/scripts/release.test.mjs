@@ -8,6 +8,12 @@ beforeEach((t) => {
   t.mock.method(console, "error", () => {});
 });
 
+function deployed(data, init, version = "new") {
+  const response = Response.json(data, init);
+  response.headers.set("X-App-Version", version);
+  return response;
+}
+
 const now = async () => {};
 const offline = () => { throw new Error("无权限", { cause: 403 }); };
 const fixture = Buffer.from("CREATE TABLE example(id TEXT);");
@@ -16,24 +22,86 @@ test("新版本没到之前不登录，到了以后只读验证教练身份", as
   const hits = [];
   await verify("new", "local", async (url, options) => {
     hits.push(url.split("/").pop());
-    if (url.endsWith("health")) return Response.json({ version: hits.length === 1 ? "old" : "new", database: true });
+    if (url.endsWith("health")) return deployed({ version: hits.length === 1 ? "old" : "new", database: true });
     if (url.endsWith("login")) {
       assert.equal(options.redirect, "error");
       assert.equal(options.method, "POST");
-      return Response.json({ role: "coach" }, { headers: { "Set-Cookie": "session=test; HttpOnly" } });
+      return deployed({ role: "coach" }, { headers: { "Set-Cookie": "session=test; HttpOnly" } });
     }
     assert.equal(options.headers.Cookie, "session=test");
     if (url.endsWith("/students/ready")) {
       assert.equal(options.method ?? "GET", "GET");
       assert.equal(options.body, undefined);
-      return Response.json({ ready: true });
+      return deployed({ ready: true });
     }
-    return Response.json({ role: "coach" });
+    return deployed({ role: "coach" });
   }, now);
   assert.deepEqual(hits, ["health", "health", "login", "me", "ready"]);
 });
 
-for (const problem of ["版本未更新", "数据库坏了", "登录失败", "身份不对", "学员账号未就绪"]) {
+test("版本切换时等旧站的 404 和旧版的成功响应过去，只重试落在旧版的接口", async () => {
+  const hits = [];
+  const waits = [];
+  let ready = 0;
+  let tips = 0;
+  await verify("new", "local", async (url, options) => {
+    hits.push(url.split("/").pop());
+    if (url.endsWith("/health")) return deployed({ version: "new", database: true });
+    if (url.endsWith("/login")) return deployed({ role: "coach" }, { headers: { "Set-Cookie": "session=demo" } });
+    assert.equal(options.headers.Cookie, "session=demo");
+    assert.equal(options.method ?? "GET", "GET");
+    if (url.endsWith("/me")) return deployed({ role: "coach" });
+    if (url.endsWith("/students/ready")) {
+      ready++;
+      if (ready === 1) return new Response(null, { status: 404 });
+      if (ready === 2) return deployed({ ready: true }, {}, "old");
+      return deployed({ ready: true });
+    }
+    assert.ok(url.endsWith("/review-tip"));
+    return deployed({ available: true }, {}, ++tips === 1 ? "old" : "new");
+  }, (ms) => waits.push(ms), true);
+  assert.deepEqual(hits, ["health", "login", "me", "ready", "ready", "ready", "review-tip", "review-tip"]);
+  assert.deepEqual(waits, [4000, 4000, 4000]);
+});
+
+test("旧版本登录返回的凭证不会交给后续检查，反复命中旧版也不会一直登录", async () => {
+  for (const persistent of [false, true]) {
+    let logins = 0;
+    let reads = 0;
+    const check = verify("new", "local", async (url, options) => {
+      if (url.endsWith("/health")) return deployed({ version: "new", database: true });
+      if (url.endsWith("/login")) {
+        const version = ++logins === 1 || persistent ? "old" : "new";
+        return deployed({ role: "coach" }, { headers: { "Set-Cookie": "session=" + version } }, version);
+      }
+      reads++;
+      assert.equal(options.headers.Cookie, "session=new");
+      return url.endsWith("/me") ? deployed({ role: "coach" }) : deployed({ ready: true });
+    }, now);
+    if (persistent) await assert.rejects(check);
+    else await check;
+    assert.equal(logins, persistent ? 3 : 2);
+    assert.equal(reads, persistent ? 0 : 2);
+  }
+});
+
+test("当前版本真的缺少接口，以及拒绝访问、限流或服务器出错，不能当作版本切换", async () => {
+  for (const status of [404, 401, 403, 429, 500]) {
+    let waits = 0;
+    let attempts = 0;
+    await assert.rejects(verify("new", "local", async (url) => {
+      if (url.endsWith("/health")) return deployed({ version: "new", database: true });
+      if (url.endsWith("/login")) return deployed({ role: "coach" }, { headers: { "Set-Cookie": "session=demo" } });
+      if (url.endsWith("/me")) return deployed({ role: "coach" });
+      attempts++;
+      return status === 404 ? deployed({}, { status }) : new Response(null, { status });
+    }, () => waits++));
+    assert.equal(waits, 0);
+    assert.equal(attempts, 1);
+  }
+});
+
+for (const problem of ["版本未更新", "数据库坏了", "登录失败", "身份不对", "学员账号未就绪", "学员接口始终是旧版本"]) {
   test(problem + "时退回实际发布的前一版并报错", async () => {
     let live = "v1";
     const api = async (path, method, body) => {
@@ -45,10 +113,13 @@ for (const problem of ["版本未更新", "数据库坏了", "登录失败", "�
       return { deployments: [{ id: live, versions: [{ version_id: live, percentage: 100 }] }] };
     };
     const request = async (url) => {
-      if (url.endsWith("health")) return Response.json({ version: problem === "版本未更新" ? "old" : "new", database: problem !== "数据库坏了" });
-      if (problem === "登录失败") return new Response(null, { status: 401 });
-      if (url.endsWith("/students/ready")) return Response.json({ ready: false });
-      return Response.json({ role: problem === "身份不对" && url.endsWith("me") ? "learner" : "coach" }, { headers: { "Set-Cookie": "session=test" } });
+      if (url.endsWith("health")) return deployed({ version: problem === "版本未更新" ? "old" : "new", database: problem !== "数据库坏了" });
+      if (problem === "登录失败") return deployed({}, { status: 401 });
+      if (url.endsWith("/students/ready")) {
+        if (problem === "学员接口始终是旧版本") return deployed({ ready: true }, {}, "old");
+        return deployed({ ready: false });
+      }
+      return deployed({ role: problem === "身份不对" && url.endsWith("me") ? "learner" : "coach" }, { headers: { "Set-Cookie": "session=test" } });
     };
     await assert.rejects(release(api, () => { live = "v2"; }, () => verify("new", "local", request, now)));
     assert.equal(live, "v1");
@@ -120,15 +191,15 @@ test("完整导出会持书签轮询，下载时不携带 Cloudflare 凭据", as
 test("发布时在已登录的会话里核对开关，配置不一致时不能报告成功", async () => {
   for (const enabled of [false, true]) {
     const request = async (url, options) => {
-      if (url.endsWith("health")) return Response.json({ version: "new", database: true });
-      if (url.endsWith("login")) return Response.json({ role: "coach" }, { headers: { "Set-Cookie": "session=demo" } });
+      if (url.endsWith("health")) return deployed({ version: "new", database: true });
+      if (url.endsWith("login")) return deployed({ role: "coach" }, { headers: { "Set-Cookie": "session=demo" } });
       assert.equal(options.headers.Cookie, "session=demo");
-      if (url.endsWith("me")) return Response.json({ role: "coach" });
-      if (url.endsWith("/students/ready")) return Response.json({ ready: true });
+      if (url.endsWith("me")) return deployed({ role: "coach" });
+      if (url.endsWith("/students/ready")) return deployed({ ready: true });
       assert.ok(url.endsWith("/api/review-tip"));
       assert.equal(options.method ?? "GET", "GET");
       assert.equal(options.body, undefined);
-      return Response.json({ available: enabled });
+      return deployed({ available: enabled });
     };
     await verify("new", "local", request, now, enabled);
     await assert.rejects(verify("new", "local", request, now, !enabled), /复习配置/);
