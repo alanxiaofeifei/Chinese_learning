@@ -6,8 +6,10 @@ import { words as t } from "./lang.ts";
 
 export function Shortcuts({ lang, close, show, role }: Pick<Controls, "role" | "lang" | "close" | "show">) {
   const { pathname } = useLocation();
-  // 上课或填写口令时，保留当前标签页和未完成的输入。
-  const [keepPage] = useState(() => pathname.startsWith("/session/") || Boolean(document.querySelector<HTMLInputElement>("#passcode")?.value || document.querySelector<HTMLInputElement>("#username")?.value));
+  // 刚登录的这一帧，旧表单可能还没卸载。只有访客才有尚未提交的登录信息。
+  const [keepPage] = useState(() => pathname.startsWith("/session/") || (role === "guest" && Boolean(
+    document.querySelector<HTMLInputElement>("#passcode")?.value || document.querySelector<HTMLInputElement>("#username")?.value,
+  )));
   const target = keepPage ? "_blank" : undefined;
   const here = pathname === "/shadow" || pathname.startsWith("/shadow/");
   return (

@@ -2,9 +2,17 @@
 
 更新时间为 2026 年 12 月 28 日（越南时间）。
 
-**阶段 1 至 5 和收尾已完成。课后改进做到 5.26，开课时间为晚上六点半。** [打开网站](https://chinese.alanzhu.dev) · [教练查看最近更新](https://chinese.alanzhu.dev/updates) · [上线总结和验收](REPORT.md)
+**阶段 1 至 5 和收尾已完成。课后改进做到 5.27，开课时间为晚上六点半。** [打开网站](https://chinese.alanzhu.dev) · [教练查看最近更新](https://chinese.alanzhu.dev/updates) · [上线总结和验收](REPORT.md)
 
 **下一步**　教练需要加人时可直接用[学员管理](https://chinese.alanzhu.dev/students)，不必再配置部署密钥。阶段 1 至 5 和收尾没有待开发项。越南语只做了[试课规划](VIETNAMESE-PLAN.md)，等负责人明确说开始。阶段 6 未开始。
+
+## 5.27 登录后从指引直达学员管理
+
+- **开课前**　刚登录就能点「新手指引」里的「学员管理」，留在当前标签页。普通登录不会再被当成正在共享的课堂。学员可以从指引直接去跟读，看不到名单入口。
+- **上课时**　指引里的快捷入口仍另开标签页，保留黑板和输入。查看其他学员前请先暂停屏幕共享。离开名单直接收起旧画面，防止名单和下一页短暂重叠。打开指引前只填了一部分登录信息也能保留。
+- **试课**　用本地的虚构教练和两个手机窗口演练新学员首次登录、越南语指引和复习入口、原学员从口令改用账号。用新账号登录后原学员八张学习表逐项一致，新学员从空记录开始。Chromium 的连续演练一度触发每分钟 10 次登录限制。保留限制，在下个时间窗通过。WebKit 和 Firefox 也通过。线上没有创建学员或替原学员改登录方式。
+- **验证**　新加的教练、学员指引测试各在修复前复现一次新开标签页的问题。切页时的检查还复现了名单留在画面里的问题。调整后，Chromium 常规和减少动效、WebKit 各通过四项首次登录与切页测试。生产构建在 390 和 1280 像素下分别核对两种动效设置，离开名单不再生成单独的名单画面。`npm run check` 通过 566 项应用与接口、55 项脚本测试。构建演练通过，首屏 gzip 125.34 KB。
+- **界面**　使用虚构资料在 Chromium、WebKit 和 Firefox 核对 320 至 1360 像素的明、暗色和中英越三语，共 108 个页面状态。18 次 axe-core 检查未报告违规。[教练指引](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/78151eed399fbd9b81403e97e2f659cc42d8b06dc155e795c42ee1608272c647/5.27/1280-coach-guide.png) · [学员管理](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/78151eed399fbd9b81403e97e2f659cc42d8b06dc155e795c42ee1608272c647/5.27/1280-coach-list.png) · [手机深色](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/78151eed399fbd9b81403e97e2f659cc42d8b06dc155e795c42ee1608272c647/5.27/390-coach-list.png) · [越南语学员指引](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/78151eed399fbd9b81403e97e2f659cc42d8b06dc155e795c42ee1608272c647/5.27/390-learner-guide.png) · [直达跟读](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/78151eed399fbd9b81403e97e2f659cc42d8b06dc155e795c42ee1608272c647/5.27/390-learner-shadow.png) · [最近更新](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/78151eed399fbd9b81403e97e2f659cc42d8b06dc155e795c42ee1608272c647/5.27/1280-coach-update.png)
 
 ## 5.26 教练管理学员
 
@@ -15,6 +23,7 @@
 - **性能**　一次本地四倍降速测试在 390 像素出现一个 87 毫秒长任务，保留原门槛连续复测三轮，手机和桌面均无长任务或布局偏移。慢网手机三种身份的首次交互最迟 2.07 秒完成，千场模拟课的首页在 0.48 秒内打开。发布结果见[主分支 CI](https://github.com/alanxiaofeifei/Chinese_learning/actions/workflows/ci.yml?query=branch%3Amain)和[线上版本](https://chinese.alanzhu.dev/api/health)。
 - **上线**　[#62](https://github.com/alanxiaofeifei/Chinese_learning/pull/62) 合并后，[主分支检查](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/52234375921)的 Chromium、减少动效和 WebKit 各通过 162 项。首次发布已核对私有备份。相邻请求分别到达新版和 5.25，旧版没有学员检查接口，返回 404 后触发代码回退。对同一提交 `2a761af` 重跑失败的发布任务，版本、数据库、教练登录、学员账号和 AI 配置均通过。核对了正式站点首页、三语登录、访客不可访问名单。用正式静态文件和本机虚构资料确认「最近更新」、添加入口与学习进度，未在正式库试建账号。
 - **发布检查改进**　为避免把旧版本的成功响应或 404 当成新版结果，每步核对实际响应的提交号。只重试遇到旧版本的那一步，保留回退和全部原有校验。用相邻请求命中不同版本的模拟情景先复现，再验证修复。本地 `npm run check` 通过 566 项应用与接口、55 项脚本测试，构建演练和首屏体积检查通过。
+- [发布修正 #63](https://github.com/alanxiaofeifei/Chinese_learning/pull/63) 合并后的[主分支检查](https://github.com/alanxiaofeifei/Chinese_learning/actions/runs/52239284422)三轮各通过 162 项。正式发布遇到一次旧版响应，等待同步后教练登录、学员就绪和 AI 配置全部通过。随后核对首页、健康检查、访客状态、名单和学员就绪接口，返回版本均为 `7c11381`。访客的三个受限请求都返回 401。
 - 本地虚构数据截图包括[教练入口](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/1384020a60113be6111c72d7ab97c2d349cb7924643ba3a918d8a8fc80a0b196/5.26/1280-class.png)、[电脑名单](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/1384020a60113be6111c72d7ab97c2d349cb7924643ba3a918d8a8fc80a0b196/5.26/1280-list.png)、[添加学员](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/1384020a60113be6111c72d7ab97c2d349cb7924643ba3a918d8a8fc80a0b196/5.26/1280-add.png)、[上课](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/1384020a60113be6111c72d7ab97c2d349cb7924643ba3a918d8a8fc80a0b196/5.26/1280-live.png)、[成长](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/1384020a60113be6111c72d7ab97c2d349cb7924643ba3a918d8a8fc80a0b196/5.26/1280-growth.png)、[深色手机](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/1384020a60113be6111c72d7ab97c2d349cb7924643ba3a918d8a8fc80a0b196/5.26/390-list.png)、[共享提醒](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/1384020a60113be6111c72d7ab97c2d349cb7924643ba3a918d8a8fc80a0b196/5.26/390-shield.png)和[新手指引](https://raw.githubusercontent.com/alanxiaofeifei/Chinese_learning/1384020a60113be6111c72d7ab97c2d349cb7924643ba3a918d8a8fc80a0b196/5.26/320-guide.png)。
 
 ## 5.25 先分开每位学员的记录
