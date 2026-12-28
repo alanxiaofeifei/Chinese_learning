@@ -131,6 +131,8 @@ export async function verify(version, passcode, request = fetch, wait = pause, e
       if (!login.ok || !cookie || (await login.json()).role !== "coach") break;
       const me = await get("me", { headers: { Cookie: cookie } });
       if (!me.ok || (await me.json()).role !== "coach") break;
+      const accounts = await get("students/ready", { headers: { Cookie: cookie } });
+      if (!accounts.ok || (await accounts.json()).ready !== true) break;
       if (expectedTips !== undefined) {
         const response = await get("review-tip", { headers: { Cookie: cookie } });
         if (!response.ok || (await response.json()).available !== expectedTips) break;
@@ -139,7 +141,7 @@ export async function verify(version, passcode, request = fetch, wait = pause, e
     }
     await wait(4000);
   }
-  throw new Error("版本、数据库、登录或复习配置检查未通过");
+  throw new Error("版本、数据库、登录、学员账号或复习配置检查未通过");
 }
 
 export async function release(api, publish, check) {

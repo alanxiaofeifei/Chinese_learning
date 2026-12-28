@@ -20,7 +20,7 @@ export interface Step {
 const link = (label: Line) => ({ label, opens: "page" as const });
 const popup = (label: Line) => ({ label, opens: "dialog" as const });
 
-export function tour(role: Audience, entry: string, landing: boolean, protectInput: boolean): Step[] {
+export function tour(role: Audience, entry: string, landing: boolean, protectInput: boolean, protectedList = false): Step[] {
   const steps: Step[] = [];
   let path = entry;
   function add(target: string, title: Line, detail: Line, action?: Step["try"]) {
@@ -33,11 +33,11 @@ export function tour(role: Audience, entry: string, landing: boolean, protectInp
         "This also changes the voice and captions in the intro. Close the tour and tap the cover to watch.",
         "Đổi ngôn ngữ ở đây để đổi cả giọng đọc và phụ đề. Đóng hướng dẫn rồi bấm ảnh để xem video."));
     add(".login", t("从这里进入课堂", "Sign in here", "Vào lớp ở đây"),
-      t("先接通视频通话，再输入自己的口令。学员和教练会看到不同的首页。指引不会代你登录。",
-        "Join your video call, then enter your own passcode. Learners and coaches have different home pages. This tour won’t sign you in.",
-        "Vào cuộc gọi video rồi nhập mật khẩu của bạn. Học viên và người hướng dẫn có trang riêng. Phần này sẽ không đăng nhập giúp bạn."));
+      t("先接通视频，再输入学员账号和密码。教练和只有口令的学员留空账号。指引不会代你登录。",
+        "Join the call, then enter your username and password. Coaches and anyone with just a passcode leave the username blank. This tour won’t sign you in.",
+        "Vào cuộc gọi rồi nhập tên đăng nhập và mật khẩu. Người hướng dẫn và học viên chỉ có mật khẩu hãy để trống tên đăng nhập. Hướng dẫn không đăng nhập thay bạn."));
     if (protectInput) {
-      add(".browse-link", t("口令还留在原处", "Your input is still here", "Mật khẩu vẫn còn ở đây"),
+      add(".browse-link", t("输入的内容还在", "Your input is still here", "Thông tin đã nhập vẫn còn"),
         t("下次也可以先点这里，免登录看图练习。这次留在本页，关掉指引就能接着登录。",
           "This link lets you try a picture lesson as a guest. We’ll stay here so you can finish signing in.",
           "Liên kết này cho phép luyện nói theo tranh khi chưa đăng nhập. Hãy đóng hướng dẫn để tiếp tục đăng nhập."));
@@ -79,6 +79,24 @@ export function tour(role: Audience, entry: string, landing: boolean, protectInp
       t("学员可以在这里读板书、看例句和复习。你也可以检查错句、补上改法或录一遍示范。",
         "Learners find boards, examples and corrections here. You can edit a correction or record a model reading.",
         "Học viên xem lại bảng, câu ví dụ và câu đã sửa ở đây. Bạn có thể sửa câu hoặc thu âm mẫu."));
+    add(".classroom-bar", t("看一眼当前学员", "Check the student", "Kiểm tra học viên"),
+      t("开课前先核对名字。需要换人时，先暂停共享屏幕，再从「学员管理」选课或看进度。",
+        "Check the name before class. Pause screen sharing, then open Manage students to switch or see progress.",
+        "Kiểm tra tên trước khi dạy. Tạm dừng chia sẻ màn hình rồi mở Quản lý học viên để đổi người học hoặc xem tiến bộ."));
+  } else if (path === "/students" && protectedList && role === "coach") {
+    add(".student-shield", t("名单只给你看", "Keep the list private", "Giữ kín danh sách"),
+      t("如果还在共享屏幕，先暂停共享。点「查看学员名单」后可以添加学员、管理账号和查看学习进度。",
+        "Pause screen sharing first. Show students opens the roster to add students, manage logins and check progress.",
+        "Tạm dừng chia sẻ trước. Bấm Xem danh sách để thêm học viên, quản lý tài khoản và xem tiến bộ."));
+  } else if (path === "/students" && role === "coach") {
+    add(".student-add", t("开一个独立账号", "Add a learner", "Thêm tài khoản"),
+      t("设置显示名、学员账号和密码。新学员从零开始，原来的课全部保留。请私下发送登录信息。",
+        "Set a name, username and password. New students start fresh. Existing records stay put. Share login details privately.",
+        "Đặt tên hiển thị, tên đăng nhập và mật khẩu. Học viên mới bắt đầu từ đầu. Bài cũ vẫn được lưu. Gửi riêng thông tin đăng nhập."));
+    add(".student-list li:first-child, .student-tools:has(~ .student-list:empty)", t("选学员，再上课", "Choose who to teach", "Chọn học viên trước khi dạy"),
+      t("「进入课堂」切换学员，「学习进度」看记录。「账号设置」可以重设密码或停用登录。指引不会修改资料。",
+        "Classroom switches students. Progress opens their history. Account lets you reset passwords or pause access. This tour changes nothing.",
+        "Vào lớp để đổi học viên, Tiến bộ để xem lịch sử. Vào Tài khoản để đặt lại mật khẩu hoặc tạm khóa. Hướng dẫn không sửa dữ liệu."));
   } else if (path === "/" && role === "learner") {
     add(".join-lesson, .tonight-topic .cover-actions", t("上课点哪里？", "Join or prepare", "Vào lớp ở đâu?"),
       t("正在上课时，点「进入课堂」。还没开始时，可以先预习今天的问题和目标句。",

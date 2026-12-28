@@ -236,3 +236,43 @@
   .site-header:has(.welcome-languages) .welcome-languages { width: 100%; }
   .welcome-languages button { flex: 1; }
 }
+
+.login label small { margin-left: .65em; font-size: .875rem; color: var(--soft); font-weight: 400; }
+.login #username { display: block; margin: .35rem 0 .85rem; }
+.classroom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  margin: -.5rem 0 .85rem;
+  padding: 0 0 .35rem;
+  border-bottom: 1px solid var(--line);
+  font-size: .9rem;
+  color: var(--soft);
+  line-height: 1.4;
+}
+.classroom-bar bdi, .site-footer bdi { color: var(--ink); font-weight: 700; overflow-wrap: anywhere; }
+.classroom-bar bdi { margin: 0 .25em; }
+.classroom-bar a {
+  display: flex;
+  align-items: center;
+  border-radius: .55rem;
+  padding: .35rem .55rem;
+  min-height: 2.75rem;
+  background: color-mix(in srgb, var(--action) 8%, var(--surface));
+  text-decoration: none;
+  font-weight: 600;
+  max-width: 58%;
+  flex-shrink: 0;
+}
+.classroom-bar a:hover { text-decoration: underline; }
+.classroom-bar .icon { width: 1.1rem; }
+@media (max-width: 36rem) {
+  .classroom-bar a { max-width: 51%; }
+  .classroom-bar .icon:last-child { display: none; }
+  .classroom-bar .ui-label.inline > span { display: block; margin: 0; }
+}
+.export-note { margin-block: .75rem .5rem; }
+.notes .classroom-bar a { max-width: 54%; }
+.notes .classroom-bar .icon:last-child { display: none; }
+.notes .classroom-bar .ui-label.inline > span { display: block; margin: 0; }

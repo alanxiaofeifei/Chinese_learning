@@ -1,3 +1,4 @@
+import { classroomUrl } from "../classroom.ts";
 import type { Role } from "../../shared/types.ts";
 import { phraseSlot, type Recording } from "../../shared/voice.ts";
 import { questionSlot, textSlot, type PrivateText } from "../../shared/shadow.ts";
@@ -43,7 +44,7 @@ function voice(zh: string, slot: string, recordings: Map<string, Recording>, tra
   const match = matchVoice(zh);
   return {
     zh, slot, record, translation: translation ?? match?.line,
-    src: record ? "/api/recordings/" + record.id : match?.line.src ?? "",
+    src: record ? classroomUrl("/api/recordings/" + record.id) : match?.line.src ?? "",
     source: record ? undefined : match?.passage,
     duration: record?.durationMs ?? (match ? (match.line.end - match.line.start) * 1000 : undefined),
   };

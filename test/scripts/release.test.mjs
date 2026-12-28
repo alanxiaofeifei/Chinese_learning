@@ -23,12 +23,17 @@ test("新版本没到之前不登录，到了以后只读验证教练身份", as
       return Response.json({ role: "coach" }, { headers: { "Set-Cookie": "session=test; HttpOnly" } });
     }
     assert.equal(options.headers.Cookie, "session=test");
+    if (url.endsWith("/students/ready")) {
+      assert.equal(options.method ?? "GET", "GET");
+      assert.equal(options.body, undefined);
+      return Response.json({ ready: true });
+    }
     return Response.json({ role: "coach" });
   }, now);
-  assert.deepEqual(hits, ["health", "health", "login", "me"]);
+  assert.deepEqual(hits, ["health", "health", "login", "me", "ready"]);
 });
 
-for (const problem of ["版本未更新", "数据库坏了", "登录失败", "身份不对"]) {
+for (const problem of ["版本未更新", "数据库坏了", "登录失败", "身份不对", "学员账号未就绪"]) {
   test(problem + "时退回实际发布的前一版并报错", async () => {
     let live = "v1";
     const api = async (path, method, body) => {
@@ -42,7 +47,8 @@ for (const problem of ["版本未更新", "数据库坏了", "登录失败", "�
     const request = async (url) => {
       if (url.endsWith("health")) return Response.json({ version: problem === "版本未更新" ? "old" : "new", database: problem !== "数据库坏了" });
       if (problem === "登录失败") return new Response(null, { status: 401 });
-      return Response.json({ role: url.endsWith("me") ? "learner" : "coach" }, { headers: { "Set-Cookie": "session=test" } });
+      if (url.endsWith("/students/ready")) return Response.json({ ready: false });
+      return Response.json({ role: problem === "身份不对" && url.endsWith("me") ? "learner" : "coach" }, { headers: { "Set-Cookie": "session=test" } });
     };
     await assert.rejects(release(api, () => { live = "v2"; }, () => verify("new", "local", request, now)));
     assert.equal(live, "v1");
@@ -118,6 +124,7 @@ test("发布时在已登录的会话里核对开关，配置不一致时不能�
       if (url.endsWith("login")) return Response.json({ role: "coach" }, { headers: { "Set-Cookie": "session=demo" } });
       assert.equal(options.headers.Cookie, "session=demo");
       if (url.endsWith("me")) return Response.json({ role: "coach" });
+      if (url.endsWith("/students/ready")) return Response.json({ ready: true });
       assert.ok(url.endsWith("/api/review-tip"));
       assert.equal(options.method ?? "GET", "GET");
       assert.equal(options.body, undefined);

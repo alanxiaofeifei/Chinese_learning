@@ -25,7 +25,7 @@ export default function Directory({ role, lang, show, close, tools, reminder }: 
             placeholder={words("试试「复习」或「黑板」", "Try Review or Blackboard", "Thử tìm Ôn tập hoặc Bảng")[lang]} />
           {active && <button className="link" type="button" onClick={() => set("")}>{words("清空", "Clear", "Xóa")[lang]}</button>}
         </div>
-        {!active && <Shortcuts lang={lang} close={close} show={show} />}
+        {!active && <Shortcuts role={role} lang={lang} close={close} show={show} />}
         <div className="guide-results" role="status">
           {count ? words(count + " 条说明", count + " tips", count + " mục")[lang]
             : words("没找到。试试更短的词，或换一种语言。", "Try a shorter word or a different language.", "Thử từ ngắn hơn hoặc ngôn ngữ khác.")[lang]}

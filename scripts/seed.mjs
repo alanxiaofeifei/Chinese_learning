@@ -12,6 +12,8 @@ try {
   db.exec("BEGIN IMMEDIATE");
   if (browser) {
     // Playwright 专用模拟库，每轮从相同的本地演示数据开始。
+    db.exec("DELETE FROM students WHERE id <> 'original'");
+    db.exec("UPDATE students SET name = '原学员', username = NULL, password_hash = NULL, enabled = 1, login_version = 0, revision = 0, ai_enabled = 1 WHERE id = 'original'");
     for (const table of ["shadow_texts", "recordings", "content_issues", "topic_checks", ...Object.keys(data).reverse()]) db.exec("DELETE FROM " + table);
   }
   if (!db.prepare("SELECT id FROM sessions WHERE id = 'demo-s0'").get()) {

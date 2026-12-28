@@ -1,5 +1,7 @@
 import type { Context, MiddlewareHandler } from "hono";
 import { deleteCookie, getSignedCookie, setSignedCookie } from "hono/cookie";
+import { usernamePattern } from "../shared/students.ts";
+import { matches } from "./password.ts";
 import { ORIGINAL } from "../shared/backup.ts";
 import type { Role } from "../shared/types.ts";
 
@@ -34,9 +36,28 @@ export async function roleForPasscode(env: Env, passcode: string): Promise<Role 
   return coach ? "coach" : learner ? "learner" : null;
 }
 
-export async function logIn(c: Context<AppEnv>, role: Role): Promise<void> {
+// 填了账号只匹配学员，绝不回退到教练口令。原学员设定账号后旧口令失效。
+export async function authenticate(env: Env, username: unknown, passcode: string) {
+  if (username !== undefined && typeof username !== "string") return null;
+  const login = username?.trim().toLowerCase();
+  if (login && !usernamePattern.test(login)) return null;
+  if (!login) {
+    const role = await roleForPasscode(env, passcode.trim());
+    if (role !== "learner") return role ? { role } : null;
+  }
+  const account = await env.DB.prepare(
+    "SELECT id, enabled, login_version, password_hash FROM students WHERE " +
+    (login ? "username = ?" : "id = ? AND username IS NULL"),
+  ).bind(login || ORIGINAL).first<{ id: string; enabled: number; login_version: number; password_hash: string }>();
+  if (login && !await matches(passcode, account?.password_hash)) return null;
+  if (!account?.enabled) return null;
+  return { role: "learner" as const, account };
+}
+
+export async function logIn(c: Context<AppEnv>, role: Role, account?: { id: string; login_version: number }): Promise<void> {
   const expires = Date.now() + MAX_AGE * 1000;
-  await setSignedCookie(c, COOKIE, `${role}.${expires}`, c.env.SESSION_SECRET, {
+  const value = account ? `learner.${expires}.${account.id}.${account.login_version}` : `${role}.${expires}`;
+  await setSignedCookie(c, COOKIE, value, c.env.SESSION_SECRET, {
     path: "/",
     httpOnly: true,
     secure: new URL(c.req.url).protocol === "https:",

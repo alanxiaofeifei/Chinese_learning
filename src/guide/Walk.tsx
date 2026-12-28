@@ -48,7 +48,9 @@ export default function Walk({ role, lang, show, close, tools, reminder }: Contr
   const pathname = useLocation().pathname.replace(/\/+$/, "") || "/";
   const navigate = useNavigate();
   const { locale } = useDisplay();
-  const [steps] = useState(() => tour(role, pathname, Boolean(locale), Boolean(document.querySelector<HTMLInputElement>("#passcode")?.value)));
+  const [steps] = useState(() => tour(role, pathname, Boolean(locale),
+    Boolean(document.querySelector<HTMLInputElement>("#passcode")?.value || document.querySelector<HTMLInputElement>("#username")?.value),
+    Boolean(document.querySelector(".student-shield"))));
   const [index, jump] = useState(0);
   const [exploring, explore] = useState(false);
   const [anchor, setAnchor] = useState<{ step: Step; element?: HTMLElement }>();

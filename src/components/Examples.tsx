@@ -1,3 +1,4 @@
+import { useData } from "../data.tsx";
 import { Ui } from "./Ui.tsx";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { Practice } from "../../shared/examples.ts";
@@ -29,10 +30,13 @@ export function Examples({ defer = false, ...props }: Practice & { defer?: boole
 }
 
 export function NoteExamples({ mistake, topicId }: { mistake: Mistake; topicId?: string }) {
+  const { snap } = useData();
   const [open, setOpen] = useState(false);
   return (
     <details className="note-examples" onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary><Ui inline zh="练例句 / 问 AI" en="Examples & AI" vi="Ví dụ & AI" /></summary>
+      <summary>{snap?.tipsAllowed === false
+        ? <Ui inline zh="练例句" en="Examples" vi="Ví dụ" />
+        : <Ui inline zh="练例句 / 问 AI" en="Examples & AI" vi="Ví dụ & AI" />}</summary>
       {open && <Examples corrections={[mistake]} topicId={topicId} />}
     </details>
   );

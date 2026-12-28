@@ -77,8 +77,10 @@ export interface Relapse {
   previousBox: number;
 }
 
-/** 前端一次拿到的全部学习数据。两个人用，数据量小，不分页。 */
+/** 一次仅返回当前师生的课堂，学员端没有账号名单。 */
 export interface Snapshot {
+  student?: import("./students.ts").Classroom;
+  tipsAllowed?: boolean;
   recordings?: import("./voice.ts").Recording[];
   role: Role;
   today: string;

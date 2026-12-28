@@ -160,6 +160,7 @@ test("小屏写四行板书后，前后换题不滚走黑板", async ({ page }) 
   await page.getByRole("button", { name: "上一个" }).click();
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   await expect(field).toBeInViewport({ ratio: 1 });
+  await expect(page.locator(".notes .classroom-bar a")).toContainText("学员管理");
   // 多了跟读入口后，小屏课堂菜单仍应在同一行，保留黑板和换题的空间。
   const nav = page.locator(".site-header nav a");
   await expect(nav.filter({ hasText: "跟读" })).toBeInViewport({ ratio: 1 });

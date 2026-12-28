@@ -1,3 +1,4 @@
+import { classroomHeaders } from "./classroom.ts";
 import type { Snapshot } from "../shared/types.ts";
 
 declare global {
@@ -14,12 +15,12 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T>(method: string, path: string, body?: unknown, options?: Pick<RequestInit, "keepalive" | "signal">): Promise<T> {
+export async function api<T>(method: string, path: string, body?: unknown, options?: Pick<RequestInit, "keepalive" | "signal">, select?: string): Promise<T> {
   const first = method === "GET" && path === "/state" ? window.firstStateRequest : undefined;
   if (first) delete window.firstStateRequest;
   const res = await (first?.pending ?? fetch(`/api${path}`, {
     method, ...options,
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...classroomHeaders(select) },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   })).catch(() => null);
   if (!res) throw new ApiError(0, "网络断了，检查一下再试");

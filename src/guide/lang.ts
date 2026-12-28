@@ -1,3 +1,4 @@
+import { classroomKey } from "../classroom.ts";
 import type { Language } from "../display.tsx";
 import type { Role } from "../../shared/types.ts";
 import type { Line } from "../../content/types.ts";
@@ -8,7 +9,7 @@ export function words(zh: string, en: string, vi: string): Line {
   return { zh, en, vi };
 }
 
-export const skipKey = (role: Audience) => "guide:skip:" + role;
+export const skipKey = (role: Audience) => role === "learner" ? classroomKey("guide:skip:" + role) : "guide:skip:" + role;
 
 export function skipped(role: Audience) {
   try { return localStorage.getItem(skipKey(role)) === "1"; }

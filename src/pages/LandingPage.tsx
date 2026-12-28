@@ -12,13 +12,14 @@ export function LandingPage() {
   const { act } = useData();
   const { locale } = useDisplay();
   const language = locale ?? "zh";
+  const [username, setUsername] = useState("");
   const [passcode, setPasscode] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function logIn(e: SubmitEvent) {
     e.preventDefault();
     setBusy(true);
-    await act(() => api("POST", "/login", { passcode }));
+    await act(() => api("POST", "/login", { username: username.trim() || undefined, passcode }));
     setBusy(false);
   }
 
@@ -36,7 +37,12 @@ export function LandingPage() {
           vi: "Hẹn nhau lúc 6 giờ rưỡi tối. Cùng gọi video một tiếng, xem tranh và luyện nói tiếng Trung về cuộc sống và công việc.",
         }[language]}</p>
         <form className="login" onSubmit={logIn}>
-          <label htmlFor="passcode"><Ui inline zh="口令" en="Passcode" vi="Mật khẩu" /></label>
+          <label htmlFor="username"><Ui inline zh="学员账号" en="Student username" vi="Tên đăng nhập học viên" />
+            <small><Ui inline zh="只有口令就留空" en="Leave blank for passcode only" vi="Chỉ có mật khẩu thì để trống" /></small>
+          </label>
+          <input id="username" name="username" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false}
+            value={username} onChange={(e) => setUsername(e.target.value)} maxLength={32} />
+          <label htmlFor="passcode"><Ui inline zh={username.trim() ? "密码" : "口令"} en={username.trim() ? "Password" : "Passcode"} vi="Mật khẩu" /></label>
           <div className="row">
             <input id="passcode" type="password" autoComplete="current-password" value={passcode} onChange={(e) => setPasscode(e.target.value)} required />
             <button type="submit" className="primary" disabled={busy}>

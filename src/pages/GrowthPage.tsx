@@ -1,3 +1,4 @@
+import { classroomUrl } from "../classroom.ts";
 import { Ui } from "../components/Ui.tsx";
 import { Gloss } from "../components/Zh.tsx";
 import { badgeName, badgeRule } from "../../content/rewardCopy.ts";
@@ -22,12 +23,14 @@ export function GrowthPage({ snap }: { snap: Snapshot }) {
       <div className="live-head">
         <h1><Ui inline zh="成长" en="Progress" vi="Tiến bộ" /></h1>
         {snap.role === "coach" && (
-          <a className="button" href="/api/export" download><Ui zh="下载全部记录（JSON）" en="Export records (JSON)" vi="Tải dữ liệu (JSON)" /></a>
+          <a className="button" href={classroomUrl("/api/export")} download><Ui zh="下载当前学员记录（JSON）" en="Export this student’s records (JSON)" vi="Tải dữ liệu của học viên này (JSON)" /></a>
         )}
       </div>
       {snap.role === "coach" && (
         <>
-          <p className="muted">下载文件含两个人的学习记录和录音目录，请存到私人设备。语音文件另存在私有存储中。</p>
+          <p className="muted export-note"><Ui zh="只下载当前学员的课堂记录和录音目录，不含密码或音频。请存到私人设备。"
+            en="Only this student’s records and recording list are included. No passwords or audio. Keep the file private."
+            vi="Chỉ tải dữ liệu và danh sách bản thu của học viên này. Không gồm mật khẩu hay tệp âm thanh. Hãy giữ tệp riêng tư." /></p>
           <BackupStatus today={snap.today} />
         </>
       )}

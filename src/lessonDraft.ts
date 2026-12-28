@@ -1,3 +1,4 @@
+import { classroomKey } from "./classroom.ts";
 import { MAX_TAKEAWAYS } from "../shared/review.ts";
 import { isGuess, type Guess } from "../shared/observations.ts";
 import type { Role } from "../shared/types.ts";
@@ -17,8 +18,8 @@ interface Draft {
   takeaways: string[];
 }
 
-const prefix = "lesson:";
-export const draftKey = (id: string, role: Role) => `${prefix}${role}:${id}`;
+const prefix = () => classroomKey("lesson:");
+export const draftKey = (id: string, role: Role) => `${prefix()}${role}:${id}`;
 
 export function readDraft(key: string, size: number): Draft {
   const empty: Draft = { step: "review", index: 0, feedback: "", guess: null, takeaways: [] };
@@ -52,7 +53,7 @@ export function writeDraft(key: string, draft: Draft) {
 export function cleanDrafts(activeId?: string) {
   try {
     for (const key of Object.keys(localStorage)) {
-      if (key.startsWith(prefix) && (!activeId || !key.endsWith(":" + activeId))) localStorage.removeItem(key);
+      if (key.startsWith(prefix()) && (!activeId || !key.endsWith(":" + activeId))) localStorage.removeItem(key);
     }
   } catch {
     // 隐私模式下可能不能读取。
