@@ -1,3 +1,4 @@
+import { applyD1Migrations } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import app from "../../worker/index.ts";
@@ -36,6 +37,7 @@ function completion(value: unknown) {
 let learner: string;
 let coach: string;
 beforeEach(async () => {
+  await applyD1Migrations(env.DB, env.TEST_MIGRATIONS);
   model.mockReset();
   vi.stubGlobal("fetch", model);
   learner ??= await login("learner-test");

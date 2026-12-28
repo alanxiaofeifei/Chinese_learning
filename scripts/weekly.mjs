@@ -1,7 +1,7 @@
 import { gzipSync, gunzipSync } from "node:zlib";
 import { APP_TIMEZONE } from "../timezone.ts";
 import { localDate, weekStart } from "../shared/date.ts";
-import { BACKUP_TABLES } from "../shared/backup.ts";
+import { BACKUP_TABLES, DATABASE_TABLES } from "../shared/backup.ts";
 import { RETAIN, WEEKLY_STATUS } from "../shared/weekly.ts";
 import { exportSql, privateBucket } from "./release.mjs";
 
@@ -19,12 +19,12 @@ function snapshots(rows, through) {
   return [...new Set(names)].sort().reverse();
 }
 
-function checkTables(sql) {
+function checkTables(sql, required = DATABASE_TABLES) {
   // 只识别建表语句，不执行线上导出的 SQL。
   const tables = new Set(Array.from(sql.toString().matchAll(
     /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:"|`|\[)?(\w+)/gi,
   ), (m) => m[1]));
-  if (!BACKUP_TABLES.every((name) => tables.has(name))) throw new Error("周备份表不完整");
+  if (!required.every((name) => tables.has(name))) throw new Error("周备份表不完整");
 }
 
 export async function roundTrip(api, path, source) {
@@ -47,7 +47,8 @@ export async function weeklyBackup(api, database, time = new Date(), getSql = ex
   const reused = existing.includes(name);
   if (reused) {
     // 同周重试先核对已有备份，可以接着完成上次中断的轮换。
-    checkTables(gunzipSync(await api(path, "GET", undefined, true)));
+    // 账号功能上线前已生成的同周文件只有八张学习表。
+    checkTables(gunzipSync(await api(path, "GET", undefined, true)), day <= "2026-12-28" ? BACKUP_TABLES : DATABASE_TABLES);
   } else {
     const sql = await getSql(api, database);
     checkTables(sql);

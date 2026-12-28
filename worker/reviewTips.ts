@@ -54,7 +54,7 @@ async function suggest(key: string, { sentence, question }: TipRequest) {
 export const reviewTips = new Hono<AppEnv>();
 
 // 只读配置检查供登录后的弹窗和发布流程使用。不请求模型，也不返回密钥。
-reviewTips.get("/", (c) => c.json({ available: enabled(c.env.OPENAI_API_KEY) }));
+reviewTips.get("/", (c) => c.json({ available: enabled(c.env.OPENAI_API_KEY) && (c.get("role") === "coach" || !!c.get("student").ai_enabled) }));
 
 reviewTips.post("/", bodyLimit({ maxSize: 4096, onError: (c) => c.json({ error: "内容太长" }, 413) }), async (c) => {
   if (c.get("role") !== "learner" || c.req.header("Origin") !== new URL(c.req.url).origin) {
@@ -65,7 +65,7 @@ reviewTips.post("/", bodyLimit({ maxSize: 4096, onError: (c) => c.json({ error: 
   }
   const input = parseRequest(await c.req.json().catch(() => null));
   if (!input) return c.json({ error: "请核对一句中文和问题，移除个人信息并确认" }, 400);
-  if (!enabled(c.env.OPENAI_API_KEY)) return c.json({ error: "AI 短建议尚未开启" }, 503);
+  if (!c.get("student").ai_enabled || !enabled(c.env.OPENAI_API_KEY)) return c.json({ error: "AI 短建议尚未开启" }, 503);
 
   // 错误、拒答和超时只返回统一提示。问题、回答和上游错误正文都不写入日志和学习记录。
   try {
