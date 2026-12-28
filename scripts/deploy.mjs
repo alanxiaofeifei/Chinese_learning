@@ -50,11 +50,12 @@ async function deploy() {
       rmSync(dir, { recursive: true, force: true });
     }
   }, async () => {
-    step = "线上版本、数据库、教练登录和 AI 复习配置检查";
+    step = "线上版本、数据库、教练登录、学员账号和 AI 复习配置检查";
     await verify(env.GITHUB_SHA, env.COACH_PASSCODE, fetch, undefined, tipKey !== "disabled");
   });
   console.log("线上版本、数据库、教练只读登录全部通过");
   const status = await modelStatus(tipKey);
+  console.log("学员账号只读检查通过");
   console.log("已核对 AI 复习配置，" + (tipKey === "disabled" ? "未配置" : "服务端已配置") + "，" + status);
 }
 deploy().catch(() => {

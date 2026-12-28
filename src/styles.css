@@ -1831,7 +1831,9 @@ dialog .danger {
   font-variant-numeric: tabular-nums;
 }
 .backup-note a {
-  white-space: nowrap;
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .overview {
   margin-block: var(--gap);

@@ -25,7 +25,7 @@ export interface Controls {
 const welcome = {
   guest: {
     title: words("先认识一下这里", "Welcome to Chat at 6:30", "Cùng làm quen nhé"),
-    description: words("右上角选语言。输入口令就能上课，还没登录也能先挑图练习。", "Choose a language at the top, then enter a passcode to join. You can try a picture lesson without signing in.", "Chọn ngôn ngữ ở trên rồi nhập mật khẩu để vào lớp. Bạn cũng có thể xem tranh và luyện nói trước khi đăng nhập."),
+    description: words("有学员账号就填账号和密码。只有口令就留空账号。没登录也能看图练习。", "Enter your username and password, or leave the username blank if you only have a passcode. Try a picture lesson as a guest.", "Nhập tên đăng nhập và mật khẩu. Nếu chỉ có mật khẩu, để trống tên đăng nhập. Bạn có thể luyện nói theo tranh trước khi đăng nhập."),
   },
   learner: {
     title: words("学习、复习，从哪儿进？", "Where do I learn and review?", "Học và ôn bài ở đâu?"),
@@ -91,7 +91,7 @@ function Welcome({ role, lang, close, show, tools, reminder, watch }: Controls &
           <button className="primary" type="button" onClick={() => show("walk")}>{labels.hand[lang]} <Icon name="arrow" /></button>
           <button type="button" onClick={() => show("list")}><Icon name="book" />{labels.list[lang]}</button>
         </div>
-        <Shortcuts lang={lang} close={close} show={show} />
+        <Shortcuts role={role} lang={lang} close={close} show={show} />
       </div>
       {reminder}
     </Dialog>
@@ -99,7 +99,7 @@ function Welcome({ role, lang, close, show, tools, reminder, watch }: Controls &
 }
 
 /** 每个身份首次进入时决定是否弹窗。站内导航和定时同步都不会重置当前步骤。 */
-export function Guide({ role }: { role: Audience }) {
+export function Guide({ role, ready }: { role: Audience; ready: boolean }) {
   const { display, locale, choose } = useDisplay();
   const [ignore, setIgnore] = useState(() => skipped(role));
   const [page, change] = useState<Panel | null>(ignore ? null : "hello");
@@ -168,7 +168,7 @@ export function Guide({ role }: { role: Audience }) {
         onClick={() => { select(preferred(role, display, locale)); show("hello"); }}>
         <span aria-hidden="true">?</span> <Ui {...labels.title} />
       </button>
-      {panel && createPortal(
+      {panel && (ready || handled === entry) && createPortal(
         <Suspense fallback={<Dialog {...controls}><Notice {...controls} loading /></Dialog>}>
           {panel === "hello" ? <Welcome {...controls} watch={locale ? watch : undefined} />
             : panel === "walk" ? <Walk {...controls} />

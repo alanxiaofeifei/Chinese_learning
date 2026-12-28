@@ -1,3 +1,4 @@
+import { classroomKey } from "./classroom.ts";
 import { useEffect, useRef, useState } from "react";
 import { capture, microphoneSupport } from "./capture.ts";
 import { CONSENT_VERSION } from "../shared/voice.ts";
@@ -12,7 +13,7 @@ let active: AbortController | undefined;
 
 // 每个身份在本机分别同意，不在浏览器持久保存录音。
 export function useRecorder(owner: Role, limit: number) {
-  const key = "consent/" + owner + "/" + CONSENT_VERSION;
+  const key = classroomKey("consent/" + owner + "/" + CONSENT_VERSION);
   const [mode, setMode] = useState<Mode>("idle");
   const [seconds, setSeconds] = useState(0);
   const [preview, setPreview] = useState<Preview>();

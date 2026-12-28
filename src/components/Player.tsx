@@ -1,3 +1,4 @@
+import { classroomUrl } from "../classroom.ts";
 import { useState } from "react";
 import type { Recording } from "../../shared/voice.ts";
 import { voiceMessages } from "../../content/voiceCopy.ts";
@@ -15,7 +16,7 @@ export function Player({ recording, label, caption }: { recording: Recording; la
   const [failed, setFailed] = useState(false);
   return (
     <div className="voice-player">
-      <audio controls preload="none" aria-label={label} src={"/api/recordings/" + recording.id}
+      <audio controls preload="none" aria-label={label} src={classroomUrl("/api/recordings/" + recording.id)}
         onError={() => setFailed(true)} onPlaying={() => setFailed(false)}>
         <track kind="captions" srcLang="zh" label="练习内容" src={caption} />
       </audio>

@@ -33,6 +33,11 @@ describe("新手指引", () => {
         expect(lookup(role, query)).not.toHaveLength(0);
       }
     }
+    for (const query of ["学员管理", "重设密码", "Refreshing progress", "Quan ly hoc vien", "dat lai mat khau"]) {
+      expect(lookup("coach", query)).not.toHaveLength(0);
+      expect(lookup("guest", query)).toHaveLength(0);
+      expect(lookup("learner", query)).toHaveLength(0);
+    }
     expect(lookup("coach", "下载记录")).not.toHaveLength(0);
     expect(lookup("learner", "下载记录")).toHaveLength(0);
     expect(lookup("learner", "hoi AI")).toEqual(lookup("learner", "Hỏi AI"));
@@ -44,7 +49,7 @@ describe("新手指引", () => {
   });
   it("可点击范围只有预习、只读页面和练习弹窗，输入口令后、课中和复习时不带离原页", () => {
     for (const role of roles) {
-      for (const path of ["/", "/topics", "/topics/how-was-today", "/topics/eight-cuisines", "/listening", "/listening/way", "/shadow", "/shadow/shop", "/shadow/text/demo", "/shadow/lesson/demo", "/session/demo", "/growth", "/mistakes", "/updates", "/corrections"]) {
+      for (const path of ["/", "/topics", "/topics/how-was-today", "/topics/eight-cuisines", "/listening", "/listening/way", "/shadow", "/shadow/shop", "/shadow/text/demo", "/shadow/lesson/demo", "/session/demo", "/growth", "/mistakes", "/updates", "/corrections", "/students"]) {
         const steps = tour(role, path, role === "guest" && path === "/", false);
         expect(steps.length).toBeGreaterThan(1);
         for (const [i, step] of steps.entries()) {

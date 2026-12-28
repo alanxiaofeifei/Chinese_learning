@@ -19,7 +19,12 @@
       // 和入口脚本并行读取。若数据先到，第一次渲染就能显示正式内容。
       {
         const first = {};
-        first.pending = fetch("/api/state", { cache: "no-store" }).then(async (res) => {
+        let headers = {};
+        try {
+          const id = sessionStorage.getItem("classroom");
+          if (id && /^[a-f0-9-]{36}$/.test(id)) headers = { "X-Classroom": id, "X-Role": "coach" };
+        } catch { /* 当前浏览器不保存标签页选择。 */ }
+        first.pending = fetch("/api/state", { cache: "no-store", headers }).then(async (res) => {
           if (res.status === 401) first.snap = null;
           else if (res.ok) first.snap = await res.json();
           return res;

@@ -107,7 +107,7 @@ test("学员从每月独白的链接登录后，定位到题目并能用键盘�
   });
   await page.goto("/growth#monthly-title");
   await expect(page.locator(".monthly-voice")).toHaveCount(0);
-  await page.locator(".login input").fill(crypto.randomUUID());
+  await page.locator(".login #passcode").fill(crypto.randomUUID());
   await page.locator(".login button").click();
   await expect(page.locator("#monthly-title")).toBeInViewport();
   await expect(page.locator("#monthly-title")).toBeFocused();

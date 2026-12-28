@@ -4,6 +4,7 @@ import { consent, voiceMessages } from "../../content/voiceCopy.ts";
 import type { Line } from "../../content/types.ts";
 import type { Role } from "../../shared/types.ts";
 import { CONSENT_VERSION, correctionRevision, VOICE_RATE, WAV_HEADER, type Recording } from "../../shared/voice.ts";
+import { classroomHeaders } from "../classroom.ts";
 import { api, ApiError } from "../api.ts";
 import { useData } from "../data.tsx";
 import { clockLabel } from "../useCountdown.ts";
@@ -29,7 +30,7 @@ export async function upload(slot: string, previous: string, wav: Blob, correcti
   return fetch("/api/recordings", {
     method: "POST",
     headers: {
-      "Content-Type": "audio/wav", "X-Voice-Consent": CONSENT_VERSION,
+      ...classroomHeaders(), "Content-Type": "audio/wav", "X-Voice-Consent": CONSENT_VERSION,
       "X-Voice-Revision": correction ? await correctionRevision(correction) : "",
       "X-Voice-Slot": slot, "X-Replaces": previous,
     },

@@ -27,6 +27,9 @@ test("教练在成长页核对周备份，过期提示；学员不发起请求",
   await expect(note).toContainText("暂未确认");
   await expect(note).not.toContainText("2026-08-31");
   await expect(note.locator("a")).toHaveAttribute("href", /weekly\.yml$/);
+  await page.setViewportSize({ width: 320, height: 720 });
+  await expect(note).toContainText("Chưa xác nhận");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const byCoach = checks;
   expect(byCoach).toBeGreaterThanOrEqual(3);
   snap.role = "learner";

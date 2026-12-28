@@ -1,5 +1,6 @@
+import { ClassroomBar } from "./components/ClassroomBar.tsx";
 import { Ui, useText } from "./components/Ui.tsx";
-import { Suspense, useLayoutEffect, useRef, useState, ViewTransition } from "react";
+import { Suspense, useCallback, useLayoutEffect, useRef, useState, ViewTransition } from "react";
 import { lastSeen } from "./updates.ts";
 import { Link, NavLink, Route, Routes, useLocation, useNavigationType } from "react-router";
 import { api } from "./api.ts";
@@ -18,18 +19,29 @@ const TopicPage = lazyPage(() => import("./pages/TopicPage.tsx").then((m) => m.T
 const SessionPage = lazyPage(() => import("./pages/SessionPage.tsx").then((m) => m.SessionPage));
 const MistakesPage = lazyPage(() => import("./pages/MistakesPage.tsx").then((m) => m.MistakesPage));
 const UpdatesPage = lazyPage(() => import("./pages/UpdatesPage.tsx").then((m) => m.UpdatesPage));
+const StudentsPage = lazyPage(() => import("./pages/StudentsPage.tsx").then((m) => m.StudentsPage));
 const GrowthPage = lazyPage(() => import("./pages/GrowthPage.tsx").then((m) => m.GrowthPage));
 
 export function App() {
   const { snap, error, act, clearError, retry } = useData();
-  const { pathname } = useLocation();
+  const { pathname, key } = useLocation();
   const { locale } = useDisplay();
   const text = useText();
   const message = error === "口令不对" ? text(error, "Incorrect passcode", "Mật khẩu không đúng")
+    : error === "请核对登录信息" ? text(error, "Check your sign-in details.", "Kiểm tra thông tin đăng nhập.")
+    : error === "账号或密码不对" ? text(error, "Incorrect username or password", "Tên đăng nhập hoặc mật khẩu không đúng")
+    : error === "试太多次了，一分钟后再试" ? text(error, "Try again in a minute.", "Hãy thử lại sau một phút.")
     : error === "网络断了，检查一下再试" ? text(error, "Check your connection and try again.", "Kiểm tra kết nối mạng rồi thử lại.")
     : error === "出错了，请重试" ? text(error, "Please try again.", "Vui lòng thử lại.") : error;
   const fallback = <p className="empty" role="status"><Ui inline zh="正在加载…" en="Loading…" vi="Đang tải…" /></p>;
   const [seen, markSeen] = useState(lastSeen);
+  const [ready, setReady] = useState(false);
+  // 新手弹窗在首个页面就绪后再自动打开，避免 WebKit 在加载正文时吞掉第一次点击。
+  const firstPage = useCallback((main: HTMLElement | null) => { if (main) setReady(true); }, []);
+
+  // 上课时，当前学员和管理入口放在记错句栏，留出黑板和换题按钮的空间。
+  const inLesson = pathname.startsWith("/session/") &&
+    snap?.sessions.some((session) => !session.finishedAt && pathname === "/session/" + session.id);
 
   return (
     <>
@@ -53,7 +65,7 @@ export function App() {
             <NavLink to="/updates"><Ui zh="最近更新" en="Updates" vi="Cập nhật" />{seen !== import.meta.env.LATEST_CHANGE && <span className="fresh" aria-label={text("新", "New", "Mới")}>新</span>}</NavLink>
           )}
         </nav>
-        {snap !== undefined && <Guide key={snap?.role ?? "guest"} role={snap?.role ?? "guest"} />}
+        {snap !== undefined && <Guide ready={ready} key={snap?.role ?? "guest"} role={snap?.role ?? "guest"} />}
         <LanguageToggles />
       </header>
 
@@ -73,10 +85,12 @@ export function App() {
       ))}
 
       <Suspense fallback={fallback}>
-        <ViewTransition key={pathname} enter="page" exit="page" update="none">
-          <main>
+        {/* 直达页异步就绪时，不把正文的过渡层盖到已打开的新手指引上。 */}
+        <ViewTransition key={pathname} enter={key === "default" ? "none" : "page"} exit="page" update="none">
+          <main ref={snap === undefined || ready ? undefined : firstPage}>
+            {snap?.role === "coach" && pathname !== "/students" && !inLesson && <ClassroomBar />}
             <PagePosition key={snap?.role} />
-            <Routes>
+            <Routes key={snap?.student?.id}>
               <Route path="/shadow/:passage?" element={<Shadow />} />
               <Route path="/listening/:lesson?" element={<ListeningPage />} />
               <Route path="/topics" element={<TopicsPage />} />
@@ -90,6 +104,7 @@ export function App() {
                   <Route path="/shadow/lesson/:topic" element={<Shadow />} />
                   <Route path="/growth" element={<GrowthPage snap={snap} />} />
                   {snap.role === "coach" && <Route path="/corrections" element={<CorrectionsPage snap={snap} />} />}
+                  {snap.role === "coach" && <Route path="/students" element={<StudentsPage snap={snap} />} />}
                   {snap.role === "coach" && <Route path="/updates" element={<UpdatesPage seen={seen} markSeen={markSeen} />} />}
                   <Route path="*" element={<NotFound />} />
                 </>
@@ -105,6 +120,7 @@ export function App() {
         <footer className="site-footer">
           {snap.role === "coach" ? <Ui inline zh="当前身份：教练" en="Coach" vi="Người hướng dẫn" />
             : <Ui inline zh="当前身份：学员" en="Learner" vi="Học viên" />}
+          {snap.role === "learner" && snap.student && <bdi>{snap.student.name}</bdi>}
           <button type="button" className="link" onClick={() => void act(() => api("POST", "/logout"))}>
             <Ui zh="退出登录" en="Sign out" vi="Đăng xuất" />
           </button>

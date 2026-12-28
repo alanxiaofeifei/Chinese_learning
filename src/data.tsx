@@ -1,5 +1,6 @@
 import { createContext, type ReactNode, use, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Board, Snapshot } from "../shared/types.ts";
+import { bindClassroom } from "./classroom.ts";
 import { cleanDrafts } from "./lessonDraft.ts";
 import { api, ApiError } from "./api.ts";
 
@@ -12,6 +13,7 @@ interface Data {
   error: string | null;
   /** 执行一次修改，然后重新拉取数据。失败时把原因放进 error，返回 undefined。 */
   act: <T>(run: () => Promise<T>) => Promise<T | undefined>;
+  selectStudent: (id: string, signal: AbortSignal) => Promise<void>;
   rememberBoard: (id: string, board: Board) => void;
   clearError: () => void;
   retry: () => void;
@@ -20,12 +22,14 @@ interface Data {
 const DataContext = createContext<Data | null>(null);
 
 function syncDrafts(snap: Snapshot) {
+  bindClassroom(snap);
   cleanDrafts(snap.sessions.find((s) => !s.finishedAt)?.id);
 }
 
 export function DataProvider({ children }: { children: ReactNode }) {
   const [snap, setSnap] = useState(() => {
     const ready = window.firstStateRequest?.snap;
+    if (ready === null || (ready && Array.isArray(ready.sessions))) bindClassroom(ready);
     return ready === null || Array.isArray(ready?.sessions) ? ready : undefined;
   });
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +44,22 @@ export function DataProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const revision = useRef(0);
+  const switching = useRef<number | null>(null);
+  const selectStudent = useCallback(async (id: string, signal: AbortSignal) => {
+    if (switching.current !== null) throw new Error("正在切换课堂");
+    const version = ++revision.current;
+    switching.current = version;
+    try {
+      const next = await api<Snapshot>("GET", "/state", undefined, { signal }, id);
+      if (signal.aborted || version !== revision.current) throw new Error("已离开学员管理");
+      if (next.role !== "coach" || next.student?.id !== id) throw new Error("未能确认课堂，请刷新");
+      syncDrafts(next);
+      setError(null);
+      setSnap(next);
+    } finally { if (switching.current === version) switching.current = null; }
+  }, []);
   const refresh = useCallback(async () => {
+    if (switching.current !== null) return;
     const version = ++revision.current;
     try {
       const next = await api<Snapshot>("GET", "/state");
@@ -57,13 +76,21 @@ export function DataProvider({ children }: { children: ReactNode }) {
       });
     } catch (e) {
       if (revision.current !== version) return;
-      if (e instanceof ApiError && e.status === 401) setSnap(null);
+      if (e instanceof ApiError && e.status === 401) {
+        bindClassroom(null);
+        setSnap(null);
+      }
       else throw e;
     }
   }, []);
 
   const act = useCallback<Data["act"]>(
     async (run) => {
+      // 先退出再收到的课堂响应不能让已退出的人重新看到名单。
+      if (switching.current !== null) {
+        switching.current = null;
+        ++revision.current;
+      }
       setError(null);
       try {
         const result = await run();
@@ -141,7 +168,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
           return { ...previous, sessions };
         });
       } catch (e) {
-        if (e instanceof ApiError && e.status === 401 && !cancelled && version === revision.current) setSnap(null);
+        if (e instanceof ApiError && e.status === 401 && !cancelled && version === revision.current) {
+          bindClassroom(null);
+          setSnap(null);
+        }
         // 断网不打断聊天，下一次自动重试。
       } finally {
         pending = false;
@@ -154,7 +184,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     };
   }, [activeId, refresh]);
 
-  const value = useMemo(() => ({ snap, error, act, clearError, retry, rememberBoard }), [snap, error, act, clearError, retry, rememberBoard]);
+  const value = useMemo(() => ({ snap, error, act, clearError, retry, rememberBoard, selectStudent }), [snap, error, act, clearError, retry, rememberBoard, selectStudent]);
   return <DataContext value={value}>{children}</DataContext>;
 }
 

@@ -48,7 +48,7 @@ export function PracticeSample({ examples, source, readings, expression }: {
             : <Ui {...change} />}
         </button>
       )}
-      {snap?.role === "learner" && (
+      {snap?.role === "learner" && snap.tipsAllowed !== false && (
         <button type="button" className="tip-open" aria-haspopup="dialog"
           onClick={(event) => { event.currentTarget.focus(); setOpen(true); }}>
           <Icon name="talk" /><Ui zh="问 AI" en="Ask AI" vi="Hỏi AI" />
@@ -71,7 +71,7 @@ export function PracticeSample({ examples, source, readings, expression }: {
         </div>
       )}
       {expression && actions}
-      {open && snap?.role === "learner" && createPortal(
+      {open && snap?.role === "learner" && snap.tipsAllowed !== false && createPortal(
         <Overlay className="tip-dialog" label={text("问 AI", "Ask AI", "Hỏi AI")} onClose={() => setOpen(false)}>
           <Suspense fallback={<p className="tip-message" role="status"><Ui zh="正在打开…" en="Opening…" vi="Đang mở…" /></p>}>
             <TipDialog source={source} example={example?.zh} close={() => setOpen(false)} />

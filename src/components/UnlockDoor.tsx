@@ -1,3 +1,4 @@
+import { classroomKey } from "../classroom.ts";
 import { useEffect, useRef, useState } from "react";
 import type { Role } from "../../shared/types.ts";
 
@@ -14,7 +15,7 @@ function hasSeen(key: string) {
 
 /** 不把解锁状态存库。只记这台设备上这个身份有没有看过开门。 */
 export function UnlockDoor({ floor, role }: { floor: number; role: Role }) {
-  const key = "door:" + role + ":" + floor;
+  const key = classroomKey("door:" + role + ":" + floor);
   const door = useRef<HTMLSpanElement>(null);
   const [state, setState] = useState(() => !window.IntersectionObserver || hasSeen(key) ? "seen" : "closed");
 

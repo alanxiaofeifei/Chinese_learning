@@ -1,3 +1,4 @@
+import { ClassroomBar } from "./ClassroomBar.tsx";
 import { Ui } from "./Ui.tsx";
 import { useState } from "react";
 import type { Mistake } from "../../shared/types.ts";
@@ -10,6 +11,7 @@ export function LessonNotes({ mistakes }: { mistakes: Mistake[] }) {
 
   return (
     <aside className="notes" id="notes" tabIndex={-1}>
+      <ClassroomBar />
       <h2><Ui zh={`记错句 · 今晚 ${mistakes.length} 句`} en="Note a correction" vi="Ghi câu cần sửa" /></h2>
       <div className="note-slot" role="status" aria-atomic="true">
         {saved ? (

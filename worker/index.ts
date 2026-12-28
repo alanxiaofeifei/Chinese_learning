@@ -16,7 +16,8 @@ import { isGuess } from "../shared/observations.ts";
 import { localDate } from "../shared/date.ts";
 import { DAILY_LIMIT, firstReview, isDue, MAX_TAKEAWAYS, nextReview } from "../shared/review.ts";
 import { BOARD_LIMIT, type Board, MISTAKE_KINDS, type MistakeKind, type Rating, type Snapshot } from "../shared/types.ts";
-import { type AppEnv, logIn, logOut, requireCoach, requireLogin, roleForPasscode } from "./auth.ts";
+import { students } from "./students.ts";
+import { type AppEnv, logIn, logOut, requireCoach, requireLogin, authenticate } from "./auth.ts";
 import { findMistake, loadAll } from "./db.ts";
 
 const app = new Hono<AppEnv>().basePath("/api");
@@ -80,11 +81,12 @@ function mistakeFields(body: Body) {
 app.post("/login", async (c) => {
   const { success } = await c.env.LOGIN_LIMIT.limit({ key: c.req.header("CF-Connecting-IP") ?? "local" });
   if (!success) return c.json({ error: "试太多次了，一分钟后再试" }, 429);
-  const passcode = text(await readBody(c.req), "passcode", "口令", 200);
-  const role = await roleForPasscode(c.env, passcode);
-  if (!role) return c.json({ error: "口令不对" }, 401);
-  await logIn(c, role);
-  return c.json({ role });
+  const body = await readBody(c.req);
+  if (typeof body.passcode !== "string" || !body.passcode.trim() || body.passcode.length > 200) bad("请核对登录信息");
+  const login = await authenticate(c.env, body.username, body.passcode);
+  if (!login) return c.json({ error: body.username ? "账号或密码不对" : "口令不对" }, 401);
+  await logIn(c, login.role, login.account);
+  return c.json({ role: login.role });
 });
 
 app.post("/logout", (c) => {
@@ -93,6 +95,7 @@ app.post("/logout", (c) => {
 });
 
 app.use(requireLogin);
+app.route("/students", students);
 app.route("/recordings", recordings);
 app.route("/shadow", shadow);
 app.route("/review-tip", reviewTips);
@@ -180,7 +183,10 @@ app.post("/topics/:id/proofread", requireCoach, async (c) => {
 app.get("/state", async (c) => {
   const student = c.get("student").id;
   const today = localDate(new Date(), c.env.APP_TIMEZONE);
+  const { name, enabled, ai_enabled } = c.get("student");
   const snapshot: Snapshot = {
+    student: { id: student, name, enabled: !!enabled },
+    tipsAllowed: !!ai_enabled,
     role: c.get("role"),
     timeZone: c.env.APP_TIMEZONE,
     today,
