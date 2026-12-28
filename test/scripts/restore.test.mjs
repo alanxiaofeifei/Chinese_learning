@@ -4,7 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import { readdirSync, readFileSync } from "node:fs";
 import { dump, restore } from "../../scripts/restore-data.mjs";
 import { demo } from "../../scripts/demo.mjs";
-import { BACKUP_TABLES } from "../../shared/backup.ts";
+import { DATABASE_TABLES } from "../../shared/backup.ts";
 
 function database() {
   const db = new DatabaseSync(":memory:");
@@ -17,7 +17,7 @@ function database() {
 test("导出、恢复、再导出，三个月的所有表和字段逐项相同", () => {
   const source = database();
   const tables = source.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all();
-  assert.deepEqual(tables.map((row) => row.name).sort(), [...BACKUP_TABLES].sort());
+  assert.deepEqual(tables.map((row) => row.name).sort(), [...DATABASE_TABLES].sort());
   for (const [table, rows] of Object.entries(demo("2026-09-01"))) {
     const fields = Object.keys(rows[0]);
     const insert = source.prepare(`INSERT INTO ${table} (${fields}) VALUES (${fields.map(() => "?")})`);
@@ -108,7 +108,7 @@ test("录音上线前的 JSON 仍能导入，录音目录能完整往返", () =>
   delete old.tables.recordings;
   restore(source, old);
   assert.deepEqual(dump(source).tables.recordings, []);
-  source.exec("INSERT INTO recordings VALUES ('example', 'homework/demo', 'learner', 'ready', 32044, 1000, '2026-12-25', '2026-12-25T15:00:00Z')");
+  source.exec("INSERT INTO recordings(id,slot,owner,status,bytes,duration_ms,recorded_on,created_at) VALUES ('example', 'homework/demo', 'learner', 'ready', 32044, 1000, '2026-12-25', '2026-12-25T15:00:00Z')");
   const target = database();
   const file = dump(source);
   restore(target, file);
@@ -124,11 +124,34 @@ test("旧版备份没有跟读表可以恢复，新版保留课文、分句和�
   delete old.tables.shadow_texts;
   restore(source, old);
   assert.deepEqual(dump(source).tables.shadow_texts, []);
-  source.exec(`INSERT INTO shadow_texts VALUES ('test','learner','早茶','["这是什么？","虾饺。"]','2026-12-27T00:00:00Z')`);
+  source.exec(`INSERT INTO shadow_texts(id,owner,title,lines,created_at) VALUES ('test','learner','早茶','["这是什么？","虾饺。"]','2026-12-27T00:00:00Z')`);
   const current = dump(source);
   const target = database();
   restore(target, current);
   assert.deepEqual(dump(target), current);
   source.close();
   target.close();
+});
+
+test("独立导出只带本课学习表，旧版过渡文件能恢复，不能混入其他课堂", () => {
+  const source = database();
+  const target = database();
+  const old = database();
+  source.exec(`INSERT INTO students (id, name, username, password_hash) VALUES ('other', '示例', 'sample', 'placeholder');
+    INSERT INTO sessions(id, topic_id, held_on, started_at, finished_at) VALUES ('a','tea-house','2026-12-27','t1','t2');
+    INSERT INTO sessions(id, student_id, topic_id, held_on, started_at) VALUES ('b','other','tea-house','2026-12-28','t3');
+    INSERT INTO topic_checks(id, student_id, checked_at) VALUES ('other:tea-house','other','t4');`);
+  const file = dump(source, "other");
+  assert.deepEqual(file.tables.sessions.map((r) => r.id), ["b"]);
+  assert.deepEqual(file.tables.topic_checks.map((r) => r.id), ["tea-house"]);
+  assert.doesNotMatch(JSON.stringify(file), /other|placeholder|password_hash|student_id/);
+  restore(target, file);
+  assert.deepEqual(dump(target), file);
+  const transitional = dump(source);
+  transitional.tables.sessions[0].student_id = "other";
+  assert.throws(() => restore(old, transitional), /归属/);
+  transitional.tables.sessions[0].student_id = "original";
+  restore(old, transitional);
+  assert.deepEqual(dump(old), dump(source));
+  for (const db of [source, target, old]) db.close();
 });

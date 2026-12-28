@@ -1,11 +1,20 @@
 import type { Context, MiddlewareHandler } from "hono";
 import { deleteCookie, getSignedCookie, setSignedCookie } from "hono/cookie";
+import { ORIGINAL } from "../shared/backup.ts";
 import type { Role } from "../shared/types.ts";
 
 const COOKIE = "session";
 const MAX_AGE = 60 * 60 * 24 * 90;
 
-export type AppEnv = { Bindings: Env; Variables: { role: Role } };
+interface Student {
+  id: string;
+  name: string;
+  enabled: number;
+  login_version: number;
+  ai_enabled: number;
+}
+
+export type AppEnv = { Bindings: Env; Variables: { role: Role; student: Student } };
 
 /** 先哈希再比较，长度一致、耗时固定，不会从响应时间泄露口令。 */
 async function sameSecret(a: string, b: string): Promise<boolean> {
@@ -42,10 +51,25 @@ export function logOut(c: Context<AppEnv>): void {
 
 export const requireLogin: MiddlewareHandler<AppEnv> = async (c, next) => {
   const value = await getSignedCookie(c, c.env.SESSION_SECRET, COOKIE);
-  const [role, expires] = (value || "").split(".");
+  const [role, expires, account, version] = (value || "").split(".");
   if ((role !== "coach" && role !== "learner") || !(Number(expires) > Date.now())) {
     return c.json({ error: "请先登录" }, 401);
   }
+  // 教练可以指定当前标签页的课堂。学员一律以签名登录信息为准。
+  // audio 和下载不能带自定义请求头，仅这两个 GET 接口允许用查询参数选择。
+  const media = c.req.method === "GET" && (c.req.path.startsWith("/api/recordings/") || c.req.path === "/api/export");
+  const selected = c.req.header("X-Classroom") ?? (media ? c.req.query("classroom") : undefined);
+  const id = role === "coach" ? selected ?? ORIGINAL : account ?? ORIGINAL;
+  if ((selected && selected !== id) || (c.req.header("X-Role") && c.req.header("X-Role") !== role)) {
+    return c.json({ error: "登录已切换，请刷新" }, 401);
+  }
+  const student = await c.env.DB.prepare("SELECT id, name, enabled, login_version, ai_enabled FROM students WHERE id = ?")
+    .bind(id).first<Student>();
+  // 旧签名只属于原学员，重设密码或停用后不可恢复使用旧会话。
+  if (!student || (role === "learner" && (!student.enabled || String(student.login_version) !== (version ?? "0")))) {
+    return c.json({ error: "请重新登录" }, 401);
+  }
+  c.set("student", student);
   c.set("role", role);
   await next();
 };

@@ -1,3 +1,4 @@
+import { checkTopic } from "../shared/backup.ts";
 import type { Recording } from "../shared/voice.ts";
 import { PRIVATE_NOTE, type ContentIssue } from "../shared/proofread.ts";
 import { undoable } from "./reviews.ts";
@@ -63,32 +64,32 @@ const toMistake = (r: MistakeRow): Mistake => ({
   createdAt: r.created_at,
 });
 
-export async function loadAll(db: D1Database, role: Role, today: string) {
+export async function loadAll(db: D1Database, role: Role, today: string, student: string) {
   const [sessions, mistakes, reviews, relapses, removed, undo, issues, checked, recordings] = await db.batch([
     db.prepare(`SELECT id, topic_id, held_on, started_at, finished_at, phrases_used, takeaways,
       reviews_cleared, feedback, guess, board_revision, board_text IS NOT NULL AS has_board,
       CASE WHEN finished_at IS NULL THEN board_text END AS board_text
-      FROM sessions ORDER BY started_at DESC`),
-    db.prepare("SELECT * FROM mistakes WHERE deleted_at IS NULL ORDER BY created_at DESC"),
+      FROM sessions WHERE student_id = ? ORDER BY started_at DESC`).bind(student),
+    db.prepare("SELECT * FROM mistakes WHERE student_id = ? AND deleted_at IS NULL ORDER BY created_at DESC").bind(student),
     db.prepare(`SELECT id, mistake_id AS mistakeId, rating, reviewed_on AS reviewedOn, rated_by AS ratedBy,
-      reviewed_at AS reviewedAt, previous_box AS previousBox, previous_due_on AS previousDueOn FROM reviews WHERE undone_at IS NULL ORDER BY reviewed_on DESC, reviewed_at DESC, rowid DESC`),
+      reviewed_at AS reviewedAt, previous_box AS previousBox, previous_due_on AS previousDueOn FROM reviews WHERE student_id = ? AND undone_at IS NULL ORDER BY reviewed_on DESC, reviewed_at DESC, rowid DESC`).bind(student),
     db.prepare(`SELECT id, mistake_id AS mistakeId, session_id AS sessionId, occurred_on AS occurredOn,
-      occurred_at AS occurredAt, previous_box AS previousBox FROM relapses ORDER BY occurred_at DESC`),
+      occurred_at AS occurredAt, previous_box AS previousBox FROM relapses WHERE student_id = ? ORDER BY occurred_at DESC`).bind(student),
     db.prepare(`SELECT id, kind, box, created_on AS createdOn, created_at AS createdAt, deleted_at AS deletedAt
-      FROM mistakes WHERE deleted_at IS NOT NULL`),
-    undoable(db, role, today),
+      FROM mistakes WHERE student_id = ? AND deleted_at IS NOT NULL`).bind(student),
+    undoable(db, role, today, student),
     db.prepare(`SELECT id, topic_id AS topicId, line_key AS lineKey, part, marked_at AS markedAt, marked_by AS markedBy
-      FROM content_issues WHERE resolved_at IS NULL
-        AND (topic_id != ? OR EXISTS (SELECT 1 FROM mistakes WHERE id = line_key AND deleted_at IS NULL))
-      ORDER BY marked_at DESC`).bind(PRIVATE_NOTE),
-    db.prepare("SELECT id FROM topic_checks WHERE reopened_at IS NULL"),
-    db.prepare("SELECT id, slot, owner, recorded_on AS recordedOn, duration_ms AS durationMs FROM recordings WHERE status = 'ready' AND slot NOT GLOB 'shadow/*' ORDER BY created_at DESC"),
+      FROM content_issues WHERE student_id = ?1 AND resolved_at IS NULL
+        AND (topic_id != ?2 OR EXISTS (SELECT 1 FROM mistakes WHERE student_id = ?1 AND id = line_key AND deleted_at IS NULL))
+      ORDER BY marked_at DESC`).bind(student, PRIVATE_NOTE),
+    db.prepare("SELECT id FROM topic_checks WHERE student_id = ? AND reopened_at IS NULL").bind(student),
+    db.prepare("SELECT id, slot, owner, recorded_on AS recordedOn, duration_ms AS durationMs FROM recordings WHERE student_id = ? AND status = 'ready' AND slot NOT GLOB 'shadow/*' ORDER BY created_at DESC").bind(student),
   ]);
   const cards = (mistakes!.results as MistakeRow[]).map(toMistake);
   return {
     recordings: recordings!.results as Recording[],
     issues: issues!.results as ContentIssue[],
-    checkedTopics: (checked!.results as { id: string }[]).map((r) => r.id),
+    checkedTopics: (checked!.results as { id: string }[]).map((r) => checkTopic(r.id)),
     sessions: (sessions!.results as SessionRow[]).map(toSession),
     mistakes: cards.filter((m) => !m.targetTopicId),
     takeaways: cards.filter((m) => m.targetTopicId),
@@ -100,7 +101,7 @@ export async function loadAll(db: D1Database, role: Role, today: string) {
   };
 }
 
-export async function findMistake(db: D1Database, id: string): Promise<Mistake | null> {
-  const row = await db.prepare("SELECT * FROM mistakes WHERE id = ? AND deleted_at IS NULL").bind(id).first<MistakeRow>();
+export async function findMistake(db: D1Database, id: string, student: string): Promise<Mistake | null> {
+  const row = await db.prepare("SELECT * FROM mistakes WHERE id = ? AND student_id = ? AND deleted_at IS NULL").bind(id, student).first<MistakeRow>();
   return row && toMistake(row);
 }

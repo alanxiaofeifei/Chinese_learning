@@ -597,7 +597,7 @@ describe("睡前录音的同意、私有访问和删除", () => {
     await call("POST", "/sessions/" + id + "/finish", { feedback: "" }, coach);
     const slot = homeworkSlot(id);
     const old = (await (await sendVoice(slot, learner)).json<{ id: string }>()).id;
-    await env.DB.prepare("INSERT INTO recordings VALUES ('pending', ?, 'learner', 'saving', 32044, 1000, ?, ?)")
+    await env.DB.prepare("INSERT INTO recordings(id,slot,owner,status,bytes,duration_ms,recorded_on,created_at) VALUES ('pending', ?, 'learner', 'saving', 32044, 1000, ?, ?)")
       .bind(slot, (await state(learner)).today, new Date().toISOString()).run();
     expect((await call("GET", "/recordings/pending", undefined, coach)).status).toBe(404);
     expect((await call("DELETE", "/recordings/" + old, undefined, learner)).status).toBe(409);
@@ -666,7 +666,7 @@ describe("每月同题独白", () => {
     expect((await sendVoice(current, coach)).status).toBe(403);
     expect((await sendVoice(current, learner, "", silence(121))).status).toBe(400);
     const old = crypto.randomUUID();
-    await env.DB.prepare("INSERT INTO recordings VALUES (?, ?, 'learner', 'ready', 32044, 1000, ?, ?)")
+    await env.DB.prepare("INSERT INTO recordings(id,slot,owner,status,bytes,duration_ms,recorded_on,created_at) VALUES (?, ?, 'learner', 'ready', 32044, 1000, ?, ?)")
       .bind(old, earlier, previous + "-01", previous + "-01T05:00:00Z").run();
     await env.VOICES.put("private/" + old + ".wav", silence());
     const fresh = await sendVoice(current, learner, "", silence(120));

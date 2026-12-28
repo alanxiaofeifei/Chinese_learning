@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { gzipSync } from "node:zlib";
-import { BACKUP_TABLES } from "../../shared/backup.ts";
+import { DATABASE_TABLES } from "../../shared/backup.ts";
 import { addDays } from "../../shared/date.ts";
 import { readStatus, overdue } from "../../shared/weekly.ts";
 import { weeklyBackup, writeStatus } from "../../scripts/weekly.mjs";
@@ -11,7 +11,7 @@ import { restoreDrill } from "../../scripts/restore-drill.mjs";
 const time = new Date("2026-12-27T20:17:00Z");
 const monday = "2026-12-28";
 const thisWeek = "weekly-" + monday + ".sql.gz";
-const data = Buffer.from(BACKUP_TABLES.map((name) => 'CREATE TABLE "' + name + '"(id TEXT);').join("\n"));
+const data = Buffer.from(DATABASE_TABLES.map((name) => 'CREATE TABLE "' + name + '"(id TEXT);').join("\n"));
 
 function fake({ broken = false, exposed = false, failedRemoval = false } = {}) {
   const objects = new Map();
@@ -109,4 +109,14 @@ test("删除允许 204 空响应，失败结果和不完整的读操作不能当
   await assert.rejects(empty("/objects/example", "GET"));
   const denied = cloudflare("local", "local", async () => Response.json({ success: false }));
   await assert.rejects(denied("/objects/example", "DELETE"));
+});
+
+test("新增账号后，新备份必须包含学员表，已存的升级前快照仍能校验", async () => {
+  const { api, objects } = fake();
+  const legacy = Buffer.from(data.toString().replace('CREATE TABLE "students"(id TEXT);', ''));
+  objects.set(thisWeek, gzipSync(legacy));
+  assert.equal((await weeklyBackup(api, "db", time)).reused, true);
+  const next = new Date("2027-01-04T10:00:00Z");
+  await assert.rejects(weeklyBackup(api, "db", next, () => legacy), /不完整/);
+  assert.equal(objects.size, 1);
 });
