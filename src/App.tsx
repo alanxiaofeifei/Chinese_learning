@@ -2,7 +2,7 @@ import { ClassroomBar } from "./components/ClassroomBar.tsx";
 import { Ui, useText } from "./components/Ui.tsx";
 import { Suspense, useCallback, useLayoutEffect, useRef, useState, ViewTransition } from "react";
 import { lastSeen } from "./updates.ts";
-import { Link, NavLink, Route, Routes, useLocation, useNavigationType } from "react-router";
+import { Link, NavLink, Route, Routes, useLocation, useMatch, useNavigationType } from "react-router";
 import { api } from "./api.ts";
 import { useData } from "./data.tsx";
 import { LanguageToggles, siteNames, useDisplay } from "./display.tsx";
@@ -25,6 +25,7 @@ const GrowthPage = lazyPage(() => import("./pages/GrowthPage.tsx").then((m) => m
 export function App() {
   const { snap, error, act, clearError, retry } = useData();
   const { pathname, key } = useLocation();
+  const managing = useMatch("/students");
   const { locale } = useDisplay();
   const text = useText();
   const message = error === "口令不对" ? text(error, "Incorrect passcode", "Mật khẩu không đúng")
@@ -86,9 +87,10 @@ export function App() {
 
       <Suspense fallback={fallback}>
         {/* 直达页异步就绪时，不把正文的过渡层盖到已打开的新手指引上。 */}
-        <ViewTransition key={pathname} enter={key === "default" ? "none" : "page"} exit="page" update="none">
+        {/* 离开学员管理时不保留名单的过渡画面，避免切回共享页面时仍能看到其他学员。 */}
+        <ViewTransition key={pathname} enter={key === "default" ? "none" : "page"} exit={managing ? "none" : "page"} update="none">
           <main ref={snap === undefined || ready ? undefined : firstPage}>
-            {snap?.role === "coach" && pathname !== "/students" && !inLesson && <ClassroomBar />}
+            {snap?.role === "coach" && !managing && !inLesson && <ClassroomBar />}
             <PagePosition key={snap?.role} />
             <Routes key={snap?.student?.id}>
               <Route path="/shadow/:passage?" element={<Shadow />} />

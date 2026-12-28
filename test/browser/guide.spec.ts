@@ -195,6 +195,9 @@ test("访客关闭提醒后，第一次以学员身份登录仍能看到自己�
   await page.locator(".login button").click();
   await expect.poll(() => inside).toBe(true);
   await expect(home(page).locator("h2")).toContainText("Học và ôn bài");
+  await expect(home(page).locator('a[href^="/students"]')).toHaveCount(0);
+  await expect(home(page).locator('a[href="/shadow"]')).toBeVisible();
+  await expect(home(page).locator('a[href="/shadow"]')).not.toHaveAttribute("target", "_blank");
   await expect(home(page).getByRole("checkbox")).not.toBeChecked();
   await close(page).click();
   await expect(page.locator(".study-paths")).toBeVisible();
@@ -211,6 +214,48 @@ test("访客关闭提醒后，第一次以学员身份登录仍能看到自己�
   await page.reload();
   await expect(launch(page)).toBeVisible();
   await expect(home(page)).toHaveCount(0);
+});
+
+test("教练填口令时保留表单，登录完成后从指引在当前页打开学员管理", async ({ page }) => {
+  const state = { ...demoState(), role: "coach", sessions: [] };
+  let inside = false;
+  await page.route("**/api/state", (route) => inside
+    ? route.fulfill({ json: state })
+    : route.fulfill({ status: 401, json: {} }));
+  await page.route("**/api/login", (route) => {
+    inside = true;
+    return route.fulfill({ json: { role: "coach" } });
+  });
+  await page.route("**/api/students", (route) => route.fulfill({ json: [] }));
+  await page.goto("/");
+  await close(page).click();
+  const input = page.locator("#passcode");
+  const example = crypto.randomUUID();
+  await input.fill(example);
+  await launch(page).click();
+  await expect(home(page).locator('a[href="/shadow"]')).toHaveAttribute("target", "_blank");
+  await close(page).click();
+  await expect(input).toHaveValue(example);
+  await input.press("Enter");
+  const students = home(page).getByRole("link", { name: "学员管理" });
+  await expect(students).toHaveAttribute("href", "/students");
+  await expect(students).not.toHaveAttribute("target", "_blank");
+  await students.click();
+  await expect(page.locator(".student-add")).toBeVisible();
+  await expect(page.locator(".student-shield")).toHaveCount(0);
+  expect(page.context().pages()).toHaveLength(1);
+  // 截取旧页面的那一刻，名单不能单独留下来做淡出动画。
+  await page.evaluate(() => {
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (...args) => {
+      const main = document.querySelector("main:has(.students)");
+      if (main) document.documentElement.dataset.roster = getComputedStyle(main).getPropertyValue("view-transition-name");
+      return start(...args);
+    };
+  });
+  await page.locator("nav a[href='/updates']").click();
+  await expect(page.locator(".updates")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-roster", "none");
 });
 
 test("关掉指引立刻点进口令框，下一帧仍能接着输入", async ({ page }) => {
