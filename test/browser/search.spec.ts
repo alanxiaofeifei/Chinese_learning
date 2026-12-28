@@ -17,6 +17,7 @@ test("99 句只见小练，100 句可搜索，清空和切换类别都会重新�
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
   await expect(input).toBeVisible();
   await expect(page.locator(".mistakes .mistake")).toHaveCount(24);
+  await expect(page.locator(".mistakes .mistake .better .zh-ruby")).toHaveCount(24);
   await page.locator(".more-notes").click();
   await expect(page.locator(".mistakes .mistake")).toHaveCount(48);
   const sent: string[] = [];

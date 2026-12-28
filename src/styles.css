@@ -801,6 +801,8 @@ h1 .zh-ruby rt {
 }
 
 /* 错句本 */
+/* 延迟下载注音时先给拼音留行高，避免一页 24 句同时撑开，把翻页按钮推离手指。 */
+.mistakes .better .zh-pending { line-height: 2.3; }
 .mistakes {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

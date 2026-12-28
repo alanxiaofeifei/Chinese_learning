@@ -28,7 +28,7 @@ export function Zh({ children, preset }: { children: string; preset?: Syllable[]
   const { display } = useDisplay();
   const annotate = useAnnotator(display.pinyin && !preset);
   const syllables = preset ?? annotate?.(children);
-  if (!display.pinyin || !syllables) return <span lang="zh-CN">{children}</span>;
+  if (!display.pinyin || !syllables) return <span lang="zh-CN" className={display.pinyin ? "zh-pending" : undefined}>{children}</span>;
   return (
     <span lang="zh-CN" className="zh-ruby">
       {syllables.map((s, i) =>
