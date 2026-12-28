@@ -25,6 +25,7 @@ const app = new Hono<AppEnv>().basePath("/api");
 app.use(csrf());
 app.use(async (c, next) => {
   c.header("Cache-Control", "private, no-store");
+  c.header("X-App-Version", c.env.APP_VERSION);
   await next();
 });
 

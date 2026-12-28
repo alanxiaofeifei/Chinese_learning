@@ -26,6 +26,7 @@ function call(method: string, path: string, body?: unknown, cookie = "") {
 async function login(passcode: string): Promise<string> {
   const res = await call("POST", "/login", { passcode });
   expect(res.status).toBe(200);
+  expect(res.headers.get("X-App-Version")).toBe(env.APP_VERSION);
   return res.headers.get("Set-Cookie")!.split(";")[0]!;
 }
 
@@ -48,9 +49,17 @@ describe("发布检查", () => {
     const response = await call("GET", "/health");
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toContain("no-store");
+    expect(response.headers.get("X-App-Version")).toBe(env.APP_VERSION);
     expect(await response.json()).toEqual({ version: env.APP_VERSION, database: true });
     expect((await call("GET", "/me")).status).toBe(401);
-    expect(await (await call("GET", "/me", undefined, coach)).json()).toEqual({ role: "coach" });
+    const me = await call("GET", "/me", undefined, coach);
+    expect(me.headers.get("X-App-Version")).toBe(env.APP_VERSION);
+    expect(await me.json()).toEqual({ role: "coach" });
+    const tips = await call("GET", "/review-tip", undefined, coach);
+    expect(tips.headers.get("X-App-Version")).toBe(env.APP_VERSION);
+    const missing = await call("GET", "/missing", undefined, coach);
+    expect(missing.status).toBe(404);
+    expect(missing.headers.get("X-App-Version")).toBe(env.APP_VERSION);
     expect(await (await call("GET", "/me", undefined, learner)).json()).toEqual({ role: "learner" });
   });
 });

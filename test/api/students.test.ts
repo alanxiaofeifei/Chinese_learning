@@ -62,6 +62,7 @@ it("发布检查只给教练返回就绪状态，不创建账号，也不返回�
   expect((await call(learner, "/students/ready")).status).toBe(403);
   const response = await call(coach, "/students/ready");
   expect(response.status).toBe(200);
+  expect(response.headers.get("X-App-Version")).toBe(env.APP_VERSION);
   expect(await response.json()).toEqual({ ready: true });
   expect(await roster()).toEqual(before);
 });
